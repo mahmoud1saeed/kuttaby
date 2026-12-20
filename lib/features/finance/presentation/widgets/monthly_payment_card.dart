@@ -12,6 +12,7 @@ class MonthlyPaymentCard extends StatelessWidget {
     required this.onPay,
     required this.onToggleExempt,
     required this.onTap,
+    this.onWhatsApp,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class MonthlyPaymentCard extends StatelessWidget {
   final VoidCallback onPay;
   final VoidCallback onToggleExempt;
   final VoidCallback onTap;
+  final VoidCallback? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +90,15 @@ class MonthlyPaymentCard extends StatelessWidget {
                         : Icons.money_off_outlined,
                   ),
                   onPressed: onToggleExempt,
+                ),
+              if (p.hasArrears && onWhatsApp != null)
+                IconButton(
+                  tooltip: 'تذكير واتساب',
+                  icon: const Icon(
+                    Icons.chat_outlined,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: onWhatsApp,
                 ),
               if (p.hasArrears)
                 IconButton(

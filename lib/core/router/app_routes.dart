@@ -22,4 +22,10 @@ abstract final class AppRoutes {
 
   static const String paymentPlansName = 'paymentPlans';
   static const String paymentPlansPath = 'payment-plans';
+
+  static const String whatsappTemplatesName = 'whatsappTemplates';
+  static const String whatsappTemplatesPath = 'whatsapp-templates';
+
+  static const String backupSettingsName = 'backupSettings';
+  static const String backupSettingsPath = 'backup-settings';
 }

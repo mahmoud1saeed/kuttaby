@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/whatsapp_action_helper.dart';
+import '../../../../core/utils/whatsapp_templates.dart';
 import '../../domain/entities/family_with_members.dart';
 
 class FamilyCard extends StatelessWidget {
@@ -49,6 +51,29 @@ class FamilyCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'رسالة واتساب',
+                    icon: const Icon(
+                      Icons.chat_outlined,
+                      color: AppColors.primary,
+                    ),
+                    onPressed: () =>
+                        WhatsAppActionHelper.showTemplatePickerAndSend(
+                          context: context,
+                          phone: item.family.parentPhone,
+                          studentName: item.members
+                              .map((m) => m.studentName)
+                              .join('، '),
+                          siblingsSummary: item.members
+                              .map((m) => '- ${m.studentName}')
+                              .join('\n'),
+                          types: const [
+                            WhatsAppTemplateType.monthlySummaryFamily,
+                            WhatsAppTemplateType.paymentReminder,
+                            WhatsAppTemplateType.absenceNotice,
+                          ],
+                        ),
                   ),
                   Chip(
                     label: Text('${item.members.length} أبناء'),

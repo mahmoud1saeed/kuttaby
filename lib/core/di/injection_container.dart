@@ -1,7 +1,12 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../backup/auto_backup_service.dart';
+import '../backup/cloud_backup_datasource.dart';
+import '../backup/database_dirty_tracker.dart';
 import '../database/app_database.dart';
+import '../database/app_session_controller.dart';
+import 'backup_di.dart';
 import 'expenses_di.dart';
 import 'families_di.dart';
 import 'payment_plans_di.dart';
@@ -15,8 +20,19 @@ final GetIt sl = GetIt.instance;
 
 Future<void> initDependencies() async {
   final prefs = await SharedPreferences.getInstance();
+  final session = AppSessionController();
+  _registerGraph(prefs: prefs, session: session);
+  sl<DatabaseDirtyTracker>().attach(sl<AppDatabase>());
+}
+
+void _registerGraph({
+  required SharedPreferences prefs,
+  required AppSessionController session,
+  CloudBackupDatasource? existingCloud,
+}) {
   sl
     ..registerLazySingleton<SharedPreferences>(() => prefs)
+    ..registerLazySingleton<AppSessionController>(() => session)
     ..registerLazySingleton<AppDatabase>(AppDatabase.new);
 
   registerSchedulesDependencies(sl);
@@ -27,4 +43,33 @@ Future<void> initDependencies() async {
   registerExpensesDependencies(sl);
   registerPaymentsAndFinanceDependencies(sl);
   registerSettingsAndDashboardDependencies(sl);
+  registerBackupDependencies(
+    sl,
+    onCloseAndReopenDatabase: _closeAndReopenDatabase,
+    existingCloudDatasource: existingCloud,
+  );
+}
+
+Future<void> _closeAndReopenDatabase(
+  Future<void> Function() replaceAction,
+) async {
+  final prefs = sl<SharedPreferences>();
+  final session = sl<AppSessionController>();
+  final cloud = sl<CloudBackupDatasource>();
+  final tracker = sl<DatabaseDirtyTracker>();
+  final autoBackup = sl<AutoBackupService>();
+  final oldDb = sl<AppDatabase>();
+
+  tracker.pause();
+  await tracker.dispose();
+  await autoBackup.dispose();
+  await oldDb.close();
+
+  await replaceAction();
+
+  await sl.reset(dispose: false);
+  _registerGraph(prefs: prefs, session: session, existingCloud: cloud);
+  sl<DatabaseDirtyTracker>().attach(sl<AppDatabase>());
+  await sl<AutoBackupService>().start();
+  session.notifyDatabaseRestored();
 }

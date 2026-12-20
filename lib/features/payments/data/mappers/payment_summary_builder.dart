@@ -23,14 +23,18 @@ abstract final class PaymentSummaryBuilder {
     for (final row in payments) {
       final student = studentMap[row.studentId];
       if (student == null) continue;
+      final familyPhone = student.familyId == null
+          ? null
+          : familyPhoneMap[student.familyId!];
+      final contactPhone = (familyPhone?.trim().isNotEmpty ?? false)
+          ? familyPhone
+          : student.phone;
       summaries.add(
         PaymentMapper.toSummary(
           paymentRow: row,
           studentRow: student,
           scheduleName: scheduleMap[student.scheduleId] ?? 'غير محدد',
-          parentPhone: student.familyId == null
-              ? null
-              : familyPhoneMap[student.familyId!],
+          parentPhone: contactPhone,
           transactions: txnMap[row.id] ?? const [],
         ),
       );

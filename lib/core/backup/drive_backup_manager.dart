@@ -1,0 +1,136 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../errors/failures.dart';
+import '../errors/result.dart';
+import 'backup_constants.dart';
+import 'backup_entry.dart';
+import 'backup_preferences.dart';
+import 'cloud_backup_datasource.dart';
+import 'sqlite_snapshot_service.dart';
+
+class DriveBackupManager {
+  const DriveBackupManager({
+    required this.cloudDatasource,
+    required this.snapshotService,
+    required this.preferences,
+    this.getTempDirectory,
+  });
+
+  final CloudBackupDatasource cloudDatasource;
+  final SqliteSnapshotService snapshotService;
+  final BackupPreferences preferences;
+  final Future<Directory> Function()? getTempDirectory;
+
+  Future<Result<String?>> signIn() async {
+    try {
+      final email = await cloudDatasource.signIn();
+      await preferences.setGoogleAccountEmail(email);
+      return Success(email);
+    } on UnsupportedError catch (e) {
+      return Err(ValidationFailure(e.message ?? 'غير مدعوم'));
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر تسجيل الدخول إلى حساب Google'));
+    }
+  }
+
+  Future<Result<void>> signOut() async {
+    try {
+      await cloudDatasource.signOut();
+      await preferences.setGoogleAccountEmail(null);
+      return const Success(null);
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر تسجيل الخروج'));
+    }
+  }
+
+  Future<Result<List<BackupEntry>>> listBackups() async {
+    try {
+      final items = await cloudDatasource.listBackups();
+      final sorted = [...items]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return Success(sorted);
+    } catch (_) {
+      return const Err(
+        DatabaseFailure('تعذر جلب النسخ الاحتياطية من Google Drive'),
+      );
+    }
+  }
+
+  Future<Result<BackupEntry>> uploadAndPrune({DateTime? now}) async {
+    File? snapshotFile;
+    try {
+      final timestamp = now ?? DateTime.now();
+      final snapshotResult = await snapshotService.createSnapshot();
+      if (snapshotResult is Err<File>) return Err(snapshotResult.failure);
+      snapshotFile = (snapshotResult as Success<File>).data;
+
+      final fileName = BackupConstants.formatFileName(timestamp);
+      final uploaded = await cloudDatasource.uploadBackup(
+        snapshotFile,
+        fileName: fileName,
+      );
+
+      final all = await cloudDatasource.listBackups();
+      final sorted = [...all]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      for (final old in sorted.skip(BackupConstants.maxRetainedDriveBackups)) {
+        await cloudDatasource.deleteBackup(old.id);
+      }
+
+      await preferences.setHasPendingBackup(false);
+      await preferences.setLastBackupAt(timestamp);
+      return Success(uploaded);
+    } catch (_) {
+      return const Err(
+        DatabaseFailure('تعذر رفع النسخة الاحتياطية إلى Google Drive'),
+      );
+    } finally {
+      if (snapshotFile != null && snapshotFile.existsSync()) {
+        snapshotFile.deleteSync();
+      }
+    }
+  }
+
+  Future<Result<BackupEntry?>> checkForAutoRestoreCandidate() async {
+    final bool isEmpty;
+    try {
+      isEmpty = await snapshotService.isDatabaseEmpty();
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر فحص النسخ الاحتياطية المتاحة'));
+    }
+    if (!isEmpty) return const Success(null);
+    final listResult = await listBackups();
+    return listResult.fold(
+      onSuccess: (items) => Success(items.isEmpty ? null : items.first),
+      onFailure: Err.new,
+    );
+  }
+
+  Future<Result<void>> restoreFromDrive(String fileId) async {
+    File? downloaded;
+    try {
+      final dir = await (getTempDirectory ?? getTemporaryDirectory)();
+      final targetPath = p.join(dir.path, 'kuttaby_drive_restore.sqlite');
+      downloaded = await cloudDatasource.downloadBackup(
+        fileId,
+        targetPath: targetPath,
+      );
+      final restored = await snapshotService.restoreFromFile(downloaded);
+      if (restored is Success<void>) {
+        await preferences.setHasPendingBackup(false);
+      }
+      return restored;
+    } catch (_) {
+      return const Err(
+        DatabaseFailure('تعذر تنزيل النسخة الاحتياطية من Google Drive'),
+      );
+    } finally {
+      if (downloaded != null && downloaded.existsSync()) {
+        downloaded.deleteSync();
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/whatsapp_action_helper.dart';
+import '../../../../core/utils/whatsapp_templates.dart';
 import '../../../payments/domain/entities/monthly_payment_summary.dart';
 import '../../../payments/domain/entities/payment_status.dart';
 import '../../../payments/presentation/widgets/record_payment_dialog.dart';
@@ -89,6 +91,17 @@ class PaymentsTabView extends StatelessWidget {
                             monthlyPaymentId: s.payment.id,
                             exempt: s.payment.status != PaymentStatus.exempt,
                           ),
+                      onWhatsApp: (s.parentPhone?.trim().isNotEmpty ?? false)
+                          ? () => WhatsAppActionHelper.sendTemplatedMessage(
+                              context: context,
+                              phone: s.parentPhone,
+                              templateType:
+                                  WhatsAppTemplateType.paymentReminder,
+                              studentName: s.studentName,
+                              remainingAmount: s.payment.remainingAmount,
+                              monthYear: s.payment.monthYear,
+                            )
+                          : null,
                       onTap: () => _showDetails(context, s),
                     );
                   },

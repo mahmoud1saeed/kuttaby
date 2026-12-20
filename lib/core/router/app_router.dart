@@ -11,8 +11,11 @@ import '../../features/payment_plans/presentation/cubit/payment_plans_cubit.dart
 import '../../features/payment_plans/presentation/pages/payment_plans_page.dart';
 import '../../features/schedules/presentation/cubit/schedules_cubit.dart';
 import '../../features/schedules/presentation/pages/schedules_page.dart';
+import '../../features/settings/presentation/cubit/backup_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
+import '../../features/settings/presentation/pages/backup_settings_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/settings/presentation/pages/whatsapp_templates_page.dart';
 import '../di/injection_container.dart';
 import '../utils/month_year_helper.dart';
 import 'app_routes.dart';
@@ -20,11 +23,10 @@ import 'app_shell_page.dart';
 import 'route_error_page.dart';
 import 'students_branch_route.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
-
 GoRouter createAppRouter() {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.dashboardPath,
     errorBuilder: (_, state) =>
         RouteErrorPage(message: 'تعذر العثور على المسار: ${state.uri.path}'),
@@ -45,7 +47,7 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
-          buildStudentsBranch(_rootNavigatorKey),
+          buildStudentsBranch(rootNavigatorKey),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -81,7 +83,7 @@ GoRouter createAppRouter() {
                   GoRoute(
                     name: AppRoutes.schedulesName,
                     path: AppRoutes.schedulesPath,
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (_, _) => BlocProvider(
                       create: (_) => sl<SchedulesCubit>()..loadSchedules(),
                       child: const SchedulesPage(),
@@ -90,10 +92,28 @@ GoRouter createAppRouter() {
                   GoRoute(
                     name: AppRoutes.paymentPlansName,
                     path: AppRoutes.paymentPlansPath,
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (_, _) => BlocProvider(
                       create: (_) => sl<PaymentPlansCubit>()..loadPlans(),
                       child: const PaymentPlansPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    name: AppRoutes.whatsappTemplatesName,
+                    path: AppRoutes.whatsappTemplatesPath,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, _) => BlocProvider(
+                      create: (_) => sl<SettingsCubit>(),
+                      child: const WhatsappTemplatesPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    name: AppRoutes.backupSettingsName,
+                    path: AppRoutes.backupSettingsPath,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, _) => BlocProvider(
+                      create: (_) => sl<BackupCubit>()..load(),
+                      child: const BackupSettingsPage(),
                     ),
                   ),
                 ],

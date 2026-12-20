@@ -10,6 +10,7 @@ import '../cubit/families_state.dart';
 import '../widgets/family_form_sheet.dart';
 import '../widgets/family_info_card.dart';
 import '../widgets/family_siblings_list.dart';
+import '../widgets/family_whatsapp_action.dart';
 
 class FamilyDetailPage extends StatelessWidget {
   const FamilyDetailPage({required this.familyId, super.key});
@@ -97,7 +98,10 @@ class FamilyDetailPage extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    FamilyInfoCard(family: item.family),
+                    FamilyInfoCard(
+                      family: item.family,
+                      onWhatsApp: () => sendFamilyWhatsApp(context, item),
+                    ),
                     const SizedBox(height: 20),
                     Text(
                       'الأبناء والإخوات (${item.members.length})',

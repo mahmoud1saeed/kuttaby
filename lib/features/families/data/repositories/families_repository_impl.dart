@@ -19,28 +19,24 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
       final families = await _localDataSource.getAllFamilies();
       final joined = await _localDataSource.getAllMembersWithSchedule();
       final membersByFamily = <int, List<FamilyMember>>{};
-
       for (final row in joined) {
         final student = row.readTable(_db.studentsTable);
         final schedule = row.readTable(_db.schedulesTable);
         final familyId = student.familyId;
         if (familyId == null) continue;
-        membersByFamily
-            .putIfAbsent(familyId, () => [])
-            .add(
-              FamilyMapper.toMemberEntity(student: student, schedule: schedule),
-            );
+        final member = FamilyMapper.toMemberEntity(
+          student: student,
+          schedule: schedule,
+        );
+        membersByFamily.putIfAbsent(familyId, () => []).add(member);
       }
-
-      final result = families
-          .map(
-            (f) => FamilyWithMembers(
-              family: FamilyMapper.toEntity(f),
-              members: membersByFamily[f.id] ?? const [],
-            ),
-          )
-          .toList();
-      return Success(result);
+      return Success([
+        for (final f in families)
+          FamilyWithMembers(
+            family: FamilyMapper.toEntity(f),
+            members: membersByFamily[f.id] ?? const [],
+          ),
+      ]);
     } catch (_) {
       return const Err(DatabaseFailure('تعذر تحميل العائلات'));
     }
@@ -54,14 +50,13 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
         return const Err(NotFoundFailure('العائلة غير موجودة'));
       }
       final joined = await _localDataSource.getMembersWithSchedule(id);
-      final members = joined
-          .map(
-            (row) => FamilyMapper.toMemberEntity(
-              student: row.readTable(_db.studentsTable),
-              schedule: row.readTable(_db.schedulesTable),
-            ),
-          )
-          .toList();
+      final members = [
+        for (final row in joined)
+          FamilyMapper.toMemberEntity(
+            student: row.readTable(_db.studentsTable),
+            schedule: row.readTable(_db.schedulesTable),
+          ),
+      ];
       return Success(
         FamilyWithMembers(
           family: FamilyMapper.toEntity(familyRow),
@@ -92,9 +87,7 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
         ),
       );
       final row = await _localDataSource.getFamilyById(id);
-      if (row == null) {
-        return const Err(DatabaseFailure('تعذر قراءة العائلة بعد إضافتها'));
-      }
+      if (row == null) return const Err(DatabaseFailure('تعذر قراءة العائلة'));
       return Success(FamilyMapper.toEntity(row));
     } catch (_) {
       return const Err(DatabaseFailure('تعذر إضافة العائلة'));
@@ -104,13 +97,12 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
   @override
   Future<Result<Family>> updateFamily(Family family) async {
     try {
-      final updated = await _localDataSource.updateFamily(
+      final ok = await _localDataSource.updateFamily(
         FamilyMapper.toUpdateCompanion(family),
       );
-      if (!updated) {
-        return const Err(NotFoundFailure('العائلة غير موجودة'));
-      }
-      return Success(family);
+      return ok
+          ? Success(family)
+          : const Err(NotFoundFailure('العائلة غير موجودة'));
     } catch (_) {
       return const Err(DatabaseFailure('تعذر تحديث بيانات العائلة'));
     }
@@ -126,10 +118,9 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
         studentId: studentId,
         familyId: familyId,
       );
-      if (count == 0) {
-        return const Err(NotFoundFailure('الطالب غير موجود'));
-      }
-      return const Success(null);
+      return count > 0
+          ? const Success(null)
+          : const Err(NotFoundFailure('الطالب غير موجود'));
     } catch (_) {
       return const Err(DatabaseFailure('تعذر تحديث ربط الطالب بالعائلة'));
     }

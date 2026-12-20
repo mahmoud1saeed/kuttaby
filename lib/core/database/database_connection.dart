@@ -7,10 +7,14 @@ import 'package:path_provider/path_provider.dart';
 
 const String kKuttabDatabaseFileName = 'kuttaby.sqlite';
 
+Future<String> getKuttabDatabasePath() async {
+  final directory = await getApplicationDocumentsDirectory();
+  return p.join(directory.path, kKuttabDatabaseFileName);
+}
+
 LazyDatabase openKuttabDatabaseConnection() {
   return LazyDatabase(() async {
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File(p.join(directory.path, kKuttabDatabaseFileName));
+    final file = File(await getKuttabDatabasePath());
     return NativeDatabase.createInBackground(file);
   });
 }

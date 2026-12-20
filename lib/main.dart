@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/backup/auto_backup_service.dart';
+import 'core/database/app_session_controller.dart';
 import 'core/di/injection_container.dart';
-import 'core/router/app_router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDependencies();
-  final router = createAppRouter();
-  runApp(KuttabyApp(router: router));
+  unawaited(sl<AutoBackupService>().start());
+  runApp(KuttabyApp(sessionController: sl<AppSessionController>()));
 }

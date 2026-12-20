@@ -8,12 +8,14 @@ class StudentProfileHeaderCard extends StatelessWidget {
     required this.profile,
     required this.onTransfer,
     required this.onToggleArchive,
+    this.onWhatsApp,
     super.key,
   });
 
   final StudentProfile profile;
   final VoidCallback onTransfer;
   final VoidCallback onToggleArchive;
+  final VoidCallback? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +101,14 @@ class StudentProfileHeaderCard extends StatelessWidget {
                     label: Text(student.isActive ? 'أرشفة' : 'استعادة'),
                   ),
                 ),
+                if (onWhatsApp != null) ...[
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    tooltip: 'رسالة واتساب',
+                    onPressed: onWhatsApp,
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                  ),
+                ],
               ],
             ),
           ],

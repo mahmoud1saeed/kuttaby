@@ -4,9 +4,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/family.dart';
 
 class FamilyInfoCard extends StatelessWidget {
-  const FamilyInfoCard({required this.family, super.key});
+  const FamilyInfoCard({required this.family, this.onWhatsApp, super.key});
 
   final Family family;
+  final VoidCallback? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
@@ -16,9 +17,21 @@ class FamilyInfoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              family.parentPhone,
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    family.parentPhone,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (onWhatsApp != null)
+                  IconButton.outlined(
+                    tooltip: 'رسالة واتساب',
+                    onPressed: onWhatsApp,
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                  ),
+              ],
             ),
             if (family.alternativePhone?.isNotEmpty ?? false)
               Text(
