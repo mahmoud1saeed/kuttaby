@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../achievements/domain/entities/student_achievement.dart';
+import '../../../achievements/presentation/widgets/achievement_badges_wrap.dart';
 import '../../domain/entities/student_profile.dart';
 
 class StudentProfileHeaderCard extends StatelessWidget {
@@ -8,6 +10,7 @@ class StudentProfileHeaderCard extends StatelessWidget {
     required this.profile,
     required this.onTransfer,
     required this.onToggleArchive,
+    this.achievements = const [],
     this.onWhatsApp,
     super.key,
   });
@@ -15,6 +18,7 @@ class StudentProfileHeaderCard extends StatelessWidget {
   final StudentProfile profile;
   final VoidCallback onTransfer;
   final VoidCallback onToggleArchive;
+  final List<StudentAchievement> achievements;
   final VoidCallback? onWhatsApp;
 
   @override
@@ -67,6 +71,14 @@ class StudentProfileHeaderCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (achievements.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              AchievementBadgesWrap(
+                achievements: achievements,
+                compact: false,
+                maxVisible: 6,
+              ),
+            ],
             if (student.phone?.isNotEmpty ?? false) ...[
               const SizedBox(height: 12),
               Text('الهاتف: ${student.phone}'),

@@ -5526,6 +5526,465 @@ class AttendanceRecordsTableCompanion
   }
 }
 
+class $StudentAchievementsTableTable extends StudentAchievementsTable
+    with TableInfo<$StudentAchievementsTableTable, StudentAchievementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudentAchievementsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _studentIdMeta = const VerificationMeta(
+    'studentId',
+  );
+  @override
+  late final GeneratedColumn<int> studentId = GeneratedColumn<int>(
+    'student_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES students (id)',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _riwayahMeta = const VerificationMeta(
+    'riwayah',
+  );
+  @override
+  late final GeneratedColumn<String> riwayah = GeneratedColumn<String>(
+    'riwayah',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _achievedDateMeta = const VerificationMeta(
+    'achievedDate',
+  );
+  @override
+  late final GeneratedColumn<String> achievedDate = GeneratedColumn<String>(
+    'achieved_date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    studentId,
+    type,
+    riwayah,
+    achievedDate,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'student_achievements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StudentAchievementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('student_id')) {
+      context.handle(
+        _studentIdMeta,
+        studentId.isAcceptableOrUnknown(data['student_id']!, _studentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_studentIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('riwayah')) {
+      context.handle(
+        _riwayahMeta,
+        riwayah.isAcceptableOrUnknown(data['riwayah']!, _riwayahMeta),
+      );
+    }
+    if (data.containsKey('achieved_date')) {
+      context.handle(
+        _achievedDateMeta,
+        achievedDate.isAcceptableOrUnknown(
+          data['achieved_date']!,
+          _achievedDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_achievedDateMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StudentAchievementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudentAchievementRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      studentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}student_id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      riwayah: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}riwayah'],
+      ),
+      achievedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achieved_date'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StudentAchievementsTableTable createAlias(String alias) {
+    return $StudentAchievementsTableTable(attachedDatabase, alias);
+  }
+}
+
+class StudentAchievementRow extends DataClass
+    implements Insertable<StudentAchievementRow> {
+  final int id;
+  final int studentId;
+  final String type;
+  final String? riwayah;
+  final String achievedDate;
+  final String? notes;
+  final DateTime createdAt;
+  const StudentAchievementRow({
+    required this.id,
+    required this.studentId,
+    required this.type,
+    this.riwayah,
+    required this.achievedDate,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['student_id'] = Variable<int>(studentId);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || riwayah != null) {
+      map['riwayah'] = Variable<String>(riwayah);
+    }
+    map['achieved_date'] = Variable<String>(achievedDate);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  StudentAchievementsTableCompanion toCompanion(bool nullToAbsent) {
+    return StudentAchievementsTableCompanion(
+      id: Value(id),
+      studentId: Value(studentId),
+      type: Value(type),
+      riwayah: riwayah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(riwayah),
+      achievedDate: Value(achievedDate),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StudentAchievementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudentAchievementRow(
+      id: serializer.fromJson<int>(json['id']),
+      studentId: serializer.fromJson<int>(json['studentId']),
+      type: serializer.fromJson<String>(json['type']),
+      riwayah: serializer.fromJson<String?>(json['riwayah']),
+      achievedDate: serializer.fromJson<String>(json['achievedDate']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'studentId': serializer.toJson<int>(studentId),
+      'type': serializer.toJson<String>(type),
+      'riwayah': serializer.toJson<String?>(riwayah),
+      'achievedDate': serializer.toJson<String>(achievedDate),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  StudentAchievementRow copyWith({
+    int? id,
+    int? studentId,
+    String? type,
+    Value<String?> riwayah = const Value.absent(),
+    String? achievedDate,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => StudentAchievementRow(
+    id: id ?? this.id,
+    studentId: studentId ?? this.studentId,
+    type: type ?? this.type,
+    riwayah: riwayah.present ? riwayah.value : this.riwayah,
+    achievedDate: achievedDate ?? this.achievedDate,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StudentAchievementRow copyWithCompanion(
+    StudentAchievementsTableCompanion data,
+  ) {
+    return StudentAchievementRow(
+      id: data.id.present ? data.id.value : this.id,
+      studentId: data.studentId.present ? data.studentId.value : this.studentId,
+      type: data.type.present ? data.type.value : this.type,
+      riwayah: data.riwayah.present ? data.riwayah.value : this.riwayah,
+      achievedDate: data.achievedDate.present
+          ? data.achievedDate.value
+          : this.achievedDate,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudentAchievementRow(')
+          ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
+          ..write('type: $type, ')
+          ..write('riwayah: $riwayah, ')
+          ..write('achievedDate: $achievedDate, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, studentId, type, riwayah, achievedDate, notes, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudentAchievementRow &&
+          other.id == this.id &&
+          other.studentId == this.studentId &&
+          other.type == this.type &&
+          other.riwayah == this.riwayah &&
+          other.achievedDate == this.achievedDate &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class StudentAchievementsTableCompanion
+    extends UpdateCompanion<StudentAchievementRow> {
+  final Value<int> id;
+  final Value<int> studentId;
+  final Value<String> type;
+  final Value<String?> riwayah;
+  final Value<String> achievedDate;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const StudentAchievementsTableCompanion({
+    this.id = const Value.absent(),
+    this.studentId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.riwayah = const Value.absent(),
+    this.achievedDate = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  StudentAchievementsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int studentId,
+    required String type,
+    this.riwayah = const Value.absent(),
+    required String achievedDate,
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : studentId = Value(studentId),
+       type = Value(type),
+       achievedDate = Value(achievedDate);
+  static Insertable<StudentAchievementRow> custom({
+    Expression<int>? id,
+    Expression<int>? studentId,
+    Expression<String>? type,
+    Expression<String>? riwayah,
+    Expression<String>? achievedDate,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (studentId != null) 'student_id': studentId,
+      if (type != null) 'type': type,
+      if (riwayah != null) 'riwayah': riwayah,
+      if (achievedDate != null) 'achieved_date': achievedDate,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  StudentAchievementsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? studentId,
+    Value<String>? type,
+    Value<String?>? riwayah,
+    Value<String>? achievedDate,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return StudentAchievementsTableCompanion(
+      id: id ?? this.id,
+      studentId: studentId ?? this.studentId,
+      type: type ?? this.type,
+      riwayah: riwayah ?? this.riwayah,
+      achievedDate: achievedDate ?? this.achievedDate,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (studentId.present) {
+      map['student_id'] = Variable<int>(studentId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (riwayah.present) {
+      map['riwayah'] = Variable<String>(riwayah.value);
+    }
+    if (achievedDate.present) {
+      map['achieved_date'] = Variable<String>(achievedDate.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudentAchievementsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
+          ..write('type: $type, ')
+          ..write('riwayah: $riwayah, ')
+          ..write('achievedDate: $achievedDate, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5546,6 +6005,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SessionsTableTable sessionsTable = $SessionsTableTable(this);
   late final $AttendanceRecordsTableTable attendanceRecordsTable =
       $AttendanceRecordsTableTable(this);
+  late final $StudentAchievementsTableTable studentAchievementsTable =
+      $StudentAchievementsTableTable(this);
   late final SchedulesDao schedulesDao = SchedulesDao(this as AppDatabase);
   late final FamiliesDao familiesDao = FamiliesDao(this as AppDatabase);
   late final PaymentPlansDao paymentPlansDao = PaymentPlansDao(
@@ -5568,6 +6029,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AttendanceRecordsDao attendanceRecordsDao = AttendanceRecordsDao(
     this as AppDatabase,
   );
+  late final StudentAchievementsDao studentAchievementsDao =
+      StudentAchievementsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5584,6 +6047,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     studentProgressTable,
     sessionsTable,
     attendanceRecordsTable,
+    studentAchievementsTable,
   ];
 }
 
@@ -7022,6 +7486,31 @@ final class $$StudentsTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StudentAchievementsTableTable,
+    List<StudentAchievementRow>
+  >
+  _studentAchievementsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.studentAchievementsTable,
+        aliasName: 'students__id__student_achievements__student_id',
+      );
+
+  $$StudentAchievementsTableTableProcessedTableManager
+  get studentAchievementsTableRefs {
+    final manager = $$StudentAchievementsTableTableTableManager(
+      $_db,
+      $_db.studentAchievementsTable,
+    ).filter((f) => f.studentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _studentAchievementsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StudentsTableTableFilterComposer
@@ -7254,6 +7743,33 @@ class $$StudentsTableTableFilterComposer
               }) => $$AttendanceRecordsTableTableFilterComposer(
                 $db: $db,
                 $table: $db.attendanceRecordsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> studentAchievementsTableRefs(
+    Expression<bool> Function($$StudentAchievementsTableTableFilterComposer f)
+    f,
+  ) {
+    final $$StudentAchievementsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.studentAchievementsTable,
+          getReferencedColumn: (t) => t.studentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StudentAchievementsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.studentAchievementsTable,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -7629,6 +8145,33 @@ class $$StudentsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> studentAchievementsTableRefs<T extends Object>(
+    Expression<T> Function($$StudentAchievementsTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StudentAchievementsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.studentAchievementsTable,
+          getReferencedColumn: (t) => t.studentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StudentAchievementsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.studentAchievementsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$StudentsTableTableTableManager
@@ -7652,6 +8195,7 @@ class $$StudentsTableTableTableManager
             bool monthlyPaymentsTableRefs,
             bool studentProgressTableRefs,
             bool attendanceRecordsTableRefs,
+            bool studentAchievementsTableRefs,
           })
         > {
   $$StudentsTableTableTableManager(_$AppDatabase db, $StudentsTableTable table)
@@ -7750,6 +8294,7 @@ class $$StudentsTableTableTableManager
                 monthlyPaymentsTableRefs = false,
                 studentProgressTableRefs = false,
                 attendanceRecordsTableRefs = false,
+                studentAchievementsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7758,6 +8303,8 @@ class $$StudentsTableTableTableManager
                     if (monthlyPaymentsTableRefs) db.monthlyPaymentsTable,
                     if (studentProgressTableRefs) db.studentProgressTable,
                     if (attendanceRecordsTableRefs) db.attendanceRecordsTable,
+                    if (studentAchievementsTableRefs)
+                      db.studentAchievementsTable,
                   ],
                   addJoins:
                       <
@@ -7893,6 +8440,26 @@ class $$StudentsTableTableTableManager
                           referencedColumn: 'student_id',
                           typedResults: items,
                         ),
+                      if (studentAchievementsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StudentRow,
+                          $StudentsTableTable,
+                          StudentAchievementRow,
+                          $StudentAchievementsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StudentsTableTableReferences
+                              ._studentAchievementsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StudentsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).studentAchievementsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'student_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7921,6 +8488,7 @@ typedef $$StudentsTableTableProcessedTableManager =
         bool monthlyPaymentsTableRefs,
         bool studentProgressTableRefs,
         bool attendanceRecordsTableRefs,
+        bool studentAchievementsTableRefs,
       })
     >;
 typedef $$StudentNotesTableTableCreateCompanionBuilder =
@@ -10771,6 +11339,381 @@ typedef $$AttendanceRecordsTableTableProcessedTableManager =
       AttendanceRecordRow,
       PrefetchHooks Function({bool studentId, bool scheduleId, bool sessionId})
     >;
+typedef $$StudentAchievementsTableTableCreateCompanionBuilder =
+    StudentAchievementsTableCompanion Function({
+      Value<int> id,
+      required int studentId,
+      required String type,
+      Value<String?> riwayah,
+      required String achievedDate,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$StudentAchievementsTableTableUpdateCompanionBuilder =
+    StudentAchievementsTableCompanion Function({
+      Value<int> id,
+      Value<int> studentId,
+      Value<String> type,
+      Value<String?> riwayah,
+      Value<String> achievedDate,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+final class $$StudentAchievementsTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StudentAchievementsTableTable,
+          StudentAchievementRow
+        > {
+  $$StudentAchievementsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StudentsTableTable _studentIdTable(_$AppDatabase db) => db
+      .studentsTable
+      .createAlias('student_achievements__student_id__students__id');
+
+  $$StudentsTableTableProcessedTableManager get studentId {
+    final $_column = $_itemColumn<int>('student_id')!;
+
+    final manager = $$StudentsTableTableTableManager(
+      $_db,
+      $_db.studentsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_studentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StudentAchievementsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $StudentAchievementsTableTable> {
+  $$StudentAchievementsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get riwayah => $composableBuilder(
+    column: $table.riwayah,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get achievedDate => $composableBuilder(
+    column: $table.achievedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StudentsTableTableFilterComposer get studentId {
+    final $$StudentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudentAchievementsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudentAchievementsTableTable> {
+  $$StudentAchievementsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get riwayah => $composableBuilder(
+    column: $table.riwayah,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get achievedDate => $composableBuilder(
+    column: $table.achievedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StudentsTableTableOrderingComposer get studentId {
+    final $$StudentsTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudentAchievementsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudentAchievementsTableTable> {
+  $$StudentAchievementsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get riwayah =>
+      $composableBuilder(column: $table.riwayah, builder: (column) => column);
+
+  GeneratedColumn<String> get achievedDate => $composableBuilder(
+    column: $table.achievedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$StudentsTableTableAnnotationComposer get studentId {
+    final $$StudentsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudentAchievementsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StudentAchievementsTableTable,
+          StudentAchievementRow,
+          $$StudentAchievementsTableTableFilterComposer,
+          $$StudentAchievementsTableTableOrderingComposer,
+          $$StudentAchievementsTableTableAnnotationComposer,
+          $$StudentAchievementsTableTableCreateCompanionBuilder,
+          $$StudentAchievementsTableTableUpdateCompanionBuilder,
+          (StudentAchievementRow, $$StudentAchievementsTableTableReferences),
+          StudentAchievementRow,
+          PrefetchHooks Function({bool studentId})
+        > {
+  $$StudentAchievementsTableTableTableManager(
+    _$AppDatabase db,
+    $StudentAchievementsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudentAchievementsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StudentAchievementsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StudentAchievementsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> studentId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String?> riwayah = const Value.absent(),
+                Value<String> achievedDate = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => StudentAchievementsTableCompanion(
+                id: id,
+                studentId: studentId,
+                type: type,
+                riwayah: riwayah,
+                achievedDate: achievedDate,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int studentId,
+                required String type,
+                Value<String?> riwayah = const Value.absent(),
+                required String achievedDate,
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => StudentAchievementsTableCompanion.insert(
+                id: id,
+                studentId: studentId,
+                type: type,
+                riwayah: riwayah,
+                achievedDate: achievedDate,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $StudentAchievementsTableTable,
+                    StudentAchievementRow
+                  >(table),
+                  $$StudentAchievementsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({studentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (studentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.studentId,
+                        referencedTable:
+                            $$StudentAchievementsTableTableReferences
+                                ._studentIdTable(db),
+                        referencedColumn:
+                            $$StudentAchievementsTableTableReferences
+                                ._studentIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StudentAchievementsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StudentAchievementsTableTable,
+      StudentAchievementRow,
+      $$StudentAchievementsTableTableFilterComposer,
+      $$StudentAchievementsTableTableOrderingComposer,
+      $$StudentAchievementsTableTableAnnotationComposer,
+      $$StudentAchievementsTableTableCreateCompanionBuilder,
+      $$StudentAchievementsTableTableUpdateCompanionBuilder,
+      (StudentAchievementRow, $$StudentAchievementsTableTableReferences),
+      StudentAchievementRow,
+      PrefetchHooks Function({bool studentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10802,5 +11745,10 @@ class $AppDatabaseManager {
       $$AttendanceRecordsTableTableTableManager(
         _db,
         _db.attendanceRecordsTable,
+      );
+  $$StudentAchievementsTableTableTableManager get studentAchievementsTable =>
+      $$StudentAchievementsTableTableTableManager(
+        _db,
+        _db.studentAchievementsTable,
       );
 }

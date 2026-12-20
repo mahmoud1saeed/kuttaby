@@ -4,16 +4,16 @@
 ## 1. Overview & Philosophy
 An offline-first Arabic (RTL) Android application built with Flutter for a Kuttab Sheikh to manage schedules, students, families/siblings, flexible monthly subscriptions, expenses, quick notes, optional educational progress, optional attendance, and automated Google Drive backups.
 
-**Core Principle:** The app adapts to the Sheikh's routine—not the reverse. Every tracking feature (attendance, structured evaluations, stars, expenses) is optional and never blocks core student/family/payment workflows.
+**Core Principle:** The app adapts to the Sheikh's routine—not the reverse. Every tracking feature (attendance, structured evaluations, achievements, expenses) is optional and never blocks core student/family/payment workflows.
 
 ## 2. Navigation Architecture (4 Bottom Tabs)
-1. **الرئيسية (Dashboard):** Kuttab name, current month collection/remaining summary, arrears alerts, latest quick notes, students needing follow-up, today's schedules, quick shortcuts (Add Student, Quick Note, Expense).
+1. **الرئيسية (Dashboard):** Kuttab name, current month collection/remaining summary, arrears alerts, latest quick notes, students needing follow-up, today's schedules, quick shortcuts (Add Student, Quick Note, Expense), link to **الخاتمون والمجازون**.
 2. **الطلاب (Students):** Two inner tabs:
-   - **كل الطلاب:** Search (name/phone), filter (schedule, active/archived, payment status), tap → Student Profile.
+   - **كل الطلاب:** Search (name/phone), filter (schedule, active/archived, Khatmah/Ijazah distinction: الكل / خاتمون / مجازون), achievement badges on cards, tap → Student Profile.
    - **العائلات والإخوات:** Family cards showing parent name, linked siblings & their schedules (even across different sessions), combined monthly due/paid/remaining, one-tap WhatsApp, and Bulk Payment trigger.
-   - **ملف الطالب (Student Profile):** Personal info, schedule & plan, **إخواته** section (tap sibling → sibling profile or family card), notes, optional educational progress, payments history, optional attendance history, stars.
+   - **ملف الطالب (Student Profile):** Personal info with Khatmah/Ijazah badges, schedule & plan, **إخواته** section (tap sibling → sibling profile or family card), **الختمات والإجازات** (multiple achievements per student), notes, optional educational progress, payments history, optional attendance history.
 3. **الحسابات (Finance):** Month selector, KPIs (total due, collected, remaining, net after expenses), status counts & filters (Full / Partial / Unpaid / Exempt), arrears list with one-tap WhatsApp, and Expenses sub-tab.
-4. **الإعدادات (Settings):** Kuttab info, Schedules CRUD, Payment Plans CRUD, Evaluation levels customization, Absence alert threshold, WhatsApp templates, Backup & Restore (Google Drive Auto-Backup + Local Export/Import).
+4. **الإعدادات (Settings):** Kuttab info, Schedules CRUD, Payment Plans CRUD, **الخاتمون والمجازون** directory, Evaluation levels customization, Absence alert threshold, WhatsApp templates, Backup & Restore (Google Drive Auto-Backup + Local Export/Import).
 
 ## 3. Functional Requirements
 
@@ -50,9 +50,12 @@ An offline-first Arabic (RTL) Android application built with Flutter for a Kutta
 - Editable message templates in Settings with placeholders (`{student_name}`, `{remaining_amount}`, `{kuttab_name}`, `{month}`, `{siblings_summary}`).
 - Three defaults: Absence Notice, Payment/Remaining Reminder, Monthly Summary (single student or combined siblings). Opens WhatsApp pre-filled; Sheikh reviews and taps send.
 
-### 3.7 Motivation (التحفيز)
-- **Stars (`StarTransaction`):** Append-only log of awarded stars + reason, supporting reversal entries; monthly top-committed leaderboard per schedule.
-- **Certificates:** Generate shareable image/PDF certificate (student name, Kuttab name, certificate type, date) ready for WhatsApp sharing.
+### 3.7 Khatmah & Ijazah Distinction (الختمات والإجازات)
+- **Student Achievements (`StudentAchievement`):** Multiple achievements per student with full CRUD (add, edit, delete).
+- **Fields:** `type` (`khatmah` | `ijazah`), optional `riwayah`, `achievedDate` (`YYYY-MM-DD`), optional `notes`, `createdAt`.
+- **Riwayah Presets:** حفص عن عاصم، شعبة عن عاصم، ورش عن نافع، قالون عن نافع، الدوري عن أبي عمرو، خلف عن حمزة — plus custom free-text input.
+- **Distinguished Students Page (الخاتمون والمجازون):** Dedicated screen filterable by `type` & `riwayah`, linked from Dashboard & Settings.
+- **Inline Badges & Filters:** Badges (`خاتم` / `مجاز • الرواية`) on `StudentListCard` and `StudentProfileHeaderCard`; filter chips (`الكل` / `خاتمون` / `مجازون`) in the Students tab.
 
 ### 3.8 Cloud & Local Backup (النسخ الاحتياطي والاستعادة)
 - **Google Drive `appDataFolder`:** One-time Google Sign-In with the Sheikh's Gmail (`drive.appdata` scope). Hidden app folder prevents accidental deletion; zero server cost.
@@ -75,7 +78,7 @@ An offline-first Arabic (RTL) Android application built with Flutter for a Kutta
 | `sessions` | `id` (PK), `scheduleId` (FK→`schedules`), `date` (`YYYY-MM-DD`), `status` (`held`/`canceled`), `cancellationReason?` — **Unique(`scheduleId`, `date`)** |
 | `attendance_records` | `id` (PK), `studentId` (FK→`students`), `scheduleId` (FK→`schedules`), `sessionId` (FK→`sessions`), `date`, `status` (`present`/`absent`/`excused`) — **Unique(`studentId`, `sessionId`)** |
 | `expenses` | `id` (PK), `title`, `amount`, `category`, `date`, `notes?` |
-| `star_transactions` | `id` (PK), `studentId` (FK→`students`), `amount` (int, +/-), `reason`, `createdAt` |
+| `student_achievements` | `id` (PK), `studentId` (FK→`students`), `type` (`khatmah`/`ijazah`), `riwayah?`, `achievedDate` (`YYYY-MM-DD`), `notes?`, `createdAt` |
 
 *`AppSettings` stored in `shared_preferences`: `kuttabName`, `absenceAlertThreshold`, `whatsappTemplates`, `evaluationLevels`, `hasPendingBackup`, `lastBackupAt`, `googleAccountEmail`.*
 
@@ -87,4 +90,4 @@ An offline-first Arabic (RTL) Android application built with Flutter for a Kutta
 | **M2 — Finance Engine** | Payment Plans CRUD, Lazy `MonthlyPayment` generation, sibling discounts, `PaymentTransaction` partial payments, single-month vs permanent exempt, Family Bulk Payment (atomic + undo via `batchId`), Arrears & Month Closing, Expenses & Net Income. |
 | **M3 — Backup & WhatsApp (First Shippable Release)** | `VACUUM INTO` snapshot & verified Restore, Google Drive `appDataFolder` Sign-In + auto-backup on connectivity (keep last 3) + auto-detect restore, Local Export/Import fallback, Editable WhatsApp templates & quick actions. |
 | **M4 — Optional Progress & Attendance** | Lightweight structured `StudentProgress` (chips + history timeline), optional `Session` & `AttendanceRecord` (default present, canceled sessions), consecutive-absence alerts on Dashboard. |
-| **M5 — Motivation & Polish** | `StarTransaction` log + monthly leaderboard per schedule, Certificate PDF/Image generator + WhatsApp share, full unit/widget test pass, performance audit, release APK build. |
+| **M5 — Khatmah & Ijazah Distinction** | Drift v4 `student_achievements` table/DAO/migration, `features/achievements/` CRUD + Riwayah presets & custom input, "الخاتمون والمجازون" page (filter by type & riwayah) linked from Dashboard & Settings, student card/profile badges & Students tab filter chips, unit/DAO/migration tests. |

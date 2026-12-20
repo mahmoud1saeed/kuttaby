@@ -6,6 +6,7 @@ import '../backup/cloud_backup_datasource.dart';
 import '../backup/database_dirty_tracker.dart';
 import '../database/app_database.dart';
 import '../database/app_session_controller.dart';
+import 'achievements_di.dart';
 import 'attendance_di.dart';
 import 'backup_di.dart';
 import 'expenses_di.dart';
@@ -43,6 +44,7 @@ void _registerGraph({
   registerStudentsDependencies(sl);
   registerStudentNotesDependencies(sl);
   registerStudentProgressDependencies(sl);
+  registerAchievementsDependencies(sl);
   registerAttendanceDependencies(sl);
   registerExpensesDependencies(sl);
   registerPaymentsAndFinanceDependencies(sl);

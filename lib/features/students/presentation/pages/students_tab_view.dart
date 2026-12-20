@@ -6,6 +6,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../families/presentation/cubit/families_cubit.dart';
 import '../cubit/students_cubit.dart';
 import '../cubit/students_state.dart';
+import '../widgets/student_achievement_filter_chips.dart';
 import '../widgets/student_list_card.dart';
 import '../widgets/student_search_filter_bar.dart';
 
@@ -16,6 +17,7 @@ class StudentsTabView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visibleStudents = state.filteredStudents;
     return Column(
       children: [
         StudentSearchFilterBar(
@@ -23,12 +25,16 @@ class StudentsTabView extends StatelessWidget {
           schedules: state.schedules,
           onChanged: context.read<StudentsCubit>().updateFilter,
         ),
+        StudentAchievementFilterChips(
+          selectedType: state.achievementTypeFilter,
+          onSelected: context.read<StudentsCubit>().setAchievementTypeFilter,
+        ),
         Expanded(
           child: state.status == StudentsStatus.loading
               ? const Center(child: CircularProgressIndicator())
               : state.status == StudentsStatus.error
               ? Center(child: Text(state.errorMessage ?? 'حدث خطأ'))
-              : state.students.isEmpty
+              : visibleStudents.isEmpty
               ? const Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
@@ -42,13 +48,14 @@ class StudentsTabView extends StatelessWidget {
                   onRefresh: () => context.read<StudentsCubit>().loadAll(),
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                    itemCount: state.students.length,
+                    itemCount: visibleStudents.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final student = state.students[index];
+                      final student = visibleStudents[index];
                       return StudentListCard(
                         student: student,
                         scheduleName: state.scheduleNameFor(student.scheduleId),
+                        achievements: state.achievementsFor(student.id),
                         onTap: () async {
                           await context.pushNamed(
                             AppRoutes.studentProfileName,

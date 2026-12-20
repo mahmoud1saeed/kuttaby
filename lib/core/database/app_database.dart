@@ -8,6 +8,7 @@ import 'daos/payment_plans_dao.dart';
 import 'daos/payment_transactions_dao.dart';
 import 'daos/schedules_dao.dart';
 import 'daos/sessions_dao.dart';
+import 'daos/student_achievements_dao.dart';
 import 'daos/student_notes_dao.dart';
 import 'daos/student_progress_dao.dart';
 import 'daos/students_dao.dart';
@@ -20,6 +21,7 @@ import 'tables/payment_plans_table.dart';
 import 'tables/payment_transactions_table.dart';
 import 'tables/schedules_table.dart';
 import 'tables/sessions_table.dart';
+import 'tables/student_achievements_table.dart';
 import 'tables/student_notes_table.dart';
 import 'tables/student_progress_table.dart';
 import 'tables/students_table.dart';
@@ -39,6 +41,7 @@ part 'app_database.g.dart';
     StudentProgressTable,
     SessionsTable,
     AttendanceRecordsTable,
+    StudentAchievementsTable,
   ],
   daos: [
     SchedulesDao,
@@ -52,6 +55,7 @@ part 'app_database.g.dart';
     StudentProgressDao,
     SessionsDao,
     AttendanceRecordsDao,
+    StudentAchievementsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? openKuttabDatabaseConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +80,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(studentProgressTable);
         await m.createTable(sessionsTable);
         await m.createTable(attendanceRecordsTable);
+      }
+      if (from < 4) {
+        await m.createTable(studentAchievementsTable);
       }
     },
     beforeOpen: (details) async {

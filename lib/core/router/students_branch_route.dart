@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/achievements/presentation/cubit/student_achievements_cubit.dart';
 import '../../features/attendance/presentation/cubit/student_attendance_cubit.dart';
 import '../../features/families/presentation/cubit/families_cubit.dart';
 import '../../features/families/presentation/pages/family_detail_page.dart';
@@ -56,6 +57,10 @@ StatefulShellBranch buildStudentsBranch(
                   ),
                   BlocProvider(
                     create: (_) => sl<StudentProgressCubit>()..loadProgress(id),
+                  ),
+                  BlocProvider(
+                    create: (_) =>
+                        sl<StudentAchievementsCubit>()..loadAchievements(id),
                   ),
                   BlocProvider(
                     create: (_) =>

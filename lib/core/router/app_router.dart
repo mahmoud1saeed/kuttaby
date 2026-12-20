@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/achievements/presentation/cubit/distinguished_students_cubit.dart';
+import '../../features/achievements/presentation/pages/distinguished_students_page.dart';
 import '../../features/expenses/presentation/cubit/expenses_cubit.dart';
 import '../../features/finance/presentation/cubit/finance_cubit.dart';
 import '../../features/finance/presentation/pages/finance_page.dart';
@@ -30,6 +32,15 @@ GoRouter createAppRouter() {
     errorBuilder: (_, state) =>
         RouteErrorPage(message: 'تعذر العثور على المسار: ${state.uri.path}'),
     routes: [
+      GoRoute(
+        name: AppRoutes.distinguishedStudentsName,
+        path: AppRoutes.distinguishedStudentsPath,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => BlocProvider(
+          create: (_) => sl<DistinguishedStudentsCubit>()..load(),
+          child: const DistinguishedStudentsPage(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, navigationShell) =>
             AppShellPage(navigationShell: navigationShell),

@@ -58,6 +58,20 @@ class DashboardPage extends StatelessWidget {
                         onOpenSchedules: () =>
                             context.pushNamed(AppRoutes.schedulesName),
                       ),
+                      const SizedBox(height: 12),
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.workspace_premium_rounded),
+                          title: const Text('الخاتمون والمجازون'),
+                          subtitle: const Text(
+                            'عرض وتصفية الطلاب حسب الختمة والإجازة والرواية',
+                          ),
+                          trailing: const Icon(Icons.chevron_left_rounded),
+                          onTap: () => context.pushNamed(
+                            AppRoutes.distinguishedStudentsName,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       DashboardTodaySchedules(
                         schedules: state.activeSchedules,

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../achievements/presentation/cubit/student_achievements_cubit.dart';
+import '../../../achievements/presentation/cubit/student_achievements_state.dart';
+import '../../../achievements/presentation/widgets/student_achievements_section.dart';
 import '../../../attendance/presentation/widgets/student_attendance_section.dart';
 import '../../../payments/presentation/widgets/student_payments_section.dart';
 import '../../../student_notes/presentation/widgets/student_notes_section.dart';
@@ -31,12 +35,17 @@ class StudentProfileBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        StudentProfileHeaderCard(
-          profile: profile,
-          onTransfer: onTransfer,
-          onToggleArchive: onToggleArchive,
-          onWhatsApp: onWhatsApp,
+        BlocBuilder<StudentAchievementsCubit, StudentAchievementsState>(
+          builder: (context, achievementsState) => StudentProfileHeaderCard(
+            profile: profile,
+            achievements: achievementsState.achievements,
+            onTransfer: onTransfer,
+            onToggleArchive: onToggleArchive,
+            onWhatsApp: onWhatsApp,
+          ),
         ),
+        const SizedBox(height: 20),
+        StudentAchievementsSection(studentId: student.id),
         const SizedBox(height: 20),
         StudentSiblingsSection(
           family: profile.family,

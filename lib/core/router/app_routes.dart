@@ -34,4 +34,7 @@ abstract final class AppRoutes {
 
   static const String backupSettingsName = 'backupSettings';
   static const String backupSettingsPath = 'backup-settings';
+
+  static const String distinguishedStudentsName = 'distinguishedStudents';
+  static const String distinguishedStudentsPath = '/distinguished-students';
 }

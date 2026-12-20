@@ -1,5 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../achievements/domain/entities/achievement_type.dart';
+import '../../../achievements/domain/entities/student_achievement.dart';
+import '../../../achievements/domain/usecases/get_all_achievements_usecase.dart';
 import '../../../families/domain/usecases/get_families_usecase.dart';
 import '../../../payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
@@ -16,6 +19,7 @@ class StudentsCubit extends Cubit<StudentsState> {
     required this._getSchedules,
     required this._getFamilies,
     required this._getPlans,
+    this._getAllAchievements,
   }) : super(const StudentsState());
 
   final GetStudentsUseCase _getStudents;
@@ -23,6 +27,7 @@ class StudentsCubit extends Cubit<StudentsState> {
   final GetSchedulesUseCase _getSchedules;
   final GetFamiliesUseCase _getFamilies;
   final GetPaymentPlansUseCase _getPlans;
+  final GetAllAchievementsUseCase? _getAllAchievements;
 
   Future<void> loadAll() async {
     emit(state.copyWith(status: StudentsStatus.loading, clearError: true));
@@ -30,6 +35,7 @@ class StudentsCubit extends Cubit<StudentsState> {
     final familiesRes = await _getFamilies();
     final plansRes = await _getPlans(activeOnly: true);
     final studentsRes = await _getStudents(state.filter);
+    final achievementsByStudent = await _loadAchievementsMap();
 
     final schedules = schedulesRes.dataOrNull ?? state.schedules;
     final families = familiesRes.dataOrNull ?? state.families;
@@ -43,6 +49,7 @@ class StudentsCubit extends Cubit<StudentsState> {
           schedules: schedules,
           families: families,
           plans: plans,
+          achievementsByStudent: achievementsByStudent,
         ),
       ),
       onFailure: (failure) => emit(
@@ -51,10 +58,32 @@ class StudentsCubit extends Cubit<StudentsState> {
           schedules: schedules,
           families: families,
           plans: plans,
+          achievementsByStudent: achievementsByStudent,
           errorMessage: failure.message,
         ),
       ),
     );
+  }
+
+  void setAchievementTypeFilter(AchievementType? type) {
+    emit(
+      type == null
+          ? state.copyWith(clearAchievementTypeFilter: true)
+          : state.copyWith(achievementTypeFilter: type),
+    );
+  }
+
+  Future<Map<int, List<StudentAchievement>>> _loadAchievementsMap() async {
+    final useCase = _getAllAchievements;
+    if (useCase == null) return state.achievementsByStudent;
+    final result = await useCase();
+    final rows = result.dataOrNull;
+    if (rows == null) return state.achievementsByStudent;
+    final map = <int, List<StudentAchievement>>{};
+    for (final item in rows) {
+      map.putIfAbsent(item.studentId, () => []).add(item);
+    }
+    return map;
   }
 
   Future<void> updateFilter(StudentFilter nextFilter) async {

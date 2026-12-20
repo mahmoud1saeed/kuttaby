@@ -91,6 +91,14 @@ class SettingsPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               SettingsNavCard(
+                icon: Icons.workspace_premium_outlined,
+                title: 'الخاتمون والمجازون',
+                subtitle: 'عرض الختمات والإجازات وتصفيتها حسب الرواية',
+                onTap: () =>
+                    context.pushNamed(AppRoutes.distinguishedStudentsName),
+              ),
+              const SizedBox(height: 12),
+              SettingsNavCard(
                 icon: Icons.star_outline_rounded,
                 title: 'مستويات التقييم',
                 subtitle: s.evaluationLevels.join('، '),
