@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../attendance/presentation/widgets/dashboard_absence_alerts_card.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../widgets/dashboard_finance_card.dart';
@@ -40,6 +41,16 @@ class DashboardPage extends StatelessWidget {
                           onTap: () => context.goNamed(AppRoutes.financeName),
                         ),
                       ],
+                      if (state.absenceAlerts.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        DashboardAbsenceAlertsCard(
+                          alerts: state.absenceAlerts,
+                          onStudentTap: (studentId) => context.pushNamed(
+                            AppRoutes.studentProfileName,
+                            pathParameters: {'studentId': '$studentId'},
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       DashboardQuickActions(
                         onOpenStudents: () =>
@@ -48,7 +59,20 @@ class DashboardPage extends StatelessWidget {
                             context.pushNamed(AppRoutes.schedulesName),
                       ),
                       const SizedBox(height: 20),
-                      DashboardTodaySchedules(schedules: state.activeSchedules),
+                      DashboardTodaySchedules(
+                        schedules: state.activeSchedules,
+                        onTakeAttendance: (schedule) async {
+                          await context.pushNamed(
+                            AppRoutes.attendanceName,
+                            pathParameters: {'scheduleId': '${schedule.id}'},
+                          );
+                          if (context.mounted) {
+                            await context
+                                .read<DashboardCubit>()
+                                .loadDashboard();
+                          }
+                        },
+                      ),
                       const SizedBox(height: 20),
                       DashboardLatestNotes(
                         notes: state.latestNotes,

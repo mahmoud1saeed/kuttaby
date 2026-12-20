@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/utils/whatsapp_action_helper.dart';
 import '../../../payments/presentation/cubit/student_payments_cubit.dart';
-import '../../../payments/presentation/widgets/student_payments_section.dart';
-import '../../../student_notes/presentation/widgets/student_notes_section.dart';
 import '../../domain/entities/student.dart';
-import '../../domain/entities/student_enums.dart';
 import '../../domain/entities/student_profile.dart';
 import '../cubit/student_profile_cubit.dart';
 import '../cubit/student_profile_state.dart';
+import '../widgets/student_profile_body.dart';
 import '../widgets/student_profile_dialogs.dart';
-import '../widgets/student_profile_header_card.dart';
-import '../widgets/student_siblings_section.dart';
 
 class StudentProfilePage extends StatelessWidget {
   const StudentProfilePage({required this.studentId, super.key});
@@ -102,40 +96,12 @@ class StudentProfilePage extends StatelessWidget {
               ? const Center(child: CircularProgressIndicator())
               : profile == null
               ? Center(child: Text(state.errorMessage ?? 'الطالب غير موجود'))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    StudentProfileHeaderCard(
-                      profile: profile,
-                      onTransfer: () =>
-                          _transfer(context, state, profile.student),
-                      onToggleArchive: () =>
-                          _toggleArchive(context, profile.student),
-                      onWhatsApp: () => _openWhatsApp(context, profile),
-                    ),
-                    const SizedBox(height: 20),
-                    StudentSiblingsSection(
-                      family: profile.family,
-                      siblings: profile.siblings,
-                      onFamilyTap: () => context.pushNamed(
-                        AppRoutes.familyDetailName,
-                        pathParameters: {'familyId': '${profile.family!.id}'},
-                      ),
-                      onSiblingTap: (s) => context.pushNamed(
-                        AppRoutes.studentProfileName,
-                        pathParameters: {'studentId': '${s.id}'},
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    StudentPaymentsSection(
-                      studentId: profile.student.id,
-                      studentName: profile.student.name,
-                      isPermanentExempt:
-                          profile.student.feeType == FeeType.exempt,
-                    ),
-                    const SizedBox(height: 20),
-                    StudentNotesSection(studentId: profile.student.id),
-                  ],
+              : StudentProfileBody(
+                  profile: profile,
+                  onTransfer: () => _transfer(context, state, profile.student),
+                  onToggleArchive: () =>
+                      _toggleArchive(context, profile.student),
+                  onWhatsApp: () => _openWhatsApp(context, profile),
                 ),
         );
       },

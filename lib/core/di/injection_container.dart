@@ -6,6 +6,7 @@ import '../backup/cloud_backup_datasource.dart';
 import '../backup/database_dirty_tracker.dart';
 import '../database/app_database.dart';
 import '../database/app_session_controller.dart';
+import 'attendance_di.dart';
 import 'backup_di.dart';
 import 'expenses_di.dart';
 import 'families_di.dart';
@@ -14,6 +15,7 @@ import 'payments_di.dart';
 import 'schedules_di.dart';
 import 'settings_di.dart';
 import 'student_notes_di.dart';
+import 'student_progress_di.dart';
 import 'students_di.dart';
 
 final GetIt sl = GetIt.instance;
@@ -40,6 +42,8 @@ void _registerGraph({
   registerFamiliesDependencies(sl);
   registerStudentsDependencies(sl);
   registerStudentNotesDependencies(sl);
+  registerStudentProgressDependencies(sl);
+  registerAttendanceDependencies(sl);
   registerExpensesDependencies(sl);
   registerPaymentsAndFinanceDependencies(sl);
   registerSettingsAndDashboardDependencies(sl);

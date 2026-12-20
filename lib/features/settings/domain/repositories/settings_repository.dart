@@ -10,4 +10,8 @@ abstract class SettingsRepository {
   Future<Result<AppSettings>> updateWhatsappTemplates(
     WhatsAppTemplates templates,
   );
+
+  Future<Result<AppSettings>> updateEvaluationLevels(List<String> levels);
+
+  Future<Result<AppSettings>> updateAbsenceAlertThreshold(int threshold);
 }

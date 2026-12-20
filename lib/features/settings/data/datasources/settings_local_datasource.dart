@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/backup/backup_preferences.dart';
 import '../../../../core/utils/whatsapp_templates.dart';
+import '../../domain/entities/app_settings.dart';
 
 class SettingsLocalDataSource implements BackupPreferences {
   const SettingsLocalDataSource(this._prefs);
@@ -10,6 +11,7 @@ class SettingsLocalDataSource implements BackupPreferences {
 
   static const String _kuttabNameKey = 'kuttab_name';
   static const String _absenceThresholdKey = 'absence_alert_threshold';
+  static const String _evaluationLevelsKey = 'evaluation_levels';
   static const String _whatsappTemplatesKey = 'whatsapp_templates';
   static const String _hasPendingBackupKey = 'has_pending_backup';
   static const String _lastBackupAtKey = 'last_backup_at';
@@ -22,6 +24,22 @@ class SettingsLocalDataSource implements BackupPreferences {
   }
 
   int getAbsenceAlertThreshold() => _prefs.getInt(_absenceThresholdKey) ?? 3;
+
+  Future<void> setAbsenceAlertThreshold(int threshold) async {
+    await _prefs.setInt(_absenceThresholdKey, threshold);
+  }
+
+  List<String> getEvaluationLevels() {
+    final stored = _prefs.getStringList(_evaluationLevelsKey);
+    if (stored == null || stored.isEmpty) {
+      return AppSettings.defaultEvaluationLevels;
+    }
+    return stored;
+  }
+
+  Future<void> setEvaluationLevels(List<String> levels) async {
+    await _prefs.setStringList(_evaluationLevelsKey, levels);
+  }
 
   WhatsAppTemplates getWhatsappTemplates() {
     return WhatsAppTemplates.fromJsonString(

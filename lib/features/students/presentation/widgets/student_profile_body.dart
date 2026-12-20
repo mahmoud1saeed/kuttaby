@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/router/app_routes.dart';
+import '../../../attendance/presentation/widgets/student_attendance_section.dart';
+import '../../../payments/presentation/widgets/student_payments_section.dart';
+import '../../../student_notes/presentation/widgets/student_notes_section.dart';
+import '../../../student_progress/presentation/widgets/student_progress_section.dart';
+import '../../domain/entities/student_enums.dart';
+import '../../domain/entities/student_profile.dart';
+import '../widgets/student_profile_header_card.dart';
+import '../widgets/student_siblings_section.dart';
+
+class StudentProfileBody extends StatelessWidget {
+  const StudentProfileBody({
+    required this.profile,
+    required this.onTransfer,
+    required this.onToggleArchive,
+    required this.onWhatsApp,
+    super.key,
+  });
+
+  final StudentProfile profile;
+  final VoidCallback onTransfer;
+  final VoidCallback onToggleArchive;
+  final VoidCallback onWhatsApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final student = profile.student;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        StudentProfileHeaderCard(
+          profile: profile,
+          onTransfer: onTransfer,
+          onToggleArchive: onToggleArchive,
+          onWhatsApp: onWhatsApp,
+        ),
+        const SizedBox(height: 20),
+        StudentSiblingsSection(
+          family: profile.family,
+          siblings: profile.siblings,
+          onFamilyTap: () => context.pushNamed(
+            AppRoutes.familyDetailName,
+            pathParameters: {'familyId': '${profile.family!.id}'},
+          ),
+          onSiblingTap: (s) => context.pushNamed(
+            AppRoutes.studentProfileName,
+            pathParameters: {'studentId': '${s.id}'},
+          ),
+        ),
+        const SizedBox(height: 20),
+        StudentPaymentsSection(
+          studentId: student.id,
+          studentName: student.name,
+          isPermanentExempt: student.feeType == FeeType.exempt,
+        ),
+        const SizedBox(height: 20),
+        StudentProgressSection(studentId: student.id),
+        const SizedBox(height: 20),
+        StudentAttendanceSection(studentId: student.id),
+        const SizedBox(height: 20),
+        StudentNotesSection(studentId: student.id),
+      ],
+    );
+  }
+}

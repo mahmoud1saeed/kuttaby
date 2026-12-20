@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
-import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/expenses/presentation/cubit/expenses_cubit.dart';
 import '../../features/finance/presentation/cubit/finance_cubit.dart';
 import '../../features/finance/presentation/pages/finance_page.dart';
@@ -20,6 +18,7 @@ import '../di/injection_container.dart';
 import '../utils/month_year_helper.dart';
 import 'app_routes.dart';
 import 'app_shell_page.dart';
+import 'dashboard_branch_route.dart';
 import 'route_error_page.dart';
 import 'students_branch_route.dart';
 
@@ -35,18 +34,7 @@ GoRouter createAppRouter() {
         builder: (_, _, navigationShell) =>
             AppShellPage(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                name: AppRoutes.dashboardName,
-                path: AppRoutes.dashboardPath,
-                builder: (_, _) => BlocProvider(
-                  create: (_) => sl<DashboardCubit>()..loadDashboard(),
-                  child: const DashboardPage(),
-                ),
-              ),
-            ],
-          ),
+          buildDashboardBranch(rootNavigatorKey),
           buildStudentsBranch(rootNavigatorKey),
           StatefulShellBranch(
             routes: [

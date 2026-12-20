@@ -5,12 +5,22 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
+import '../widgets/absence_threshold_dialog.dart';
 import '../widgets/backup_confirm_dialogs.dart';
 import '../widgets/edit_kuttab_name_dialog.dart';
+import '../widgets/evaluation_levels_dialog.dart';
 import '../widgets/kuttab_info_tile.dart';
+import '../widgets/settings_nav_card.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  Future<void> _showResultError(BuildContext context, String? error) async {
+    if (error != null && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
 
   Future<void> _editName(BuildContext context, String currentName) async {
     final nextName = await showDialog<String>(
@@ -21,10 +31,31 @@ class SettingsPage extends StatelessWidget {
     final error = await context.read<SettingsCubit>().updateKuttabName(
       nextName,
     );
-    if (error != null && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
-    }
+    if (context.mounted) await _showResultError(context, error);
+  }
+
+  Future<void> _editLevels(BuildContext context, List<String> current) async {
+    final next = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => EvaluationLevelsDialog(initialLevels: current),
+    );
+    if (next == null || !context.mounted) return;
+    final error = await context.read<SettingsCubit>().updateEvaluationLevels(
+      next,
+    );
+    if (context.mounted) await _showResultError(context, error);
+  }
+
+  Future<void> _editThreshold(BuildContext context, int current) async {
+    final next = await showDialog<int>(
+      context: context,
+      builder: (_) => AbsenceThresholdDialog(initialThreshold: current),
+    );
+    if (next == null || !context.mounted) return;
+    final error = await context
+        .read<SettingsCubit>()
+        .updateAbsenceAlertThreshold(next);
+    if (context.mounted) await _showResultError(context, error);
   }
 
   @override
@@ -33,70 +64,68 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: const Text('الإعدادات')),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
-          final lastBackup = state.settings.lastBackupAt;
-          final backupSubtitle = lastBackup == null
+          final s = state.settings;
+          final backupSubtitle = s.lastBackupAt == null
               ? 'Google Drive ونسخ محلي'
-              : 'آخر نسخة: ${BackupConfirmDialogs.formatTimestamp(lastBackup)}';
+              : 'آخر نسخة: ${BackupConfirmDialogs.formatTimestamp(s.lastBackupAt!)}';
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
               KuttabInfoTile(
-                kuttabName: state.settings.kuttabName,
-                onEdit: () => _editName(context, state.settings.kuttabName),
+                kuttabName: s.kuttabName,
+                onEdit: () => _editName(context, s.kuttabName),
               ),
               const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  minVerticalPadding: 14,
-                  leading: const Icon(Icons.schedule_rounded),
-                  title: const Text('إدارة المواعيد والحلقات'),
-                  subtitle: const Text('إضافة وتعديل وإيقاف المواعيد'),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => context.pushNamed(AppRoutes.schedulesName),
-                ),
+              SettingsNavCard(
+                icon: Icons.schedule_rounded,
+                title: 'إدارة المواعيد والحلقات',
+                subtitle: 'إضافة وتعديل وإيقاف المواعيد',
+                onTap: () => context.pushNamed(AppRoutes.schedulesName),
               ),
               const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  minVerticalPadding: 14,
-                  leading: const Icon(Icons.payments_outlined),
-                  title: const Text('باقات الاشتراك'),
-                  subtitle: const Text('إضافة وتعديل وإيقاف باقات الرسوم'),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => context.pushNamed(AppRoutes.paymentPlansName),
-                ),
+              SettingsNavCard(
+                icon: Icons.payments_outlined,
+                title: 'باقات الاشتراك',
+                subtitle: 'إضافة وتعديل وإيقاف باقات الرسوم',
+                onTap: () => context.pushNamed(AppRoutes.paymentPlansName),
               ),
               const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  minVerticalPadding: 14,
-                  leading: const Icon(Icons.chat_outlined),
-                  title: const Text('قوالب رسائل واتساب'),
-                  subtitle: const Text('تخصيص رسائل الغياب والتذكير والملخص'),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () async {
-                    await context.pushNamed(AppRoutes.whatsappTemplatesName);
-                    if (context.mounted) {
-                      await context.read<SettingsCubit>().loadSettings();
-                    }
-                  },
-                ),
+              SettingsNavCard(
+                icon: Icons.star_outline_rounded,
+                title: 'مستويات التقييم',
+                subtitle: s.evaluationLevels.join('، '),
+                onTap: () => _editLevels(context, s.evaluationLevels),
               ),
               const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  minVerticalPadding: 14,
-                  leading: const Icon(Icons.cloud_upload_outlined),
-                  title: const Text('النسخ الاحتياطي والاستعادة'),
-                  subtitle: Text(backupSubtitle),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () async {
-                    await context.pushNamed(AppRoutes.backupSettingsName);
-                    if (context.mounted) {
-                      await context.read<SettingsCubit>().loadSettings();
-                    }
-                  },
-                ),
+              SettingsNavCard(
+                icon: Icons.notifications_active_outlined,
+                title: 'تنبيه الغياب المتتالي',
+                subtitle: 'التنبيه بعد ${s.absenceAlertThreshold} حصص متتالية',
+                onTap: () => _editThreshold(context, s.absenceAlertThreshold),
+              ),
+              const SizedBox(height: 12),
+              SettingsNavCard(
+                icon: Icons.chat_outlined,
+                title: 'قوالب رسائل واتساب',
+                subtitle: 'تخصيص رسائل الغياب والتذكير والملخص',
+                onTap: () async {
+                  await context.pushNamed(AppRoutes.whatsappTemplatesName);
+                  if (context.mounted) {
+                    await context.read<SettingsCubit>().loadSettings();
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              SettingsNavCard(
+                icon: Icons.cloud_upload_outlined,
+                title: 'النسخ الاحتياطي والاستعادة',
+                subtitle: backupSubtitle,
+                onTap: () async {
+                  await context.pushNamed(AppRoutes.backupSettingsName);
+                  if (context.mounted) {
+                    await context.read<SettingsCubit>().loadSettings();
+                  }
+                },
               ),
             ],
           );

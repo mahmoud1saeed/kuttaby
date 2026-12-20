@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/attendance/presentation/cubit/student_attendance_cubit.dart';
 import '../../features/families/presentation/cubit/families_cubit.dart';
 import '../../features/families/presentation/pages/family_detail_page.dart';
 import '../../features/payments/presentation/cubit/family_payments_cubit.dart';
 import '../../features/payments/presentation/cubit/student_payments_cubit.dart';
 import '../../features/student_notes/presentation/cubit/student_notes_cubit.dart';
+import '../../features/student_progress/presentation/cubit/student_progress_cubit.dart';
 import '../../features/students/presentation/cubit/student_profile_cubit.dart';
 import '../../features/students/presentation/cubit/students_cubit.dart';
 import '../../features/students/presentation/pages/student_profile_page.dart';
@@ -51,6 +53,13 @@ StatefulShellBranch buildStudentsBranch(
                   BlocProvider(
                     create: (_) =>
                         sl<StudentPaymentsCubit>()..loadStudentPayments(id),
+                  ),
+                  BlocProvider(
+                    create: (_) => sl<StudentProgressCubit>()..loadProgress(id),
+                  ),
+                  BlocProvider(
+                    create: (_) =>
+                        sl<StudentAttendanceCubit>()..loadMonth(studentId: id),
                   ),
                 ],
                 child: StudentProfilePage(studentId: id),

@@ -6,6 +6,8 @@ import '../../features/settings/data/datasources/settings_local_datasource.dart'
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/domain/usecases/get_app_settings_usecase.dart';
+import '../../features/settings/domain/usecases/update_absence_threshold_usecase.dart';
+import '../../features/settings/domain/usecases/update_evaluation_levels_usecase.dart';
 import '../../features/settings/domain/usecases/update_kuttab_name_usecase.dart';
 import '../../features/settings/domain/usecases/update_whatsapp_templates_usecase.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -21,11 +23,15 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
     ..registerLazySingleton(() => GetAppSettingsUseCase(sl()))
     ..registerLazySingleton(() => UpdateKuttabNameUseCase(sl()))
     ..registerLazySingleton(() => UpdateWhatsappTemplatesUseCase(sl()))
+    ..registerLazySingleton(() => UpdateEvaluationLevelsUseCase(sl()))
+    ..registerLazySingleton(() => UpdateAbsenceThresholdUseCase(sl()))
     ..registerFactory(
       () => SettingsCubit(
         getSettings: sl(),
         updateKuttabName: sl(),
         updateWhatsappTemplates: sl(),
+        updateEvaluationLevels: sl(),
+        updateAbsenceThreshold: sl(),
       ),
     )
     ..registerFactory(
@@ -36,6 +42,7 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
         getSchedules: sl(),
         getLatestNotes: sl(),
         getMonthOverview: sl(),
+        getAbsenceAlerts: sl(),
       ),
     );
 }

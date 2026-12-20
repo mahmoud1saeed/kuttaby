@@ -17,6 +17,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
         AppSettings(
           kuttabName: _localDataSource.getKuttabName(),
           absenceAlertThreshold: _localDataSource.getAbsenceAlertThreshold(),
+          evaluationLevels: _localDataSource.getEvaluationLevels(),
           whatsappTemplates: _localDataSource.getWhatsappTemplates(),
           hasPendingBackup: _localDataSource.hasPendingBackup,
           lastBackupAt: _localDataSource.lastBackupAt,
@@ -47,6 +48,28 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return await getSettings();
     } catch (_) {
       return const Err(DatabaseFailure('تعذر حفظ قوالب واتساب'));
+    }
+  }
+
+  @override
+  Future<Result<AppSettings>> updateEvaluationLevels(
+    List<String> levels,
+  ) async {
+    try {
+      await _localDataSource.setEvaluationLevels(levels);
+      return await getSettings();
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حفظ مستويات التقييم'));
+    }
+  }
+
+  @override
+  Future<Result<AppSettings>> updateAbsenceAlertThreshold(int threshold) async {
+    try {
+      await _localDataSource.setAbsenceAlertThreshold(threshold);
+      return await getSettings();
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حفظ حد تنبيه الغياب'));
     }
   }
 }

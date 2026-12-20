@@ -1,21 +1,27 @@
 import 'package:drift/drift.dart';
 
+import 'daos/attendance_records_dao.dart';
 import 'daos/expenses_dao.dart';
 import 'daos/families_dao.dart';
 import 'daos/monthly_payments_dao.dart';
 import 'daos/payment_plans_dao.dart';
 import 'daos/payment_transactions_dao.dart';
 import 'daos/schedules_dao.dart';
+import 'daos/sessions_dao.dart';
 import 'daos/student_notes_dao.dart';
+import 'daos/student_progress_dao.dart';
 import 'daos/students_dao.dart';
 import 'database_connection.dart';
+import 'tables/attendance_records_table.dart';
 import 'tables/expenses_table.dart';
 import 'tables/families_table.dart';
 import 'tables/monthly_payments_table.dart';
 import 'tables/payment_plans_table.dart';
 import 'tables/payment_transactions_table.dart';
 import 'tables/schedules_table.dart';
+import 'tables/sessions_table.dart';
 import 'tables/student_notes_table.dart';
+import 'tables/student_progress_table.dart';
 import 'tables/students_table.dart';
 
 part 'app_database.g.dart';
@@ -30,6 +36,9 @@ part 'app_database.g.dart';
     MonthlyPaymentsTable,
     PaymentTransactionsTable,
     ExpensesTable,
+    StudentProgressTable,
+    SessionsTable,
+    AttendanceRecordsTable,
   ],
   daos: [
     SchedulesDao,
@@ -40,6 +49,9 @@ part 'app_database.g.dart';
     MonthlyPaymentsDao,
     PaymentTransactionsDao,
     ExpensesDao,
+    StudentProgressDao,
+    SessionsDao,
+    AttendanceRecordsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -47,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? openKuttabDatabaseConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +71,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(monthlyPaymentsTable);
         await m.createTable(paymentTransactionsTable);
         await m.createTable(expensesTable);
+      }
+      if (from < 3) {
+        await m.createTable(studentProgressTable);
+        await m.createTable(sessionsTable);
+        await m.createTable(attendanceRecordsTable);
       }
     },
     beforeOpen: (details) async {
