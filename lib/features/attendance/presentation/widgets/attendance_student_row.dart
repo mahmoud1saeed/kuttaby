@@ -56,7 +56,7 @@ class AttendanceStudentRow extends StatelessWidget {
                       child: SizedBox(
                         height: 44,
                         child: ChoiceChip(
-                          label: Center(child: Text(option.labelAr)),
+                          label: Center(child: Text(option.labelAr, style: TextStyle(color: _selectedOnColor(option)))),
                           selected: status == option,
                           selectedColor: _selectedColor(option),
                           showCheckmark: false,
@@ -77,5 +77,10 @@ class AttendanceStudentRow extends StatelessWidget {
     AttendanceStatus.present => AppColors.primaryLight,
     AttendanceStatus.absent => AppColors.errorLight,
     AttendanceStatus.excused => AppColors.secondaryLight,
+  };
+  static Color _selectedOnColor(AttendanceStatus status) => switch (status) {
+    AttendanceStatus.present => AppColors.primary,
+    AttendanceStatus.absent => AppColors.error,
+    AttendanceStatus.excused => AppColors.secondary,
   };
 }

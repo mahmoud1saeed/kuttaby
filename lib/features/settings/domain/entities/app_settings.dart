@@ -22,7 +22,7 @@ enum AppThemeMode {
 
 class AppSettings extends Equatable {
   const AppSettings({
-    this.kuttabName = 'كُتّابي',
+    this.kuttabName = 'دار الفاروق',
     this.absenceAlertThreshold = 3,
     this.evaluationLevels = defaultEvaluationLevels,
     this.whatsappTemplates = const WhatsAppTemplates(),

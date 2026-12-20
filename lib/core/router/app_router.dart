@@ -16,6 +16,7 @@ import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/settings/presentation/pages/backup_settings_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/pages/whatsapp_templates_page.dart';
+import '../../features/splash/presentation/pages/splash_page.dart';
 import '../di/injection_container.dart';
 import '../utils/month_year_helper.dart';
 import 'app_routes.dart';
@@ -28,10 +29,16 @@ GoRouter createAppRouter() {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.dashboardPath,
+    initialLocation: AppRoutes.splashPath,
     errorBuilder: (_, state) =>
         RouteErrorPage(message: 'تعذر العثور على المسار: ${state.uri.path}'),
     routes: [
+      GoRoute(
+        name: AppRoutes.splashName,
+        path: AppRoutes.splashPath,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const SplashPage(),
+      ),
       GoRoute(
         name: AppRoutes.distinguishedStudentsName,
         path: AppRoutes.distinguishedStudentsPath,

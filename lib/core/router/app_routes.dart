@@ -1,4 +1,7 @@
 abstract final class AppRoutes {
+  static const String splashName = 'splash';
+  static const String splashPath = '/splash';
+
   static const String dashboardName = 'dashboard';
   static const String dashboardPath = '/dashboard';
 

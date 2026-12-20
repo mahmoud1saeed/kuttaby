@@ -48,7 +48,7 @@ class PaymentPlanCard extends StatelessWidget {
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: plan.isActive
-                                ? AppColors.textPrimary
+                                ? AppColors.darkTextSecondary
                                 : AppColors.textSecondary,
                           ),
                         ),
@@ -59,7 +59,7 @@ class PaymentPlanCard extends StatelessWidget {
                           '(موقوفة)',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.darkError,
                           ),
                         ),
                       ],
