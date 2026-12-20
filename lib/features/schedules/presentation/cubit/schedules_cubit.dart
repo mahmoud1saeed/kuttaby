@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/schedule.dart';
 import '../../domain/entities/schedule_category.dart';
 import '../../domain/usecases/create_schedule_usecase.dart';
+import '../../domain/usecases/delete_schedule_usecase.dart';
 import '../../domain/usecases/get_schedules_usecase.dart';
 import '../../domain/usecases/toggle_schedule_active_usecase.dart';
 import '../../domain/usecases/update_schedule_usecase.dart';
@@ -14,12 +15,14 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     required this._createSchedule,
     required this._updateSchedule,
     required this._toggleScheduleActive,
+    required this._deleteSchedule,
   }) : super(const SchedulesState());
 
   final GetSchedulesUseCase _getSchedules;
   final CreateScheduleUseCase _createSchedule;
   final UpdateScheduleUseCase _updateSchedule;
   final ToggleScheduleActiveUseCase _toggleScheduleActive;
+  final DeleteScheduleUseCase _deleteSchedule;
 
   Future<void> loadSchedules() async {
     emit(state.copyWith(status: SchedulesStatus.loading, clearError: true));
@@ -78,6 +81,17 @@ class SchedulesCubit extends Cubit<SchedulesState> {
       id: schedule.id,
       isActive: !schedule.isActive,
     );
+    return result.fold(
+      onSuccess: (_) async {
+        await loadSchedules();
+        return null;
+      },
+      onFailure: (failure) async => failure.message,
+    );
+  }
+
+  Future<String?> deleteSchedule(int id) async {
+    final result = await _deleteSchedule(id);
     return result.fold(
       onSuccess: (_) async {
         await loadSchedules();

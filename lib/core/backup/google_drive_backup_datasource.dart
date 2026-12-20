@@ -7,67 +7,34 @@ import 'auth_http_client.dart';
 import 'backup_constants.dart';
 import 'backup_entry.dart';
 import 'cloud_backup_datasource.dart';
+import 'google_drive_auth_session.dart';
 
 class GoogleDriveBackupDatasource implements CloudBackupDatasource {
   GoogleDriveBackupDatasource({
     GoogleSignIn? googleSignIn,
     String? serverClientId,
-  }) : _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
-       _serverClientId = _normalizeClientId(
-         serverClientId ?? BackupConstants.googleServerClientId,
+  }) : _session = GoogleDriveAuthSession(
+         googleSignIn: googleSignIn,
+         serverClientId: serverClientId,
        );
 
-  final GoogleSignIn _googleSignIn;
-  final String? _serverClientId;
-  bool _initialized = false;
-  GoogleSignInAccount? _account;
-
-  static String? _normalizeClientId(String? value) {
-    final trimmed = value?.trim();
-    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
-  }
+  final GoogleDriveAuthSession _session;
 
   @override
-  String? get currentUserEmail => _account?.email;
-
-  Future<void> _ensureInit() async {
-    if (_initialized) return;
-    await _googleSignIn.initialize(serverClientId: _serverClientId);
-    _initialized = true;
-  }
+  String? get currentUserEmail => _session.currentUserEmail;
 
   @override
-  Future<String?> initializeAndRestoreSession() async {
-    await _ensureInit();
-    final attempt = _googleSignIn.attemptLightweightAuthentication();
-    if (attempt != null) _account = await attempt;
-    return _account?.email;
-  }
+  Future<String?> tryRestoreSilentSession() =>
+      _session.tryRestoreSilentSession();
 
   @override
-  Future<String?> signIn() async {
-    await _ensureInit();
-    if (!_googleSignIn.supportsAuthenticate()) {
-      throw UnsupportedError('تسجيل الدخول بـ Google غير مدعوم على هذا الجهاز');
-    }
-    _account = await _googleSignIn.authenticate(
-      scopeHint: const [BackupConstants.driveAppDataScope],
-    );
-    try {
-      await _getHeaders(promptIfNecessary: true);
-    } catch (_) {
-      _account = null;
-      rethrow;
-    }
-    return _account?.email;
-  }
+  Future<String?> initializeAndRestoreSession() => tryRestoreSilentSession();
 
   @override
-  Future<void> signOut() async {
-    await _ensureInit();
-    await _googleSignIn.signOut();
-    _account = null;
-  }
+  Future<String?> signIn() => _session.signIn();
+
+  @override
+  Future<void> signOut() => _session.signOut();
 
   BackupEntry _toEntry(drive.File f, String fallback) => BackupEntry(
     id: f.id ?? '',
@@ -127,25 +94,13 @@ class GoogleDriveBackupDatasource implements CloudBackupDatasource {
   Future<void> deleteBackup(String fileId) =>
       _withApi(false, (api) => api.files.delete(fileId));
 
-  Future<Map<String, String>> _getHeaders({
-    required bool promptIfNecessary,
-  }) async {
-    final account = _account;
-    if (account == null) throw StateError('يرجى تسجيل الدخول بحساب Google');
-    const scopes = [BackupConstants.driveAppDataScope];
-    final client = account.authorizationClient;
-    final auth =
-        await client.authorizationForScopes(scopes) ??
-        (promptIfNecessary ? await client.authorizeScopes(scopes) : null);
-    if (auth == null) throw StateError('لم يتم منح صلاحية Google Drive');
-    return {'Authorization': 'Bearer ${auth.accessToken}'};
-  }
-
   Future<T> _withApi<T>(
     bool promptIfNecessary,
     Future<T> Function(drive.DriveApi api) action,
   ) async {
-    final headers = await _getHeaders(promptIfNecessary: promptIfNecessary);
+    final headers = await _session.getHeaders(
+      promptIfNecessary: promptIfNecessary,
+    );
     final client = AuthHttpClient(headers);
     try {
       return await action(drive.DriveApi(client));

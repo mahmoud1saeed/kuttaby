@@ -9,12 +9,14 @@ class PaymentPlanCard extends StatelessWidget {
     required this.plan,
     required this.onEdit,
     required this.onToggleActive,
+    required this.onDelete,
     super.key,
   });
 
   final PaymentPlan plan;
   final VoidCallback onEdit;
   final VoidCallback onToggleActive;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,14 @@ class PaymentPlanCard extends StatelessWidget {
               tooltip: 'تعديل الباقة',
               icon: const Icon(Icons.edit_outlined),
               onPressed: onEdit,
+            ),
+            IconButton(
+              tooltip: 'حذف الباقة',
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: onDelete,
             ),
             Switch(value: plan.isActive, onChanged: (_) => onToggleActive()),
           ],

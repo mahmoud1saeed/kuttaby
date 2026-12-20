@@ -71,6 +71,23 @@ class MonthlyPaymentsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  Future<int> updatePaymentBilling({
+    required int id,
+    required double baseAmount,
+    required double discountAmount,
+    required double requiredAmount,
+    required String status,
+  }) {
+    return (update(monthlyPaymentsTable)..where((t) => t.id.equals(id))).write(
+      MonthlyPaymentsTableCompanion(
+        baseAmount: Value(baseAmount),
+        discountAmount: Value(discountAmount),
+        requiredAmount: Value(requiredAmount),
+        status: Value(status),
+      ),
+    );
+  }
+
   Future<MonthlyPaymentRow> recomputePaymentFromTransactions(
     int monthlyPaymentId,
   ) async {
@@ -102,7 +119,7 @@ class MonthlyPaymentsDao extends DatabaseAccessor<AppDatabase>
     required bool isExempt,
   }) {
     if (isExempt && paidAmount <= 0) return 'exempt';
-    if (requiredAmount <= 0 || paidAmount + 0.001 >= requiredAmount) {
+    if (requiredAmount > 0 && paidAmount + 0.001 >= requiredAmount) {
       return 'full';
     }
     if (paidAmount > 0) return 'partial';

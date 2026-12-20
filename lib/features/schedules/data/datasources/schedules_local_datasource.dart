@@ -23,4 +23,8 @@ class SchedulesLocalDataSource {
   Future<int> setScheduleActive(int id, {required bool isActive}) {
     return _dao.setScheduleActive(id, isActive: isActive);
   }
+
+  Future<int> deleteSchedule(int id) {
+    return _dao.deleteSchedule(id);
+  }
 }

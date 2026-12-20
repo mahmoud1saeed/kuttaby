@@ -99,4 +99,16 @@ class SchedulesRepositoryImpl implements SchedulesRepository {
       return const Err(DatabaseFailure('تعذر تحديث حالة الموعد'));
     }
   }
+
+  @override
+  Future<Result<void>> deleteSchedule(int id) async {
+    try {
+      final count = await _localDataSource.deleteSchedule(id);
+      return count == 0
+          ? const Err(NotFoundFailure('الموعد غير موجود'))
+          : const Success(null);
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حذف الموعد'));
+    }
+  }
 }

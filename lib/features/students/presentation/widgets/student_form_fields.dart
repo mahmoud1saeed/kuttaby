@@ -4,6 +4,7 @@ import '../../../families/domain/entities/family_with_members.dart';
 import '../../../payment_plans/domain/entities/payment_plan.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../domain/entities/student_enums.dart';
+import 'student_assignment_fields.dart';
 import 'student_fee_fields.dart';
 
 class StudentFormFields extends StatelessWidget {
@@ -71,41 +72,13 @@ class StudentFormFields extends StatelessWidget {
           decoration: const InputDecoration(labelText: 'رقم الهاتف (اختياري)'),
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<int?>(
-          initialValue: schedules.any((s) => s.id == scheduleId)
-              ? scheduleId
-              : null,
-          decoration: const InputDecoration(labelText: 'الموعد (اختياري)'),
-          items: [
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('بدون ميعاد'),
-            ),
-            ...schedules.map(
-              (s) => DropdownMenuItem<int?>(value: s.id, child: Text(s.name)),
-            ),
-          ],
-          onChanged: onScheduleChanged,
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int?>(
-          initialValue: families.any((f) => f.family.id == familyId)
-              ? familyId
-              : null,
-          decoration: const InputDecoration(labelText: 'العائلة (اختياري)'),
-          items: [
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('بدون عائلة'),
-            ),
-            ...families.map(
-              (f) => DropdownMenuItem<int?>(
-                value: f.family.id,
-                child: Text(f.family.parentName),
-              ),
-            ),
-          ],
-          onChanged: onFamilyChanged,
+        StudentAssignmentFields(
+          schedules: schedules,
+          families: families,
+          scheduleId: scheduleId,
+          familyId: familyId,
+          onScheduleChanged: onScheduleChanged,
+          onFamilyChanged: onFamilyChanged,
         ),
         const SizedBox(height: 12),
         StudentFeeFields(

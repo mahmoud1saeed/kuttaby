@@ -70,6 +70,10 @@ class ExpensesTabView extends StatelessWidget {
             child: const Text('إلغاء'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogCtx).colorScheme.error,
+              foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
             child: const Text('حذف'),
           ),

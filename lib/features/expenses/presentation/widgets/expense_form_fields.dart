@@ -69,6 +69,10 @@ class ExpenseFormFields extends StatelessWidget {
         DropdownButtonFormField<ExpenseCategory>(
           initialValue: category,
           isExpanded: true,
+          borderRadius: BorderRadius.circular(16),
+          dropdownColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          elevation: 4,
+          menuMaxHeight: 320,
           decoration: const InputDecoration(labelText: 'التصنيف'),
           items: ExpenseCategory.values
               .map((c) => DropdownMenuItem(value: c, child: Text(c.labelAr)))

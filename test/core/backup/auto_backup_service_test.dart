@@ -48,7 +48,7 @@ void main() {
     manager = _MockManager();
     cloud = _MockCloud();
     connectivity = _MockConnectivity();
-    prefs = _FakePrefs();
+    prefs = _FakePrefs()..googleAccountEmail = 'sheikh@example.com';
     service = AutoBackupService(
       manager: manager,
       cloudDatasource: cloud,

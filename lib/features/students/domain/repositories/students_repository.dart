@@ -34,4 +34,6 @@ abstract class StudentsRepository {
   Future<Result<void>> archiveStudent(int studentId);
 
   Future<Result<void>> restoreStudent(int studentId);
+
+  Future<Result<void>> deleteStudent(int studentId);
 }

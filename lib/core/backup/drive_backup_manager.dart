@@ -25,6 +25,14 @@ class DriveBackupManager {
   final BackupPreferences preferences;
   final Future<Directory> Function()? getTempDirectory;
 
+  Future<Result<String?>> tryRestoreSilentSession() async {
+    try {
+      return Success(await cloudDatasource.tryRestoreSilentSession());
+    } catch (e) {
+      return Err(_dbErr('تعذر استعادة جلسة Google', e));
+    }
+  }
+
   Future<Result<String?>> signIn() async {
     try {
       final email = await cloudDatasource.signIn();

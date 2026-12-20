@@ -17,6 +17,7 @@ class PaymentsBillingRunner {
   final PaymentsLocalDataSource _ds;
 
   Future<int> generateMonthBilling(String monthYear) async {
+    if (monthYear.compareTo(MonthYearHelper.current()) > 0) return 0;
     final activeStudents = await _ds.getActiveStudents();
     final existing = await _ds.getPaymentsForMonth(monthYear);
     final existingIds = existing.map((e) => e.studentId).toSet();
@@ -27,6 +28,7 @@ class PaymentsBillingRunner {
       if (existingIds.contains(student.id)) continue;
       final joinMonth = MonthYearHelper.fromDate(student.createdAt);
       if (joinMonth.compareTo(monthYear) > 0) continue;
+      if (_hasMissingPlan(student, plans)) continue;
       final insertedId = await _insertStudentBill(student, monthYear, plans);
       if (insertedId > 0) created++;
     }
@@ -49,6 +51,11 @@ class PaymentsBillingRunner {
       return const Err(NotFoundFailure('الطالب غير موجود'));
     }
     final plans = {for (final p in await _ds.getAllPlans()) p.id: p};
+    if (_hasMissingPlan(student, plans)) {
+      return const Err(
+        ValidationFailure('يجب تعيين باقة للطالب قبل إنشاء فاتورة'),
+      );
+    }
     final insertedId = await _insertStudentBill(student, monthYear, plans);
     if (insertedId <= 0) {
       return const Err(ConflictFailure('توجد فاتورة مسجلة لهذا الشهر بالفعل'));
@@ -61,6 +68,10 @@ class PaymentsBillingRunner {
         ? const Err(DatabaseFailure('تعذر إنشاء فاتورة الشهر'))
         : Success(PaymentMapper.toPaymentEntity(created));
   }
+
+  bool _hasMissingPlan(StudentRow student, Map<int, PaymentPlanRow> plans) =>
+      FeeType.fromValue(student.feeType) == FeeType.plan &&
+      (student.planId == null || !plans.containsKey(student.planId));
 
   Future<int> _insertStudentBill(
     StudentRow student,

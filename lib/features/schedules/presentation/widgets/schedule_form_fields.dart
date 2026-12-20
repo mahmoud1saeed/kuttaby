@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/time_formatter.dart';
 import '../../domain/entities/schedule_category.dart';
 import 'schedule_days_selector.dart';
+import 'schedule_time_picker_field.dart';
 
 class ScheduleFormFields extends StatelessWidget {
   const ScheduleFormFields({
@@ -68,6 +69,10 @@ class ScheduleFormFields extends StatelessWidget {
         DropdownButtonFormField<ScheduleCategory>(
           initialValue: category,
           isExpanded: true,
+          borderRadius: BorderRadius.circular(16),
+          dropdownColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          elevation: 4,
+          menuMaxHeight: 320,
           decoration: const InputDecoration(labelText: 'الفئة'),
           items: ScheduleCategory.values
               .map((c) => DropdownMenuItem(value: c, child: Text(c.labelAr)))
@@ -80,7 +85,7 @@ class ScheduleFormFields extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: _TimePickerField(
+              child: ScheduleTimePickerField(
                 label: 'من',
                 value: TimeFormatter.formatArabic(startTime),
                 onTap: () => _pickTime(
@@ -93,7 +98,7 @@ class ScheduleFormFields extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _TimePickerField(
+              child: ScheduleTimePickerField(
                 label: 'إلى',
                 value: TimeFormatter.formatArabic(endTime),
                 onTap: () => _pickTime(
@@ -117,33 +122,6 @@ class ScheduleFormFields extends StatelessWidget {
           maxLines: 2,
         ),
       ],
-    );
-  }
-}
-
-class _TimePickerField extends StatelessWidget {
-  const _TimePickerField({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          suffixIcon: const Icon(Icons.access_time_rounded, size: 20),
-        ),
-        child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
     );
   }
 }

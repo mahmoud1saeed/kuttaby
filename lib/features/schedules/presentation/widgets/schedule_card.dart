@@ -9,12 +9,14 @@ class ScheduleCard extends StatelessWidget {
     required this.schedule,
     required this.onEdit,
     required this.onToggleActive,
+    required this.onDelete,
     super.key,
   });
 
   final Schedule schedule;
   final VoidCallback onEdit;
   final VoidCallback onToggleActive;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +150,15 @@ class ScheduleCard extends StatelessWidget {
                     active ? 'إيقاف' : 'تفعيل',
                     style: TextStyle(color: toggleColor),
                   ),
+                ),
+                TextButton.icon(
+                  onPressed: onDelete,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: cs.error,
+                  ),
+                  label: Text('حذف', style: TextStyle(color: cs.error)),
                 ),
               ],
             ),

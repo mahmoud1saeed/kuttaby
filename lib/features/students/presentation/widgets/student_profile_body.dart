@@ -21,6 +21,7 @@ class StudentProfileBody extends StatelessWidget {
     required this.onTransfer,
     required this.onToggleArchive,
     required this.onWhatsApp,
+    required this.onDelete,
     this.onRefresh,
     super.key,
   });
@@ -29,6 +30,7 @@ class StudentProfileBody extends StatelessWidget {
   final VoidCallback onTransfer;
   final VoidCallback onToggleArchive;
   final VoidCallback onWhatsApp;
+  final VoidCallback onDelete;
   final Future<void> Function()? onRefresh;
 
   @override
@@ -78,6 +80,17 @@ class StudentProfileBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         StudentNotesSection(studentId: student.id),
+        const SizedBox(height: 24),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+            side: BorderSide(color: Theme.of(context).colorScheme.error),
+          ),
+          onPressed: onDelete,
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: const Text('حذف نهائي'),
+        ),
+        const SizedBox(height: 16),
       ],
     );
     return onRefresh == null

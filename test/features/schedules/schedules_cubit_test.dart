@@ -5,6 +5,7 @@ import 'package:kuttaby/core/errors/result.dart';
 import 'package:kuttaby/features/schedules/domain/entities/schedule.dart';
 import 'package:kuttaby/features/schedules/domain/entities/schedule_category.dart';
 import 'package:kuttaby/features/schedules/domain/usecases/create_schedule_usecase.dart';
+import 'package:kuttaby/features/schedules/domain/usecases/delete_schedule_usecase.dart';
 import 'package:kuttaby/features/schedules/domain/usecases/get_schedules_usecase.dart';
 import 'package:kuttaby/features/schedules/domain/usecases/toggle_schedule_active_usecase.dart';
 import 'package:kuttaby/features/schedules/domain/usecases/update_schedule_usecase.dart';
@@ -20,11 +21,14 @@ class _MockUpdateSchedule extends Mock implements UpdateScheduleUseCase {}
 
 class _MockToggleSchedule extends Mock implements ToggleScheduleActiveUseCase {}
 
+class _MockDeleteSchedule extends Mock implements DeleteScheduleUseCase {}
+
 void main() {
   late _MockGetSchedules getSchedules;
   late _MockCreateSchedule createSchedule;
   late _MockUpdateSchedule updateSchedule;
   late _MockToggleSchedule toggleSchedule;
+  late _MockDeleteSchedule deleteSchedule;
 
   const schedule = Schedule(
     id: 1,
@@ -40,6 +44,7 @@ void main() {
     createSchedule = _MockCreateSchedule();
     updateSchedule = _MockUpdateSchedule();
     toggleSchedule = _MockToggleSchedule();
+    deleteSchedule = _MockDeleteSchedule();
   });
 
   SchedulesCubit buildCubit() => SchedulesCubit(
@@ -47,6 +52,7 @@ void main() {
     createSchedule: createSchedule,
     updateSchedule: updateSchedule,
     toggleScheduleActive: toggleSchedule,
+    deleteSchedule: deleteSchedule,
   );
 
   blocTest<SchedulesCubit, SchedulesState>(

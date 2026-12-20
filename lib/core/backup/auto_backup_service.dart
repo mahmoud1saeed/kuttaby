@@ -12,15 +12,26 @@ class AutoBackupService {
     required this.cloudDatasource,
     required this.preferences,
     Connectivity? connectivity,
-  }) : _connectivity = connectivity ?? Connectivity();
+    this.cooldown = const Duration(seconds: 30),
+    DateTime Function()? now,
+  }) : _connectivity = connectivity ?? Connectivity(),
+       _now = now ?? DateTime.now;
 
   final DriveBackupManager manager;
   final CloudBackupDatasource cloudDatasource;
   final BackupPreferences preferences;
   final Connectivity _connectivity;
+  final Duration cooldown;
+  final DateTime Function() _now;
 
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   bool _isRunning = false;
+  DateTime? _lastAttemptAt;
+
+  bool get _hasSavedEmail {
+    final email = preferences.googleAccountEmail;
+    return email != null && email.trim().isNotEmpty;
+  }
 
   Future<void> start() async {
     _subscription?.cancel();
@@ -30,10 +41,10 @@ class AutoBackupService {
       }
     });
 
+    if (!_hasSavedEmail) return;
     try {
       final initial = await _connectivity.checkConnectivity();
       if (_isOnline(initial)) {
-        await cloudDatasource.initializeAndRestoreSession();
         await tryBackupIfPending();
       }
     } catch (_) {
@@ -42,14 +53,27 @@ class AutoBackupService {
   }
 
   Future<bool> tryBackupIfPending() async {
-    if (_isRunning) return false;
-    if (!preferences.hasPendingBackup) return false;
-    if (cloudDatasource.currentUserEmail == null) return false;
+    if (_isRunning || !_hasSavedEmail || !preferences.hasPendingBackup) {
+      return false;
+    }
 
     _isRunning = true;
     try {
       final results = await _connectivity.checkConnectivity();
       if (!_isOnline(results)) return false;
+
+      final currentTime = _now();
+      final lastAttempt = _lastAttemptAt;
+      if (lastAttempt != null &&
+          currentTime.difference(lastAttempt) < cooldown) {
+        return false;
+      }
+      _lastAttemptAt = currentTime;
+
+      if (cloudDatasource.currentUserEmail == null) {
+        final restored = await cloudDatasource.tryRestoreSilentSession();
+        if (restored == null) return false;
+      }
       final uploadResult = await manager.uploadAndPrune();
       return uploadResult.isSuccess;
     } catch (_) {

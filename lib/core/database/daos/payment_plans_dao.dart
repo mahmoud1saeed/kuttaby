@@ -50,4 +50,14 @@ class PaymentPlansDao extends DatabaseAccessor<AppDatabase>
       PaymentPlansTableCompanion(isActive: Value(isActive)),
     );
   }
+
+  Future<int> deletePaymentPlan(int planId) {
+    return db.transaction(() async {
+      await (db.update(db.studentsTable)..where((t) => t.planId.equals(planId)))
+          .write(const StudentsTableCompanion(planId: Value(null)));
+      return (db.delete(
+        paymentPlansTable,
+      )..where((t) => t.id.equals(planId))).go();
+    });
+  }
 }

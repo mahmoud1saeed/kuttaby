@@ -22,4 +22,6 @@ abstract class SchedulesRepository {
     required int id,
     required bool isActive,
   });
+
+  Future<Result<void>> deleteSchedule(int id);
 }

@@ -73,6 +73,7 @@ class FinancePage extends StatelessWidget {
               ),
             ),
             floatingActionButton: FloatingActionButton.extended(
+              heroTag: 'finance_expenses_fab',
               onPressed: () => _openAddExpense(context, state.monthYear),
               icon: const Icon(Icons.add),
               label: const Text('إضافة مصروف'),

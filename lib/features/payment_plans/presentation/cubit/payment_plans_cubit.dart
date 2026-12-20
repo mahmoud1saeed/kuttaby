@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/payment_plan.dart';
 import '../../domain/usecases/create_payment_plan_usecase.dart';
+import '../../domain/usecases/delete_payment_plan_usecase.dart';
 import '../../domain/usecases/get_payment_plans_usecase.dart';
 import '../../domain/usecases/toggle_payment_plan_active_usecase.dart';
 import '../../domain/usecases/update_payment_plan_usecase.dart';
@@ -16,6 +17,7 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
     required this._createPlan,
     required this._updatePlan,
     required this._togglePlanActive,
+    required this._deletePlan,
     this._watchChanges,
   }) : super(const PaymentPlansState()) {
     _changesSub = _watchChanges?.call().listen((_) {
@@ -27,6 +29,7 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
   final CreatePaymentPlanUseCase _createPlan;
   final UpdatePaymentPlanUseCase _updatePlan;
   final TogglePaymentPlanActiveUseCase _togglePlanActive;
+  final DeletePaymentPlanUseCase _deletePlan;
   final WatchPaymentPlansChangesUseCase? _watchChanges;
   StreamSubscription<void>? _changesSub;
 
@@ -87,6 +90,17 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
       id: plan.id,
       isActive: !plan.isActive,
     );
+    return result.fold(
+      onSuccess: (_) async {
+        await loadPlans(showLoading: false);
+        return null;
+      },
+      onFailure: (failure) async => failure.message,
+    );
+  }
+
+  Future<String?> deletePlan(int id) async {
+    final result = await _deletePlan(id);
     return result.fold(
       onSuccess: (_) async {
         await loadPlans(showLoading: false);

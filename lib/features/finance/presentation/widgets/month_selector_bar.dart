@@ -17,6 +17,7 @@ class MonthSelectorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canGoNext = monthYear.compareTo(MonthYearHelper.current()) < 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Card(
@@ -40,7 +41,7 @@ class MonthSelectorBar extends StatelessWidget {
               IconButton(
                 tooltip: 'الشهر التالي',
                 icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: onNext,
+                onPressed: canGoNext ? onNext : null,
               ),
             ],
           ),

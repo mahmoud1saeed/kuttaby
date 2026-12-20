@@ -99,4 +99,35 @@ abstract final class StudentProfileDialogs {
     );
     return result == true;
   }
+
+  static Future<bool> confirmHardDelete({
+    required BuildContext context,
+    required Student student,
+  }) async {
+    final cs = Theme.of(context).colorScheme;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف الطالب نهائيًا'),
+        content: Text(
+          'سيتم حذف "${student.name}" وجميع مدفوعاته وحضوره وملاحظاته وتقييماته وإنجازاته نهائيًا دون إمكانية التراجع.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.error,
+              foregroundColor: cs.onError,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('حذف نهائي'),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
 }

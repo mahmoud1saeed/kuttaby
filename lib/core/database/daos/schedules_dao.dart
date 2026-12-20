@@ -44,4 +44,21 @@ class SchedulesDao extends DatabaseAccessor<AppDatabase>
       SchedulesTableCompanion(isActive: Value(isActive)),
     );
   }
+
+  Future<int> deleteSchedule(int scheduleId) {
+    return db.transaction(() async {
+      await (db.update(db.studentsTable)
+            ..where((t) => t.scheduleId.equals(scheduleId)))
+          .write(const StudentsTableCompanion(scheduleId: Value(null)));
+      await (db.delete(
+        db.attendanceRecordsTable,
+      )..where((t) => t.scheduleId.equals(scheduleId))).go();
+      await (db.delete(
+        db.sessionsTable,
+      )..where((t) => t.scheduleId.equals(scheduleId))).go();
+      return (db.delete(
+        schedulesTable,
+      )..where((t) => t.id.equals(scheduleId))).go();
+    });
+  }
 }

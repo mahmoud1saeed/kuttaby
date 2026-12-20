@@ -28,6 +28,8 @@ class _MergeFamiliesDialogState extends State<MergeFamiliesDialog> {
   Widget build(BuildContext context) {
     final canMerge =
         _sourceId != null && _targetId != null && _sourceId != _targetId;
+    final menuBg = Theme.of(context).colorScheme.surfaceContainerHigh;
+    final menuRadius = BorderRadius.circular(16);
 
     return AlertDialog(
       title: const Text('دمج عائلتين'),
@@ -41,6 +43,11 @@ class _MergeFamiliesDialogState extends State<MergeFamiliesDialog> {
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             initialValue: _sourceId,
+            isExpanded: true,
+            borderRadius: menuRadius,
+            dropdownColor: menuBg,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(
               labelText: 'العائلة المصدر (تُدمج)',
             ),
@@ -57,6 +64,11 @@ class _MergeFamiliesDialogState extends State<MergeFamiliesDialog> {
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
             initialValue: _targetId,
+            isExpanded: true,
+            borderRadius: menuRadius,
+            dropdownColor: menuBg,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(
               labelText: 'العائلة الهدف (تبقى)',
             ),

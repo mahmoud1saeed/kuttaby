@@ -91,8 +91,9 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<Result<Student>> updateStudent(Student student) async {
     try {
-      final ok = await _localDataSource.updateStudent(
+      final ok = await _localDataSource.updateStudentAndSyncCurrentBill(
         StudentMapper.toUpdateCompanion(student),
+        student,
       );
       return ok
           ? Success(student)
@@ -124,6 +125,12 @@ class StudentsRepositoryImpl implements StudentsRepository {
   Future<Result<void>> restoreStudent(int studentId) => _guardUpdate(
     () => _localDataSource.restoreStudent(studentId),
     'تعذر استعادة الطالب',
+  );
+
+  @override
+  Future<Result<void>> deleteStudent(int studentId) => _guardUpdate(
+    () => _localDataSource.deleteStudent(studentId),
+    'تعذر حذف الطالب نهائيًا',
   );
 
   Future<Result<void>> _guardUpdate(

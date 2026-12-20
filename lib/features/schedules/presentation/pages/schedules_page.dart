@@ -5,6 +5,7 @@ import '../../domain/entities/schedule.dart';
 import '../cubit/schedules_cubit.dart';
 import '../cubit/schedules_state.dart';
 import '../widgets/schedule_card.dart';
+import '../widgets/schedule_dialogs.dart';
 import '../widgets/schedule_form_sheet.dart';
 
 class SchedulesPage extends StatelessWidget {
@@ -51,30 +52,22 @@ class SchedulesPage extends StatelessWidget {
   }
 
   Future<void> _confirmToggle(BuildContext context, Schedule schedule) async {
-    final action = schedule.isActive ? 'إيقاف' : 'تفعيل';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('$action الموعد'),
-        content: Text(
-          schedule.isActive
-              ? 'سيتم إيقاف "${schedule.name}" دون حذف أي سجلات تاريخية.'
-              : 'هل تريد إعادة تفعيل "${schedule.name}"؟',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
+    if (await ScheduleDialogs.confirmToggle(context, schedule) &&
+        context.mounted) {
       await context.read<SchedulesCubit>().toggleActive(schedule);
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context, Schedule schedule) async {
+    if (!await ScheduleDialogs.confirmDelete(context, schedule) ||
+        !context.mounted) {
+      return;
+    }
+    final err = await context.read<SchedulesCubit>().deleteSchedule(
+      schedule.id,
+    );
+    if (err != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
     }
   }
 
@@ -84,6 +77,7 @@ class SchedulesPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('المواعيد والحلقات')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'schedules_fab',
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
         label: const Text('إضافة موعد'),
@@ -139,6 +133,7 @@ class SchedulesPage extends StatelessWidget {
                   schedule: schedule,
                   onEdit: () => _openForm(context, schedule),
                   onToggleActive: () => _confirmToggle(context, schedule),
+                  onDelete: () => _confirmDelete(context, schedule),
                 );
               },
             ),

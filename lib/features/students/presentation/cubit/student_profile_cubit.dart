@@ -5,6 +5,7 @@ import '../../../payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/usecases/archive_student_usecase.dart';
+import '../../domain/usecases/delete_student_usecase.dart';
 import '../../domain/usecases/get_student_profile_usecase.dart';
 import '../../domain/usecases/restore_student_usecase.dart';
 import '../../domain/usecases/transfer_student_schedule_usecase.dart';
@@ -18,6 +19,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
     required this._transferSchedule,
     required this._archiveStudent,
     required this._restoreStudent,
+    required this._deleteStudent,
     required this._getSchedules,
     required this._getFamilies,
     required this._getPlans,
@@ -28,6 +30,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
   final TransferStudentScheduleUseCase _transferSchedule;
   final ArchiveStudentUseCase _archiveStudent;
   final RestoreStudentUseCase _restoreStudent;
+  final DeleteStudentUseCase _deleteStudent;
   final GetSchedulesUseCase _getSchedules;
   final GetFamiliesUseCase _getFamilies;
   final GetPaymentPlansUseCase _getPlans;
@@ -104,6 +107,14 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
         return null;
       },
       onFailure: (failure) async => failure.message,
+    );
+  }
+
+  Future<String?> deleteStudent(int studentId) async {
+    final result = await _deleteStudent(studentId);
+    return result.fold(
+      onSuccess: (_) => null,
+      onFailure: (failure) => failure.message,
     );
   }
 }

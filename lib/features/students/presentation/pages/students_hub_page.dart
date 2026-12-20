@@ -52,6 +52,7 @@ class StudentsHubPage extends StatelessWidget {
               ),
             ),
             floatingActionButton: FloatingActionButton.extended(
+              heroTag: 'students_fab',
               onPressed: () => _openAddStudent(context, state),
               icon: const Icon(Icons.person_add_alt_1_rounded),
               label: const Text('إضافة طالب'),

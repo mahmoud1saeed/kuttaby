@@ -94,4 +94,36 @@ class StudentsDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
+
+  Future<int> deleteStudent(int studentId) {
+    return db.transaction(() async {
+      final paymentRows = await (db.select(
+        db.monthlyPaymentsTable,
+      )..where((t) => t.studentId.equals(studentId))).get();
+      final paymentIds = paymentRows.map((p) => p.id).toList();
+      if (paymentIds.isNotEmpty) {
+        await (db.delete(
+          db.paymentTransactionsTable,
+        )..where((t) => t.monthlyPaymentId.isIn(paymentIds))).go();
+      }
+      await (db.delete(
+        db.monthlyPaymentsTable,
+      )..where((t) => t.studentId.equals(studentId))).go();
+      await (db.delete(
+        db.attendanceRecordsTable,
+      )..where((t) => t.studentId.equals(studentId))).go();
+      await (db.delete(
+        db.studentNotesTable,
+      )..where((t) => t.studentId.equals(studentId))).go();
+      await (db.delete(
+        db.studentProgressTable,
+      )..where((t) => t.studentId.equals(studentId))).go();
+      await (db.delete(
+        db.studentAchievementsTable,
+      )..where((t) => t.studentId.equals(studentId))).go();
+      return (db.delete(
+        studentsTable,
+      )..where((t) => t.id.equals(studentId))).go();
+    });
+  }
 }

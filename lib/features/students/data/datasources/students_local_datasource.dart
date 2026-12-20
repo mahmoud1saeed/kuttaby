@@ -1,18 +1,26 @@
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/families_dao.dart';
+import '../../../../core/database/daos/monthly_payments_dao.dart';
+import '../../../../core/database/daos/payment_plans_dao.dart';
 import '../../../../core/database/daos/schedules_dao.dart';
 import '../../../../core/database/daos/students_dao.dart';
+import '../../domain/entities/student.dart';
+import '../mappers/student_billing_sync.dart';
 
 class StudentsLocalDataSource {
   const StudentsLocalDataSource(
     this._studentsDao,
     this._schedulesDao,
-    this._familiesDao,
-  );
+    this._familiesDao, [
+    this._paymentsDao,
+    this._plansDao,
+  ]);
 
   final StudentsDao _studentsDao;
   final SchedulesDao _schedulesDao;
   final FamiliesDao _familiesDao;
+  final MonthlyPaymentsDao? _paymentsDao;
+  final PaymentPlansDao? _plansDao;
 
   Future<List<StudentRow>> getStudents({
     String? query,
@@ -90,6 +98,25 @@ class StudentsLocalDataSource {
     return _studentsDao.updateStudent(entry);
   }
 
+  Future<bool> updateStudentAndSyncCurrentBill(
+    StudentsTableCompanion entry,
+    Student student,
+  ) async {
+    final previous = await _studentsDao.getStudentById(student.id);
+    final ok = await _studentsDao.updateStudent(entry);
+    final paymentsDao = _paymentsDao;
+    final plansDao = _plansDao;
+    if (ok && previous != null && paymentsDao != null && plansDao != null) {
+      await StudentBillingSync.syncCurrentMonth(
+        previous: previous,
+        updated: student,
+        paymentsDao: paymentsDao,
+        plansDao: plansDao,
+      );
+    }
+    return ok;
+  }
+
   Future<int> transferStudentSchedule({
     required int studentId,
     required int? newScheduleId,
@@ -106,5 +133,9 @@ class StudentsLocalDataSource {
 
   Future<int> restoreStudent(int studentId) {
     return _studentsDao.restoreStudent(studentId);
+  }
+
+  Future<int> deleteStudent(int studentId) {
+    return _studentsDao.deleteStudent(studentId);
   }
 }

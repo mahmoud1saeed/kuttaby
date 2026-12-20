@@ -54,15 +54,12 @@ abstract final class BillingCalculator {
     final requiredAmount = roundMoney(
       (baseAmount - discountAmount).clamp(0, baseAmount),
     );
-    final initialStatus = requiredAmount <= 0
-        ? PaymentStatus.full
-        : PaymentStatus.unpaid;
 
     return CalculatedBilling(
       baseAmount: baseAmount,
       discountAmount: discountAmount,
       requiredAmount: requiredAmount,
-      initialStatus: initialStatus,
+      initialStatus: PaymentStatus.unpaid,
     );
   }
 
@@ -72,7 +69,7 @@ abstract final class BillingCalculator {
     required bool isExempt,
   }) {
     if (isExempt && paidAmount <= 0) return PaymentStatus.exempt;
-    if (requiredAmount <= 0 || paidAmount + 0.001 >= requiredAmount) {
+    if (requiredAmount > 0 && paidAmount + 0.001 >= requiredAmount) {
       return PaymentStatus.full;
     }
     if (paidAmount > 0) return PaymentStatus.partial;

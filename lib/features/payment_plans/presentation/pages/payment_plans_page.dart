@@ -48,11 +48,44 @@ class PaymentPlansPage extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmDelete(BuildContext context, PaymentPlan plan) async {
+    final cs = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('حذف الباقة نهائيًا'),
+        content: Text(
+          'سيتم حذف باقة "${plan.name}" وفك ارتباطها بالطلاب الحاليين مع الحفاظ على جميع الفواتير السابقة كما هي.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.error,
+              foregroundColor: cs.onError,
+            ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final err = await context.read<PaymentPlansCubit>().deletePlan(plan.id);
+    if (err != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('باقات الاشتراك')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'payment_plans_fab',
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
         label: const Text('إضافة باقة'),
@@ -89,6 +122,7 @@ class PaymentPlansPage extends StatelessWidget {
                   onEdit: () => _openForm(context, plan),
                   onToggleActive: () =>
                       context.read<PaymentPlansCubit>().toggleActive(plan),
+                  onDelete: () => _confirmDelete(context, plan),
                 );
               },
             ),

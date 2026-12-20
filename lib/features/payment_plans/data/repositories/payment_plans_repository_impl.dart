@@ -82,4 +82,16 @@ class PaymentPlansRepositoryImpl implements PaymentPlansRepository {
       return const Err(DatabaseFailure('تعذر تحديث حالة الباقة'));
     }
   }
+
+  @override
+  Future<Result<void>> deletePlan(int id) async {
+    try {
+      final deleted = await _localDataSource.deletePaymentPlan(id);
+      return deleted == 0
+          ? const Err(NotFoundFailure('باقة الاشتراك غير موجودة'))
+          : const Success(null);
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حذف باقة الاشتراك'));
+    }
+  }
 }

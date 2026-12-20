@@ -16,4 +16,6 @@ abstract class PaymentPlansRepository {
   Future<Result<PaymentPlan>> updatePlan(PaymentPlan plan);
 
   Future<Result<void>> setPlanActive({required int id, required bool isActive});
+
+  Future<Result<void>> deletePlan(int id);
 }

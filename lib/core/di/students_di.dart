@@ -8,6 +8,7 @@ import '../../features/students/data/repositories/students_repository_impl.dart'
 import '../../features/students/domain/repositories/students_repository.dart';
 import '../../features/students/domain/usecases/archive_student_usecase.dart';
 import '../../features/students/domain/usecases/create_student_usecase.dart';
+import '../../features/students/domain/usecases/delete_student_usecase.dart';
 import '../../features/students/domain/usecases/get_student_profile_usecase.dart';
 import '../../features/students/domain/usecases/get_students_usecase.dart';
 import '../../features/students/domain/usecases/restore_student_usecase.dart';
@@ -24,6 +25,8 @@ void registerStudentsDependencies(GetIt sl) {
         sl<AppDatabase>().studentsDao,
         sl<AppDatabase>().schedulesDao,
         sl<AppDatabase>().familiesDao,
+        sl<AppDatabase>().monthlyPaymentsDao,
+        sl<AppDatabase>().paymentPlansDao,
       ),
     )
     ..registerLazySingleton<StudentsRepository>(
@@ -36,6 +39,7 @@ void registerStudentsDependencies(GetIt sl) {
     ..registerLazySingleton(() => TransferStudentScheduleUseCase(sl()))
     ..registerLazySingleton(() => ArchiveStudentUseCase(sl()))
     ..registerLazySingleton(() => RestoreStudentUseCase(sl()))
+    ..registerLazySingleton(() => DeleteStudentUseCase(sl()))
     ..registerFactory(
       () => StudentsCubit(
         getStudents: sl(),
@@ -55,6 +59,7 @@ void registerStudentsDependencies(GetIt sl) {
         transferSchedule: sl(),
         archiveStudent: sl(),
         restoreStudent: sl(),
+        deleteStudent: sl(),
         getSchedules: sl(),
         getFamilies: sl(),
         getPlans: sl(),

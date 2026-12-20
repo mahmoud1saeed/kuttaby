@@ -44,6 +44,11 @@ class _TransferScheduleDialogState extends State<TransferScheduleDialog> {
             initialValue: activeSchedules.any((s) => s.id == _selectedId)
                 ? _selectedId
                 : null,
+            isExpanded: true,
+            borderRadius: BorderRadius.circular(16),
+            dropdownColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(labelText: 'الموعد الجديد'),
             items: [
               const DropdownMenuItem<int?>(

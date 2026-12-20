@@ -31,12 +31,19 @@ class StudentFeeFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasValidPlan = plans.any((p) => p.id == planId);
+    final menuBg = Theme.of(context).colorScheme.surfaceContainerHigh;
+    final menuRadius = BorderRadius.circular(16);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DropdownButtonFormField<FeeType>(
           initialValue: feeType,
+          isExpanded: true,
+          borderRadius: menuRadius,
+          dropdownColor: menuBg,
+          elevation: 4,
+          menuMaxHeight: 320,
           decoration: const InputDecoration(labelText: 'نظام الاشتراك'),
           items: FeeType.values
               .map((t) => DropdownMenuItem(value: t, child: Text(t.labelAr)))
@@ -49,6 +56,11 @@ class StudentFeeFields extends StatelessWidget {
           const SizedBox(height: 12),
           DropdownButtonFormField<int?>(
             initialValue: hasValidPlan ? planId : null,
+            isExpanded: true,
+            borderRadius: menuRadius,
+            dropdownColor: menuBg,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(labelText: 'الباقة'),
             items: [
               const DropdownMenuItem<int?>(
@@ -82,6 +94,11 @@ class StudentFeeFields extends StatelessWidget {
               Expanded(
                 child: DropdownButtonFormField<DiscountType?>(
                   initialValue: discountType,
+                  isExpanded: true,
+                  borderRadius: menuRadius,
+                  dropdownColor: menuBg,
+                  elevation: 4,
+                  menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'خصم إخوات'),
                   items: const [
                     DropdownMenuItem<DiscountType?>(

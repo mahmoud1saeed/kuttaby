@@ -25,6 +25,21 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: outlineColor),
     );
+    final menuShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: outlineColor),
+    );
+    final menuStyle = TextStyle(color: colorScheme.onSurface, fontSize: 15);
+    final inputDecoration = InputDecorationTheme(
+      filled: true,
+      fillColor: cardColor,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: outlineBorder,
+      enabledBorder: outlineBorder,
+      focusedBorder: outlineBorder.copyWith(
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+      ),
+    );
     return ThemeData(
       useMaterial3: true,
       brightness: colorScheme.brightness,
@@ -54,18 +69,31 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: cardColor,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+      inputDecorationTheme: inputDecoration,
+      dropdownMenuTheme: DropdownMenuThemeData(
+        textStyle: menuStyle,
+        inputDecorationTheme: inputDecoration,
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+            colorScheme.surfaceContainerHigh,
+          ),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(4),
+          maximumSize: const WidgetStatePropertyAll(Size.fromHeight(320)),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          ),
+          shape: WidgetStatePropertyAll(menuShape),
         ),
-        border: outlineBorder,
-        enabledBorder: outlineBorder,
-        focusedBorder: outlineBorder.copyWith(
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        menuPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        textStyle: menuStyle,
+        labelTextStyle: WidgetStatePropertyAll(menuStyle),
+        shape: menuShape,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

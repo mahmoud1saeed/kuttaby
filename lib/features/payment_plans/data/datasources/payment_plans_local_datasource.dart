@@ -22,4 +22,6 @@ class PaymentPlansLocalDataSource {
 
   Future<int> setPlanActive(int id, {required bool isActive}) =>
       _dao.setPlanActive(id, isActive: isActive);
+
+  Future<int> deletePaymentPlan(int id) => _dao.deletePaymentPlan(id);
 }

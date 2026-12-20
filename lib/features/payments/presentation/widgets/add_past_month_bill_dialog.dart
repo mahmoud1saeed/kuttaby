@@ -52,6 +52,8 @@ class _AddPastMonthBillDialogState extends State<AddPastMonthBillDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final menuBg = Theme.of(context).colorScheme.surfaceContainerHigh;
+    final menuRadius = BorderRadius.circular(16);
     return AlertDialog(
       title: const Text('إضافة فاتورة شهر سابق'),
       content: Column(
@@ -59,6 +61,11 @@ class _AddPastMonthBillDialogState extends State<AddPastMonthBillDialog> {
         children: [
           DropdownButtonFormField<int>(
             initialValue: _selectedMonth,
+            isExpanded: true,
+            borderRadius: menuRadius,
+            dropdownColor: menuBg,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(labelText: 'الشهر'),
             items: [
               for (var i = 1; i <= 12; i++)
@@ -71,6 +78,11 @@ class _AddPastMonthBillDialogState extends State<AddPastMonthBillDialog> {
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
             initialValue: _selectedYear,
+            isExpanded: true,
+            borderRadius: menuRadius,
+            dropdownColor: menuBg,
+            elevation: 4,
+            menuMaxHeight: 320,
             decoration: const InputDecoration(labelText: 'السنة'),
             items: [
               for (final y in _years)
