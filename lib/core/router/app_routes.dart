@@ -19,4 +19,7 @@ abstract final class AppRoutes {
 
   static const String schedulesName = 'schedules';
   static const String schedulesPath = 'schedules';
+
+  static const String paymentPlansName = 'paymentPlans';
+  static const String paymentPlansPath = 'payment-plans';
 }

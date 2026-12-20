@@ -1,38 +1,52 @@
 import 'package:flutter/material.dart';
 
 import '../../../families/domain/entities/family_with_members.dart';
+import '../../../payment_plans/domain/entities/payment_plan.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../domain/entities/student_enums.dart';
+import 'student_fee_fields.dart';
 
 class StudentFormFields extends StatelessWidget {
   const StudentFormFields({
     required this.nameController,
     required this.phoneController,
     required this.customAmountController,
+    required this.discountValueController,
     required this.notesController,
     required this.schedules,
     required this.families,
+    required this.plans,
     required this.scheduleId,
     required this.familyId,
+    required this.planId,
     required this.feeType,
+    required this.discountType,
     required this.onScheduleChanged,
     required this.onFamilyChanged,
+    required this.onPlanChanged,
     required this.onFeeTypeChanged,
+    required this.onDiscountTypeChanged,
     super.key,
   });
 
   final TextEditingController nameController;
   final TextEditingController phoneController;
   final TextEditingController customAmountController;
+  final TextEditingController discountValueController;
   final TextEditingController notesController;
   final List<Schedule> schedules;
   final List<FamilyWithMembers> families;
+  final List<PaymentPlan> plans;
   final int? scheduleId;
   final int? familyId;
+  final int? planId;
   final FeeType feeType;
+  final DiscountType? discountType;
   final ValueChanged<int?> onScheduleChanged;
   final ValueChanged<int?> onFamilyChanged;
+  final ValueChanged<int?> onPlanChanged;
   final ValueChanged<FeeType> onFeeTypeChanged;
+  final ValueChanged<DiscountType?> onDiscountTypeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -81,24 +95,17 @@ class StudentFormFields extends StatelessWidget {
           onChanged: onFamilyChanged,
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<FeeType>(
-          initialValue: feeType,
-          decoration: const InputDecoration(labelText: 'نظام الاشتراك'),
-          items: FeeType.values
-              .map((t) => DropdownMenuItem(value: t, child: Text(t.labelAr)))
-              .toList(),
-          onChanged: (v) {
-            if (v != null) onFeeTypeChanged(v);
-          },
+        StudentFeeFields(
+          plans: plans,
+          feeType: feeType,
+          planId: planId,
+          discountType: discountType,
+          customAmountController: customAmountController,
+          discountValueController: discountValueController,
+          onFeeTypeChanged: onFeeTypeChanged,
+          onPlanChanged: onPlanChanged,
+          onDiscountTypeChanged: onDiscountTypeChanged,
         ),
-        if (feeType == FeeType.custom) ...[
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: customAmountController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'المبلغ المخصص'),
-          ),
-        ],
         const SizedBox(height: 12),
         TextFormField(
           controller: notesController,

@@ -5,10 +5,8 @@ import '../../domain/usecases/update_kuttab_name_usecase.dart';
 import 'settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit({
-    required this._getSettings,
-    required this._updateKuttabName,
-  }) : super(const SettingsState());
+  SettingsCubit({required this._getSettings, required this._updateKuttabName})
+    : super(const SettingsState());
 
   final GetAppSettingsUseCase _getSettings;
   final UpdateKuttabNameUseCase _updateKuttabName;

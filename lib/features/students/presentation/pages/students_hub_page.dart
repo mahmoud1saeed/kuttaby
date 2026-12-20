@@ -31,6 +31,7 @@ class StudentsHubPage extends StatelessWidget {
       builder: (_) => StudentFormSheet(
         schedules: activeSchedules,
         families: state.families,
+        plans: state.plans,
         onSubmit: cubit.createStudent,
       ),
     );

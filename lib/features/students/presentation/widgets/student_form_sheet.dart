@@ -1,25 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../families/domain/entities/family_with_members.dart';
+import '../../../payment_plans/domain/entities/payment_plan.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/entities/student_enums.dart';
+import 'student_form_controllers.dart';
 import 'student_form_fields.dart';
+import 'student_form_footer.dart';
+import 'student_form_submit.dart';
 
-typedef StudentFormSubmit = Future<String?> Function({
-  required String name,
-  required int scheduleId,
-  String? phone,
-  int? familyId,
-  required FeeType feeType,
-  double? customAmount,
-  String? notes,
-});
+export 'student_form_submit.dart';
 
 class StudentFormSheet extends StatefulWidget {
   const StudentFormSheet({
     required this.schedules,
     required this.families,
+    required this.plans,
     required this.onSubmit,
     this.initialStudent,
     super.key,
@@ -28,6 +25,7 @@ class StudentFormSheet extends StatefulWidget {
   final Student? initialStudent;
   final List<Schedule> schedules;
   final List<FamilyWithMembers> families;
+  final List<PaymentPlan> plans;
   final StudentFormSubmit onSubmit;
 
   @override
@@ -36,13 +34,12 @@ class StudentFormSheet extends StatefulWidget {
 
 class _StudentFormSheetState extends State<StudentFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameCtrl;
-  late final TextEditingController _phoneCtrl;
-  late final TextEditingController _customAmountCtrl;
-  late final TextEditingController _notesCtrl;
+  late final StudentFormControllers _ctrls;
   int? _scheduleId;
   int? _familyId;
+  int? _planId;
   late FeeType _feeType;
+  DiscountType? _discountType;
   bool _saving = false;
   String? _error;
 
@@ -50,25 +47,20 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
   void initState() {
     super.initState();
     final s = widget.initialStudent;
-    _nameCtrl = TextEditingController(text: s?.name ?? '');
-    _phoneCtrl = TextEditingController(text: s?.phone ?? '');
-    _customAmountCtrl = TextEditingController(
-      text: s?.customAmount?.toString() ?? '',
-    );
-    _notesCtrl = TextEditingController(text: s?.notes ?? '');
+    _ctrls = StudentFormControllers(s);
     _scheduleId =
         s?.scheduleId ??
         (widget.schedules.isNotEmpty ? widget.schedules.first.id : null);
     _familyId = s?.familyId;
+    _planId =
+        s?.planId ?? (widget.plans.isNotEmpty ? widget.plans.first.id : null);
     _feeType = s?.feeType ?? FeeType.plan;
+    _discountType = s?.discountType;
   }
 
   @override
   void dispose() {
-    _nameCtrl.dispose();
-    _phoneCtrl.dispose();
-    _customAmountCtrl.dispose();
-    _notesCtrl.dispose();
+    _ctrls.dispose();
     super.dispose();
   }
 
@@ -80,24 +72,23 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
       _saving = true;
       _error = null;
     });
-    final message = await widget.onSubmit(
-      name: _nameCtrl.text,
+    final message = await _ctrls.submitTo(
+      onSubmit: widget.onSubmit,
       scheduleId: _scheduleId!,
-      phone: _phoneCtrl.text,
       familyId: _familyId,
+      planId: _planId,
       feeType: _feeType,
-      customAmount: double.tryParse(_customAmountCtrl.text.trim()),
-      notes: _notesCtrl.text,
+      discountType: _discountType,
     );
     if (!mounted) return;
     if (message == null) {
       Navigator.of(context).pop();
-    } else {
-      setState(() {
-        _saving = false;
-        _error = message;
-      });
+      return;
     }
+    setState(() {
+      _saving = false;
+      _error = message;
+    });
   }
 
   @override
@@ -123,30 +114,30 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
               ),
               const SizedBox(height: 16),
               StudentFormFields(
-                nameController: _nameCtrl,
-                phoneController: _phoneCtrl,
-                customAmountController: _customAmountCtrl,
-                notesController: _notesCtrl,
+                nameController: _ctrls.name,
+                phoneController: _ctrls.phone,
+                customAmountController: _ctrls.customAmount,
+                discountValueController: _ctrls.discountValue,
+                notesController: _ctrls.notes,
                 schedules: widget.schedules,
                 families: widget.families,
+                plans: widget.plans,
                 scheduleId: _scheduleId,
                 familyId: _familyId,
+                planId: _planId,
                 feeType: _feeType,
+                discountType: _discountType,
                 onScheduleChanged: (v) => setState(() => _scheduleId = v),
                 onFamilyChanged: (v) => setState(() => _familyId = v),
+                onPlanChanged: (v) => setState(() => _planId = v),
                 onFeeTypeChanged: (v) => setState(() => _feeType = v),
+                onDiscountTypeChanged: (v) => setState(() => _discountType = v),
               ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _saving ? null : _submit,
-                child: Text(isEdit ? 'حفظ التعديلات' : 'إضافة الطالب'),
+              StudentFormFooter(
+                isEdit: isEdit,
+                saving: _saving,
+                error: _error,
+                onSubmit: _submit,
               ),
             ],
           ),

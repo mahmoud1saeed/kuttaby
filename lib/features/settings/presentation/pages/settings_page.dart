@@ -51,12 +51,14 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Card(
+              Card(
                 child: ListTile(
                   minVerticalPadding: 14,
-                  leading: Icon(Icons.payments_outlined),
-                  title: Text('باقات الاشتراك'),
-                  subtitle: Text('تُتاح في المرحلة الثانية (M2)'),
+                  leading: const Icon(Icons.payments_outlined),
+                  title: const Text('باقات الاشتراك'),
+                  subtitle: const Text('إضافة وتعديل وإيقاف باقات الرسوم'),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => context.pushNamed(AppRoutes.paymentPlansName),
                 ),
               ),
               const SizedBox(height: 12),

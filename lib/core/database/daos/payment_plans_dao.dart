@@ -25,6 +25,12 @@ class PaymentPlansDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  Future<PaymentPlanRow?> getPlanById(int id) {
+    return (select(
+      paymentPlansTable,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
   Future<int> insertPlan(PaymentPlansTableCompanion entry) {
     return into(paymentPlansTable).insert(entry);
   }

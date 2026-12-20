@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/families/presentation/cubit/families_cubit.dart';
 import '../../features/families/presentation/pages/family_detail_page.dart';
+import '../../features/payments/presentation/cubit/family_payments_cubit.dart';
+import '../../features/payments/presentation/cubit/student_payments_cubit.dart';
 import '../../features/student_notes/presentation/cubit/student_notes_cubit.dart';
 import '../../features/students/presentation/cubit/student_profile_cubit.dart';
 import '../../features/students/presentation/cubit/students_cubit.dart';
@@ -46,6 +48,10 @@ StatefulShellBranch buildStudentsBranch(
                   BlocProvider(
                     create: (_) => sl<StudentNotesCubit>()..loadNotes(id),
                   ),
+                  BlocProvider(
+                    create: (_) =>
+                        sl<StudentPaymentsCubit>()..loadStudentPayments(id),
+                  ),
                 ],
                 child: StudentProfilePage(studentId: id),
               );
@@ -60,8 +66,16 @@ StatefulShellBranch buildStudentsBranch(
               if (id == null) {
                 return const RouteErrorPage(message: 'معرف العائلة غير صالح.');
               }
-              return BlocProvider(
-                create: (_) => sl<FamiliesCubit>()..loadFamilyDetail(id),
+              return MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => sl<FamiliesCubit>()..loadFamilyDetail(id),
+                  ),
+                  BlocProvider(
+                    create: (_) =>
+                        sl<FamilyPaymentsCubit>()..loadFamilyMonth(id),
+                  ),
+                ],
                 child: FamilyDetailPage(familyId: id),
               );
             },

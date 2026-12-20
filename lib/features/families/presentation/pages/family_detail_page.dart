@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../payments/presentation/widgets/family_payments_section.dart';
 import '../../domain/entities/family.dart';
 import '../cubit/families_cubit.dart';
 import '../cubit/families_state.dart';
 import '../widgets/family_form_sheet.dart';
+import '../widgets/family_info_card.dart';
 import '../widgets/family_siblings_list.dart';
 
 class FamilyDetailPage extends StatelessWidget {
@@ -96,34 +97,7 @@ class FamilyDetailPage extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.family.parentPhone,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            if (item.family.alternativePhone?.isNotEmpty ??
-                                false)
-                              Text(
-                                'هاتف بديل: ${item.family.alternativePhone}',
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            if (item.family.relationship?.isNotEmpty ?? false)
-                              Text('صلة القرابة: ${item.family.relationship}'),
-                            if (item.family.notes?.isNotEmpty ?? false) ...[
-                              const SizedBox(height: 8),
-                              Text(item.family.notes!),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
+                    FamilyInfoCard(family: item.family),
                     const SizedBox(height: 20),
                     Text(
                       'الأبناء والإخوات (${item.members.length})',
@@ -139,6 +113,8 @@ class FamilyDetailPage extends StatelessWidget {
                       onUnlinkMember: (m) =>
                           _confirmUnlink(context, m.studentId, m.studentName),
                     ),
+                    const SizedBox(height: 20),
+                    FamilyPaymentsSection(familyId: item.family.id),
                   ],
                 ),
         );

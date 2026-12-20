@@ -2680,6 +2680,1423 @@ class StudentNotesTableCompanion extends UpdateCompanion<StudentNoteRow> {
   }
 }
 
+class $MonthlyPaymentsTableTable extends MonthlyPaymentsTable
+    with TableInfo<$MonthlyPaymentsTableTable, MonthlyPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MonthlyPaymentsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _studentIdMeta = const VerificationMeta(
+    'studentId',
+  );
+  @override
+  late final GeneratedColumn<int> studentId = GeneratedColumn<int>(
+    'student_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES students (id)',
+    ),
+  );
+  static const VerificationMeta _monthYearMeta = const VerificationMeta(
+    'monthYear',
+  );
+  @override
+  late final GeneratedColumn<String> monthYear = GeneratedColumn<String>(
+    'month_year',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 7,
+      maxTextLength: 7,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseAmountMeta = const VerificationMeta(
+    'baseAmount',
+  );
+  @override
+  late final GeneratedColumn<double> baseAmount = GeneratedColumn<double>(
+    'base_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _discountAmountMeta = const VerificationMeta(
+    'discountAmount',
+  );
+  @override
+  late final GeneratedColumn<double> discountAmount = GeneratedColumn<double>(
+    'discount_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _requiredAmountMeta = const VerificationMeta(
+    'requiredAmount',
+  );
+  @override
+  late final GeneratedColumn<double> requiredAmount = GeneratedColumn<double>(
+    'required_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidAmountMeta = const VerificationMeta(
+    'paidAmount',
+  );
+  @override
+  late final GeneratedColumn<double> paidAmount = GeneratedColumn<double>(
+    'paid_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unpaid'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    studentId,
+    monthYear,
+    baseAmount,
+    discountAmount,
+    requiredAmount,
+    paidAmount,
+    status,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'monthly_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MonthlyPaymentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('student_id')) {
+      context.handle(
+        _studentIdMeta,
+        studentId.isAcceptableOrUnknown(data['student_id']!, _studentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_studentIdMeta);
+    }
+    if (data.containsKey('month_year')) {
+      context.handle(
+        _monthYearMeta,
+        monthYear.isAcceptableOrUnknown(data['month_year']!, _monthYearMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthYearMeta);
+    }
+    if (data.containsKey('base_amount')) {
+      context.handle(
+        _baseAmountMeta,
+        baseAmount.isAcceptableOrUnknown(data['base_amount']!, _baseAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_baseAmountMeta);
+    }
+    if (data.containsKey('discount_amount')) {
+      context.handle(
+        _discountAmountMeta,
+        discountAmount.isAcceptableOrUnknown(
+          data['discount_amount']!,
+          _discountAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('required_amount')) {
+      context.handle(
+        _requiredAmountMeta,
+        requiredAmount.isAcceptableOrUnknown(
+          data['required_amount']!,
+          _requiredAmountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requiredAmountMeta);
+    }
+    if (data.containsKey('paid_amount')) {
+      context.handle(
+        _paidAmountMeta,
+        paidAmount.isAcceptableOrUnknown(data['paid_amount']!, _paidAmountMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {studentId, monthYear},
+  ];
+  @override
+  MonthlyPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MonthlyPaymentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      studentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}student_id'],
+      )!,
+      monthYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}month_year'],
+      )!,
+      baseAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}base_amount'],
+      )!,
+      discountAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}discount_amount'],
+      )!,
+      requiredAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}required_amount'],
+      )!,
+      paidAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}paid_amount'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MonthlyPaymentsTableTable createAlias(String alias) {
+    return $MonthlyPaymentsTableTable(attachedDatabase, alias);
+  }
+}
+
+class MonthlyPaymentRow extends DataClass
+    implements Insertable<MonthlyPaymentRow> {
+  final int id;
+  final int studentId;
+  final String monthYear;
+  final double baseAmount;
+  final double discountAmount;
+  final double requiredAmount;
+  final double paidAmount;
+  final String status;
+  final String? notes;
+  final DateTime createdAt;
+  const MonthlyPaymentRow({
+    required this.id,
+    required this.studentId,
+    required this.monthYear,
+    required this.baseAmount,
+    required this.discountAmount,
+    required this.requiredAmount,
+    required this.paidAmount,
+    required this.status,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['student_id'] = Variable<int>(studentId);
+    map['month_year'] = Variable<String>(monthYear);
+    map['base_amount'] = Variable<double>(baseAmount);
+    map['discount_amount'] = Variable<double>(discountAmount);
+    map['required_amount'] = Variable<double>(requiredAmount);
+    map['paid_amount'] = Variable<double>(paidAmount);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  MonthlyPaymentsTableCompanion toCompanion(bool nullToAbsent) {
+    return MonthlyPaymentsTableCompanion(
+      id: Value(id),
+      studentId: Value(studentId),
+      monthYear: Value(monthYear),
+      baseAmount: Value(baseAmount),
+      discountAmount: Value(discountAmount),
+      requiredAmount: Value(requiredAmount),
+      paidAmount: Value(paidAmount),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory MonthlyPaymentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MonthlyPaymentRow(
+      id: serializer.fromJson<int>(json['id']),
+      studentId: serializer.fromJson<int>(json['studentId']),
+      monthYear: serializer.fromJson<String>(json['monthYear']),
+      baseAmount: serializer.fromJson<double>(json['baseAmount']),
+      discountAmount: serializer.fromJson<double>(json['discountAmount']),
+      requiredAmount: serializer.fromJson<double>(json['requiredAmount']),
+      paidAmount: serializer.fromJson<double>(json['paidAmount']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'studentId': serializer.toJson<int>(studentId),
+      'monthYear': serializer.toJson<String>(monthYear),
+      'baseAmount': serializer.toJson<double>(baseAmount),
+      'discountAmount': serializer.toJson<double>(discountAmount),
+      'requiredAmount': serializer.toJson<double>(requiredAmount),
+      'paidAmount': serializer.toJson<double>(paidAmount),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  MonthlyPaymentRow copyWith({
+    int? id,
+    int? studentId,
+    String? monthYear,
+    double? baseAmount,
+    double? discountAmount,
+    double? requiredAmount,
+    double? paidAmount,
+    String? status,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => MonthlyPaymentRow(
+    id: id ?? this.id,
+    studentId: studentId ?? this.studentId,
+    monthYear: monthYear ?? this.monthYear,
+    baseAmount: baseAmount ?? this.baseAmount,
+    discountAmount: discountAmount ?? this.discountAmount,
+    requiredAmount: requiredAmount ?? this.requiredAmount,
+    paidAmount: paidAmount ?? this.paidAmount,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  MonthlyPaymentRow copyWithCompanion(MonthlyPaymentsTableCompanion data) {
+    return MonthlyPaymentRow(
+      id: data.id.present ? data.id.value : this.id,
+      studentId: data.studentId.present ? data.studentId.value : this.studentId,
+      monthYear: data.monthYear.present ? data.monthYear.value : this.monthYear,
+      baseAmount: data.baseAmount.present
+          ? data.baseAmount.value
+          : this.baseAmount,
+      discountAmount: data.discountAmount.present
+          ? data.discountAmount.value
+          : this.discountAmount,
+      requiredAmount: data.requiredAmount.present
+          ? data.requiredAmount.value
+          : this.requiredAmount,
+      paidAmount: data.paidAmount.present
+          ? data.paidAmount.value
+          : this.paidAmount,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MonthlyPaymentRow(')
+          ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
+          ..write('monthYear: $monthYear, ')
+          ..write('baseAmount: $baseAmount, ')
+          ..write('discountAmount: $discountAmount, ')
+          ..write('requiredAmount: $requiredAmount, ')
+          ..write('paidAmount: $paidAmount, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    studentId,
+    monthYear,
+    baseAmount,
+    discountAmount,
+    requiredAmount,
+    paidAmount,
+    status,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MonthlyPaymentRow &&
+          other.id == this.id &&
+          other.studentId == this.studentId &&
+          other.monthYear == this.monthYear &&
+          other.baseAmount == this.baseAmount &&
+          other.discountAmount == this.discountAmount &&
+          other.requiredAmount == this.requiredAmount &&
+          other.paidAmount == this.paidAmount &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class MonthlyPaymentsTableCompanion extends UpdateCompanion<MonthlyPaymentRow> {
+  final Value<int> id;
+  final Value<int> studentId;
+  final Value<String> monthYear;
+  final Value<double> baseAmount;
+  final Value<double> discountAmount;
+  final Value<double> requiredAmount;
+  final Value<double> paidAmount;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const MonthlyPaymentsTableCompanion({
+    this.id = const Value.absent(),
+    this.studentId = const Value.absent(),
+    this.monthYear = const Value.absent(),
+    this.baseAmount = const Value.absent(),
+    this.discountAmount = const Value.absent(),
+    this.requiredAmount = const Value.absent(),
+    this.paidAmount = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  MonthlyPaymentsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int studentId,
+    required String monthYear,
+    required double baseAmount,
+    this.discountAmount = const Value.absent(),
+    required double requiredAmount,
+    this.paidAmount = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : studentId = Value(studentId),
+       monthYear = Value(monthYear),
+       baseAmount = Value(baseAmount),
+       requiredAmount = Value(requiredAmount);
+  static Insertable<MonthlyPaymentRow> custom({
+    Expression<int>? id,
+    Expression<int>? studentId,
+    Expression<String>? monthYear,
+    Expression<double>? baseAmount,
+    Expression<double>? discountAmount,
+    Expression<double>? requiredAmount,
+    Expression<double>? paidAmount,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (studentId != null) 'student_id': studentId,
+      if (monthYear != null) 'month_year': monthYear,
+      if (baseAmount != null) 'base_amount': baseAmount,
+      if (discountAmount != null) 'discount_amount': discountAmount,
+      if (requiredAmount != null) 'required_amount': requiredAmount,
+      if (paidAmount != null) 'paid_amount': paidAmount,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  MonthlyPaymentsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? studentId,
+    Value<String>? monthYear,
+    Value<double>? baseAmount,
+    Value<double>? discountAmount,
+    Value<double>? requiredAmount,
+    Value<double>? paidAmount,
+    Value<String>? status,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return MonthlyPaymentsTableCompanion(
+      id: id ?? this.id,
+      studentId: studentId ?? this.studentId,
+      monthYear: monthYear ?? this.monthYear,
+      baseAmount: baseAmount ?? this.baseAmount,
+      discountAmount: discountAmount ?? this.discountAmount,
+      requiredAmount: requiredAmount ?? this.requiredAmount,
+      paidAmount: paidAmount ?? this.paidAmount,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (studentId.present) {
+      map['student_id'] = Variable<int>(studentId.value);
+    }
+    if (monthYear.present) {
+      map['month_year'] = Variable<String>(monthYear.value);
+    }
+    if (baseAmount.present) {
+      map['base_amount'] = Variable<double>(baseAmount.value);
+    }
+    if (discountAmount.present) {
+      map['discount_amount'] = Variable<double>(discountAmount.value);
+    }
+    if (requiredAmount.present) {
+      map['required_amount'] = Variable<double>(requiredAmount.value);
+    }
+    if (paidAmount.present) {
+      map['paid_amount'] = Variable<double>(paidAmount.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MonthlyPaymentsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
+          ..write('monthYear: $monthYear, ')
+          ..write('baseAmount: $baseAmount, ')
+          ..write('discountAmount: $discountAmount, ')
+          ..write('requiredAmount: $requiredAmount, ')
+          ..write('paidAmount: $paidAmount, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PaymentTransactionsTableTable extends PaymentTransactionsTable
+    with TableInfo<$PaymentTransactionsTableTable, PaymentTransactionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentTransactionsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _monthlyPaymentIdMeta = const VerificationMeta(
+    'monthlyPaymentId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPaymentId = GeneratedColumn<int>(
+    'monthly_payment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_payments (id)',
+    ),
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<DateTime> paidAt = GeneratedColumn<DateTime>(
+    'paid_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    monthlyPaymentId,
+    batchId,
+    amount,
+    paidAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payment_transactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PaymentTransactionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('monthly_payment_id')) {
+      context.handle(
+        _monthlyPaymentIdMeta,
+        monthlyPaymentId.isAcceptableOrUnknown(
+          data['monthly_payment_id']!,
+          _monthlyPaymentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPaymentIdMeta);
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PaymentTransactionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PaymentTransactionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      monthlyPaymentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_payment_id'],
+      )!,
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_at'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $PaymentTransactionsTableTable createAlias(String alias) {
+    return $PaymentTransactionsTableTable(attachedDatabase, alias);
+  }
+}
+
+class PaymentTransactionRow extends DataClass
+    implements Insertable<PaymentTransactionRow> {
+  final int id;
+  final int monthlyPaymentId;
+  final String? batchId;
+  final double amount;
+  final DateTime paidAt;
+  final String? notes;
+  const PaymentTransactionRow({
+    required this.id,
+    required this.monthlyPaymentId,
+    this.batchId,
+    required this.amount,
+    required this.paidAt,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['monthly_payment_id'] = Variable<int>(monthlyPaymentId);
+    if (!nullToAbsent || batchId != null) {
+      map['batch_id'] = Variable<String>(batchId);
+    }
+    map['amount'] = Variable<double>(amount);
+    map['paid_at'] = Variable<DateTime>(paidAt);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  PaymentTransactionsTableCompanion toCompanion(bool nullToAbsent) {
+    return PaymentTransactionsTableCompanion(
+      id: Value(id),
+      monthlyPaymentId: Value(monthlyPaymentId),
+      batchId: batchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batchId),
+      amount: Value(amount),
+      paidAt: Value(paidAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory PaymentTransactionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PaymentTransactionRow(
+      id: serializer.fromJson<int>(json['id']),
+      monthlyPaymentId: serializer.fromJson<int>(json['monthlyPaymentId']),
+      batchId: serializer.fromJson<String?>(json['batchId']),
+      amount: serializer.fromJson<double>(json['amount']),
+      paidAt: serializer.fromJson<DateTime>(json['paidAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'monthlyPaymentId': serializer.toJson<int>(monthlyPaymentId),
+      'batchId': serializer.toJson<String?>(batchId),
+      'amount': serializer.toJson<double>(amount),
+      'paidAt': serializer.toJson<DateTime>(paidAt),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  PaymentTransactionRow copyWith({
+    int? id,
+    int? monthlyPaymentId,
+    Value<String?> batchId = const Value.absent(),
+    double? amount,
+    DateTime? paidAt,
+    Value<String?> notes = const Value.absent(),
+  }) => PaymentTransactionRow(
+    id: id ?? this.id,
+    monthlyPaymentId: monthlyPaymentId ?? this.monthlyPaymentId,
+    batchId: batchId.present ? batchId.value : this.batchId,
+    amount: amount ?? this.amount,
+    paidAt: paidAt ?? this.paidAt,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  PaymentTransactionRow copyWithCompanion(
+    PaymentTransactionsTableCompanion data,
+  ) {
+    return PaymentTransactionRow(
+      id: data.id.present ? data.id.value : this.id,
+      monthlyPaymentId: data.monthlyPaymentId.present
+          ? data.monthlyPaymentId.value
+          : this.monthlyPaymentId,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTransactionRow(')
+          ..write('id: $id, ')
+          ..write('monthlyPaymentId: $monthlyPaymentId, ')
+          ..write('batchId: $batchId, ')
+          ..write('amount: $amount, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, monthlyPaymentId, batchId, amount, paidAt, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PaymentTransactionRow &&
+          other.id == this.id &&
+          other.monthlyPaymentId == this.monthlyPaymentId &&
+          other.batchId == this.batchId &&
+          other.amount == this.amount &&
+          other.paidAt == this.paidAt &&
+          other.notes == this.notes);
+}
+
+class PaymentTransactionsTableCompanion
+    extends UpdateCompanion<PaymentTransactionRow> {
+  final Value<int> id;
+  final Value<int> monthlyPaymentId;
+  final Value<String?> batchId;
+  final Value<double> amount;
+  final Value<DateTime> paidAt;
+  final Value<String?> notes;
+  const PaymentTransactionsTableCompanion({
+    this.id = const Value.absent(),
+    this.monthlyPaymentId = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  PaymentTransactionsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int monthlyPaymentId,
+    this.batchId = const Value.absent(),
+    required double amount,
+    this.paidAt = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : monthlyPaymentId = Value(monthlyPaymentId),
+       amount = Value(amount);
+  static Insertable<PaymentTransactionRow> custom({
+    Expression<int>? id,
+    Expression<int>? monthlyPaymentId,
+    Expression<String>? batchId,
+    Expression<double>? amount,
+    Expression<DateTime>? paidAt,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (monthlyPaymentId != null) 'monthly_payment_id': monthlyPaymentId,
+      if (batchId != null) 'batch_id': batchId,
+      if (amount != null) 'amount': amount,
+      if (paidAt != null) 'paid_at': paidAt,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  PaymentTransactionsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? monthlyPaymentId,
+    Value<String?>? batchId,
+    Value<double>? amount,
+    Value<DateTime>? paidAt,
+    Value<String?>? notes,
+  }) {
+    return PaymentTransactionsTableCompanion(
+      id: id ?? this.id,
+      monthlyPaymentId: monthlyPaymentId ?? this.monthlyPaymentId,
+      batchId: batchId ?? this.batchId,
+      amount: amount ?? this.amount,
+      paidAt: paidAt ?? this.paidAt,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (monthlyPaymentId.present) {
+      map['monthly_payment_id'] = Variable<int>(monthlyPaymentId.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<DateTime>(paidAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTransactionsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('monthlyPaymentId: $monthlyPaymentId, ')
+          ..write('batchId: $batchId, ')
+          ..write('amount: $amount, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExpensesTableTable extends ExpensesTable
+    with TableInfo<$ExpensesTableTable, ExpenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpensesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 160,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('supplies'),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    amount,
+    category,
+    date,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExpenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $ExpensesTableTable createAlias(String alias) {
+    return $ExpensesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
+  final int id;
+  final String title;
+  final double amount;
+  final String category;
+  final String date;
+  final String? notes;
+  const ExpenseRow({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.category,
+    required this.date,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['amount'] = Variable<double>(amount);
+    map['category'] = Variable<String>(category);
+    map['date'] = Variable<String>(date);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  ExpensesTableCompanion toCompanion(bool nullToAbsent) {
+    return ExpensesTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      amount: Value(amount),
+      category: Value(category),
+      date: Value(date),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory ExpenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseRow(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      amount: serializer.fromJson<double>(json['amount']),
+      category: serializer.fromJson<String>(json['category']),
+      date: serializer.fromJson<String>(json['date']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'amount': serializer.toJson<double>(amount),
+      'category': serializer.toJson<String>(category),
+      'date': serializer.toJson<String>(date),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  ExpenseRow copyWith({
+    int? id,
+    String? title,
+    double? amount,
+    String? category,
+    String? date,
+    Value<String?> notes = const Value.absent(),
+  }) => ExpenseRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    amount: amount ?? this.amount,
+    category: category ?? this.category,
+    date: date ?? this.date,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  ExpenseRow copyWithCompanion(ExpensesTableCompanion data) {
+    return ExpenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      category: data.category.present ? data.category.value : this.category,
+      date: data.date.present ? data.date.value : this.date,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('amount: $amount, ')
+          ..write('category: $category, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, amount, category, date, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.amount == this.amount &&
+          other.category == this.category &&
+          other.date == this.date &&
+          other.notes == this.notes);
+}
+
+class ExpensesTableCompanion extends UpdateCompanion<ExpenseRow> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<double> amount;
+  final Value<String> category;
+  final Value<String> date;
+  final Value<String?> notes;
+  const ExpensesTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.category = const Value.absent(),
+    this.date = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  ExpensesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    required double amount,
+    this.category = const Value.absent(),
+    required String date,
+    this.notes = const Value.absent(),
+  }) : title = Value(title),
+       amount = Value(amount),
+       date = Value(date);
+  static Insertable<ExpenseRow> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<double>? amount,
+    Expression<String>? category,
+    Expression<String>? date,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (amount != null) 'amount': amount,
+      if (category != null) 'category': category,
+      if (date != null) 'date': date,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  ExpensesTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<double>? amount,
+    Value<String>? category,
+    Value<String>? date,
+    Value<String?>? notes,
+  }) {
+    return ExpensesTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      amount: amount ?? this.amount,
+      category: category ?? this.category,
+      date: date ?? this.date,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpensesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('amount: $amount, ')
+          ..write('category: $category, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2690,6 +4107,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StudentsTableTable studentsTable = $StudentsTableTable(this);
   late final $StudentNotesTableTable studentNotesTable =
       $StudentNotesTableTable(this);
+  late final $MonthlyPaymentsTableTable monthlyPaymentsTable =
+      $MonthlyPaymentsTableTable(this);
+  late final $PaymentTransactionsTableTable paymentTransactionsTable =
+      $PaymentTransactionsTableTable(this);
+  late final $ExpensesTableTable expensesTable = $ExpensesTableTable(this);
   late final SchedulesDao schedulesDao = SchedulesDao(this as AppDatabase);
   late final FamiliesDao familiesDao = FamiliesDao(this as AppDatabase);
   late final PaymentPlansDao paymentPlansDao = PaymentPlansDao(
@@ -2699,6 +4121,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final StudentNotesDao studentNotesDao = StudentNotesDao(
     this as AppDatabase,
   );
+  late final MonthlyPaymentsDao monthlyPaymentsDao = MonthlyPaymentsDao(
+    this as AppDatabase,
+  );
+  late final PaymentTransactionsDao paymentTransactionsDao =
+      PaymentTransactionsDao(this as AppDatabase);
+  late final ExpensesDao expensesDao = ExpensesDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2709,6 +4137,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     paymentPlansTable,
     studentsTable,
     studentNotesTable,
+    monthlyPaymentsTable,
+    paymentTransactionsTable,
+    expensesTable,
   ];
 }
 
@@ -3872,6 +5303,31 @@ final class $$StudentsTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $MonthlyPaymentsTableTable,
+    List<MonthlyPaymentRow>
+  >
+  _monthlyPaymentsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.monthlyPaymentsTable,
+        aliasName: 'students__id__monthly_payments__student_id',
+      );
+
+  $$MonthlyPaymentsTableTableProcessedTableManager
+  get monthlyPaymentsTableRefs {
+    final manager = $$MonthlyPaymentsTableTableTableManager(
+      $_db,
+      $_db.monthlyPaymentsTable,
+    ).filter((f) => f.studentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _monthlyPaymentsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StudentsTableTableFilterComposer
@@ -4028,6 +5484,31 @@ class $$StudentsTableTableFilterComposer
           }) => $$StudentNotesTableTableFilterComposer(
             $db: $db,
             $table: $db.studentNotesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> monthlyPaymentsTableRefs(
+    Expression<bool> Function($$MonthlyPaymentsTableTableFilterComposer f) f,
+  ) {
+    final $$MonthlyPaymentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.monthlyPaymentsTable,
+      getReferencedColumn: (t) => t.studentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPaymentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPaymentsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4325,6 +5806,32 @@ class $$StudentsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> monthlyPaymentsTableRefs<T extends Object>(
+    Expression<T> Function($$MonthlyPaymentsTableTableAnnotationComposer a) f,
+  ) {
+    final $$MonthlyPaymentsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.monthlyPaymentsTable,
+          getReferencedColumn: (t) => t.studentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MonthlyPaymentsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.monthlyPaymentsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$StudentsTableTableTableManager
@@ -4345,6 +5852,7 @@ class $$StudentsTableTableTableManager
             bool planId,
             bool familyId,
             bool studentNotesTableRefs,
+            bool monthlyPaymentsTableRefs,
           })
         > {
   $$StudentsTableTableTableManager(_$AppDatabase db, $StudentsTableTable table)
@@ -4440,11 +5948,13 @@ class $$StudentsTableTableTableManager
                 planId = false,
                 familyId = false,
                 studentNotesTableRefs = false,
+                monthlyPaymentsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (studentNotesTableRefs) db.studentNotesTable,
+                    if (monthlyPaymentsTableRefs) db.monthlyPaymentsTable,
                   ],
                   addJoins:
                       <
@@ -4520,6 +6030,26 @@ class $$StudentsTableTableTableManager
                           referencedColumn: 'student_id',
                           typedResults: items,
                         ),
+                      if (monthlyPaymentsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StudentRow,
+                          $StudentsTableTable,
+                          MonthlyPaymentRow,
+                          $MonthlyPaymentsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StudentsTableTableReferences
+                              ._monthlyPaymentsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StudentsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).monthlyPaymentsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'student_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4545,6 +6075,7 @@ typedef $$StudentsTableTableProcessedTableManager =
         bool planId,
         bool familyId,
         bool studentNotesTableRefs,
+        bool monthlyPaymentsTableRefs,
       })
     >;
 typedef $$StudentNotesTableTableCreateCompanionBuilder =
@@ -4885,6 +6416,1130 @@ typedef $$StudentNotesTableTableProcessedTableManager =
       StudentNoteRow,
       PrefetchHooks Function({bool studentId})
     >;
+typedef $$MonthlyPaymentsTableTableCreateCompanionBuilder =
+    MonthlyPaymentsTableCompanion Function({
+      Value<int> id,
+      required int studentId,
+      required String monthYear,
+      required double baseAmount,
+      Value<double> discountAmount,
+      required double requiredAmount,
+      Value<double> paidAmount,
+      Value<String> status,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$MonthlyPaymentsTableTableUpdateCompanionBuilder =
+    MonthlyPaymentsTableCompanion Function({
+      Value<int> id,
+      Value<int> studentId,
+      Value<String> monthYear,
+      Value<double> baseAmount,
+      Value<double> discountAmount,
+      Value<double> requiredAmount,
+      Value<double> paidAmount,
+      Value<String> status,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+final class $$MonthlyPaymentsTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $MonthlyPaymentsTableTable,
+          MonthlyPaymentRow
+        > {
+  $$MonthlyPaymentsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StudentsTableTable _studentIdTable(_$AppDatabase db) => db
+      .studentsTable
+      .createAlias('monthly_payments__student_id__students__id');
+
+  $$StudentsTableTableProcessedTableManager get studentId {
+    final $_column = $_itemColumn<int>('student_id')!;
+
+    final manager = $$StudentsTableTableTableManager(
+      $_db,
+      $_db.studentsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_studentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $PaymentTransactionsTableTable,
+    List<PaymentTransactionRow>
+  >
+  _paymentTransactionsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.paymentTransactionsTable,
+        aliasName:
+            'monthly_payments__id__payment_transactions__monthly_payment_id',
+      );
+
+  $$PaymentTransactionsTableTableProcessedTableManager
+  get paymentTransactionsTableRefs {
+    final manager = $$PaymentTransactionsTableTableTableManager(
+      $_db,
+      $_db.paymentTransactionsTable,
+    ).filter((f) => f.monthlyPaymentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _paymentTransactionsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MonthlyPaymentsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $MonthlyPaymentsTableTable> {
+  $$MonthlyPaymentsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get monthYear => $composableBuilder(
+    column: $table.monthYear,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get discountAmount => $composableBuilder(
+    column: $table.discountAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get requiredAmount => $composableBuilder(
+    column: $table.requiredAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StudentsTableTableFilterComposer get studentId {
+    final $$StudentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> paymentTransactionsTableRefs(
+    Expression<bool> Function($$PaymentTransactionsTableTableFilterComposer f)
+    f,
+  ) {
+    final $$PaymentTransactionsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.paymentTransactionsTable,
+          getReferencedColumn: (t) => t.monthlyPaymentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PaymentTransactionsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.paymentTransactionsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$MonthlyPaymentsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $MonthlyPaymentsTableTable> {
+  $$MonthlyPaymentsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get monthYear => $composableBuilder(
+    column: $table.monthYear,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get discountAmount => $composableBuilder(
+    column: $table.discountAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get requiredAmount => $composableBuilder(
+    column: $table.requiredAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StudentsTableTableOrderingComposer get studentId {
+    final $$StudentsTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MonthlyPaymentsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MonthlyPaymentsTableTable> {
+  $$MonthlyPaymentsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get monthYear =>
+      $composableBuilder(column: $table.monthYear, builder: (column) => column);
+
+  GeneratedColumn<double> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get discountAmount => $composableBuilder(
+    column: $table.discountAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get requiredAmount => $composableBuilder(
+    column: $table.requiredAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$StudentsTableTableAnnotationComposer get studentId {
+    final $$StudentsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studentId,
+      referencedTable: $db.studentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudentsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.studentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> paymentTransactionsTableRefs<T extends Object>(
+    Expression<T> Function($$PaymentTransactionsTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$PaymentTransactionsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.paymentTransactionsTable,
+          getReferencedColumn: (t) => t.monthlyPaymentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PaymentTransactionsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.paymentTransactionsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$MonthlyPaymentsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MonthlyPaymentsTableTable,
+          MonthlyPaymentRow,
+          $$MonthlyPaymentsTableTableFilterComposer,
+          $$MonthlyPaymentsTableTableOrderingComposer,
+          $$MonthlyPaymentsTableTableAnnotationComposer,
+          $$MonthlyPaymentsTableTableCreateCompanionBuilder,
+          $$MonthlyPaymentsTableTableUpdateCompanionBuilder,
+          (MonthlyPaymentRow, $$MonthlyPaymentsTableTableReferences),
+          MonthlyPaymentRow,
+          PrefetchHooks Function({
+            bool studentId,
+            bool paymentTransactionsTableRefs,
+          })
+        > {
+  $$MonthlyPaymentsTableTableTableManager(
+    _$AppDatabase db,
+    $MonthlyPaymentsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MonthlyPaymentsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MonthlyPaymentsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MonthlyPaymentsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> studentId = const Value.absent(),
+                Value<String> monthYear = const Value.absent(),
+                Value<double> baseAmount = const Value.absent(),
+                Value<double> discountAmount = const Value.absent(),
+                Value<double> requiredAmount = const Value.absent(),
+                Value<double> paidAmount = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => MonthlyPaymentsTableCompanion(
+                id: id,
+                studentId: studentId,
+                monthYear: monthYear,
+                baseAmount: baseAmount,
+                discountAmount: discountAmount,
+                requiredAmount: requiredAmount,
+                paidAmount: paidAmount,
+                status: status,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int studentId,
+                required String monthYear,
+                required double baseAmount,
+                Value<double> discountAmount = const Value.absent(),
+                required double requiredAmount,
+                Value<double> paidAmount = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => MonthlyPaymentsTableCompanion.insert(
+                id: id,
+                studentId: studentId,
+                monthYear: monthYear,
+                baseAmount: baseAmount,
+                discountAmount: discountAmount,
+                requiredAmount: requiredAmount,
+                paidAmount: paidAmount,
+                status: status,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MonthlyPaymentsTableTable, MonthlyPaymentRow>(
+                    table,
+                  ),
+                  $$MonthlyPaymentsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({studentId = false, paymentTransactionsTableRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (paymentTransactionsTableRefs)
+                      db.paymentTransactionsTable,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (studentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.studentId,
+                            referencedTable:
+                                $$MonthlyPaymentsTableTableReferences
+                                    ._studentIdTable(db),
+                            referencedColumn:
+                                $$MonthlyPaymentsTableTableReferences
+                                    ._studentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (paymentTransactionsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPaymentRow,
+                          $MonthlyPaymentsTableTable,
+                          PaymentTransactionRow,
+                          $PaymentTransactionsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPaymentsTableTableReferences
+                              ._paymentTransactionsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPaymentsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentTransactionsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_payment_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$MonthlyPaymentsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MonthlyPaymentsTableTable,
+      MonthlyPaymentRow,
+      $$MonthlyPaymentsTableTableFilterComposer,
+      $$MonthlyPaymentsTableTableOrderingComposer,
+      $$MonthlyPaymentsTableTableAnnotationComposer,
+      $$MonthlyPaymentsTableTableCreateCompanionBuilder,
+      $$MonthlyPaymentsTableTableUpdateCompanionBuilder,
+      (MonthlyPaymentRow, $$MonthlyPaymentsTableTableReferences),
+      MonthlyPaymentRow,
+      PrefetchHooks Function({
+        bool studentId,
+        bool paymentTransactionsTableRefs,
+      })
+    >;
+typedef $$PaymentTransactionsTableTableCreateCompanionBuilder =
+    PaymentTransactionsTableCompanion Function({
+      Value<int> id,
+      required int monthlyPaymentId,
+      Value<String?> batchId,
+      required double amount,
+      Value<DateTime> paidAt,
+      Value<String?> notes,
+    });
+typedef $$PaymentTransactionsTableTableUpdateCompanionBuilder =
+    PaymentTransactionsTableCompanion Function({
+      Value<int> id,
+      Value<int> monthlyPaymentId,
+      Value<String?> batchId,
+      Value<double> amount,
+      Value<DateTime> paidAt,
+      Value<String?> notes,
+    });
+
+final class $$PaymentTransactionsTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PaymentTransactionsTableTable,
+          PaymentTransactionRow
+        > {
+  $$PaymentTransactionsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MonthlyPaymentsTableTable _monthlyPaymentIdTable(_$AppDatabase db) =>
+      db.monthlyPaymentsTable.createAlias(
+        'payment_transactions__monthly_payment_id__monthly_payments__id',
+      );
+
+  $$MonthlyPaymentsTableTableProcessedTableManager get monthlyPaymentId {
+    final $_column = $_itemColumn<int>('monthly_payment_id')!;
+
+    final manager = $$MonthlyPaymentsTableTableTableManager(
+      $_db,
+      $_db.monthlyPaymentsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPaymentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PaymentTransactionsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTableTable> {
+  $$PaymentTransactionsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPaymentsTableTableFilterComposer get monthlyPaymentId {
+    final $$MonthlyPaymentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPaymentId,
+      referencedTable: $db.monthlyPaymentsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPaymentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPaymentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentTransactionsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTableTable> {
+  $$PaymentTransactionsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPaymentsTableTableOrderingComposer get monthlyPaymentId {
+    final $$MonthlyPaymentsTableTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.monthlyPaymentId,
+          referencedTable: $db.monthlyPaymentsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MonthlyPaymentsTableTableOrderingComposer(
+                $db: $db,
+                $table: $db.monthlyPaymentsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$PaymentTransactionsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTableTable> {
+  $$PaymentTransactionsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$MonthlyPaymentsTableTableAnnotationComposer get monthlyPaymentId {
+    final $$MonthlyPaymentsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.monthlyPaymentId,
+          referencedTable: $db.monthlyPaymentsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MonthlyPaymentsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.monthlyPaymentsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$PaymentTransactionsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PaymentTransactionsTableTable,
+          PaymentTransactionRow,
+          $$PaymentTransactionsTableTableFilterComposer,
+          $$PaymentTransactionsTableTableOrderingComposer,
+          $$PaymentTransactionsTableTableAnnotationComposer,
+          $$PaymentTransactionsTableTableCreateCompanionBuilder,
+          $$PaymentTransactionsTableTableUpdateCompanionBuilder,
+          (PaymentTransactionRow, $$PaymentTransactionsTableTableReferences),
+          PaymentTransactionRow,
+          PrefetchHooks Function({bool monthlyPaymentId})
+        > {
+  $$PaymentTransactionsTableTableTableManager(
+    _$AppDatabase db,
+    $PaymentTransactionsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentTransactionsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PaymentTransactionsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PaymentTransactionsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> monthlyPaymentId = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<DateTime> paidAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => PaymentTransactionsTableCompanion(
+                id: id,
+                monthlyPaymentId: monthlyPaymentId,
+                batchId: batchId,
+                amount: amount,
+                paidAt: paidAt,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int monthlyPaymentId,
+                Value<String?> batchId = const Value.absent(),
+                required double amount,
+                Value<DateTime> paidAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => PaymentTransactionsTableCompanion.insert(
+                id: id,
+                monthlyPaymentId: monthlyPaymentId,
+                batchId: batchId,
+                amount: amount,
+                paidAt: paidAt,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PaymentTransactionsTableTable,
+                    PaymentTransactionRow
+                  >(table),
+                  $$PaymentTransactionsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthlyPaymentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (monthlyPaymentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthlyPaymentId,
+                        referencedTable:
+                            $$PaymentTransactionsTableTableReferences
+                                ._monthlyPaymentIdTable(db),
+                        referencedColumn:
+                            $$PaymentTransactionsTableTableReferences
+                                ._monthlyPaymentIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PaymentTransactionsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PaymentTransactionsTableTable,
+      PaymentTransactionRow,
+      $$PaymentTransactionsTableTableFilterComposer,
+      $$PaymentTransactionsTableTableOrderingComposer,
+      $$PaymentTransactionsTableTableAnnotationComposer,
+      $$PaymentTransactionsTableTableCreateCompanionBuilder,
+      $$PaymentTransactionsTableTableUpdateCompanionBuilder,
+      (PaymentTransactionRow, $$PaymentTransactionsTableTableReferences),
+      PaymentTransactionRow,
+      PrefetchHooks Function({bool monthlyPaymentId})
+    >;
+typedef $$ExpensesTableTableCreateCompanionBuilder =
+    ExpensesTableCompanion Function({
+      Value<int> id,
+      required String title,
+      required double amount,
+      Value<String> category,
+      required String date,
+      Value<String?> notes,
+    });
+typedef $$ExpensesTableTableUpdateCompanionBuilder =
+    ExpensesTableCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<double> amount,
+      Value<String> category,
+      Value<String> date,
+      Value<String?> notes,
+    });
+
+class $$ExpensesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpensesTableTable> {
+  $$ExpensesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExpensesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpensesTableTable> {
+  $$ExpensesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExpensesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpensesTableTable> {
+  $$ExpensesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+}
+
+class $$ExpensesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpensesTableTable,
+          ExpenseRow,
+          $$ExpensesTableTableFilterComposer,
+          $$ExpensesTableTableOrderingComposer,
+          $$ExpensesTableTableAnnotationComposer,
+          $$ExpensesTableTableCreateCompanionBuilder,
+          $$ExpensesTableTableUpdateCompanionBuilder,
+          (
+            ExpenseRow,
+            BaseReferences<_$AppDatabase, $ExpensesTableTable, ExpenseRow>,
+          ),
+          ExpenseRow,
+          PrefetchHooks Function()
+        > {
+  $$ExpensesTableTableTableManager(_$AppDatabase db, $ExpensesTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpensesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpensesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpensesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => ExpensesTableCompanion(
+                id: id,
+                title: title,
+                amount: amount,
+                category: category,
+                date: date,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                required double amount,
+                Value<String> category = const Value.absent(),
+                required String date,
+                Value<String?> notes = const Value.absent(),
+              }) => ExpensesTableCompanion.insert(
+                id: id,
+                title: title,
+                amount: amount,
+                category: category,
+                date: date,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpensesTableTable, ExpenseRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExpensesTableTable,
+                    ExpenseRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExpensesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpensesTableTable,
+      ExpenseRow,
+      $$ExpensesTableTableFilterComposer,
+      $$ExpensesTableTableOrderingComposer,
+      $$ExpensesTableTableAnnotationComposer,
+      $$ExpensesTableTableCreateCompanionBuilder,
+      $$ExpensesTableTableUpdateCompanionBuilder,
+      (
+        ExpenseRow,
+        BaseReferences<_$AppDatabase, $ExpensesTableTable, ExpenseRow>,
+      ),
+      ExpenseRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4899,4 +7554,13 @@ class $AppDatabaseManager {
       $$StudentsTableTableTableManager(_db, _db.studentsTable);
   $$StudentNotesTableTableTableManager get studentNotesTable =>
       $$StudentNotesTableTableTableManager(_db, _db.studentNotesTable);
+  $$MonthlyPaymentsTableTableTableManager get monthlyPaymentsTable =>
+      $$MonthlyPaymentsTableTableTableManager(_db, _db.monthlyPaymentsTable);
+  $$PaymentTransactionsTableTableTableManager get paymentTransactionsTable =>
+      $$PaymentTransactionsTableTableTableManager(
+        _db,
+        _db.paymentTransactionsTable,
+      );
+  $$ExpensesTableTableTableManager get expensesTable =>
+      $$ExpensesTableTableTableManager(_db, _db.expensesTable);
 }

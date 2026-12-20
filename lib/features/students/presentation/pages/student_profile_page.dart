@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../payments/presentation/widgets/student_payments_section.dart';
 import '../../../student_notes/presentation/widgets/student_notes_section.dart';
 import '../../domain/entities/student.dart';
+import '../../domain/entities/student_enums.dart';
 import '../cubit/student_profile_cubit.dart';
 import '../cubit/student_profile_state.dart';
-import '../widgets/student_form_sheet.dart';
 import '../widgets/student_profile_dialogs.dart';
 import '../widgets/student_profile_header_card.dart';
 import '../widgets/student_siblings_section.dart';
@@ -21,39 +22,14 @@ class StudentProfilePage extends StatelessWidget {
     BuildContext context,
     StudentProfileState state,
     Student student,
-  ) async {
-    final cubit = context.read<StudentProfileCubit>();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => StudentFormSheet(
-        initialStudent: student,
-        schedules: state.schedules,
-        families: state.families,
-        onSubmit:
-            ({
-              required name,
-              required scheduleId,
-              phone,
-              familyId,
-              required feeType,
-              customAmount,
-              notes,
-            }) => cubit.updateStudent(
-              student.copyWith(
-                name: name,
-                scheduleId: scheduleId,
-                phone: phone,
-                familyId: familyId,
-                clearFamilyId: familyId == null,
-                feeType: feeType,
-                customAmount: customAmount,
-                notes: notes,
-              ),
-            ),
-      ),
-    );
-  }
+  ) => StudentProfileDialogs.showEditSheet(
+    context: context,
+    student: student,
+    schedules: state.schedules,
+    families: state.families,
+    plans: state.plans,
+    onUpdate: context.read<StudentProfileCubit>().updateStudent,
+  );
 
   Future<void> _transfer(
     BuildContext context,
@@ -126,6 +102,13 @@ class StudentProfilePage extends StatelessWidget {
                         AppRoutes.studentProfileName,
                         pathParameters: {'studentId': '${s.id}'},
                       ),
+                    ),
+                    const SizedBox(height: 20),
+                    StudentPaymentsSection(
+                      studentId: profile.student.id,
+                      studentName: profile.student.name,
+                      isPermanentExempt:
+                          profile.student.feeType == FeeType.exempt,
                     ),
                     const SizedBox(height: 20),
                     StudentNotesSection(studentId: profile.student.id),

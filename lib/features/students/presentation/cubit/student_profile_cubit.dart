@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../families/domain/usecases/get_families_usecase.dart';
+import '../../../payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/usecases/archive_student_usecase.dart';
@@ -19,6 +20,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
     required this._restoreStudent,
     required this._getSchedules,
     required this._getFamilies,
+    required this._getPlans,
   }) : super(const StudentProfileState());
 
   final GetStudentProfileUseCase _getProfile;
@@ -28,6 +30,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
   final RestoreStudentUseCase _restoreStudent;
   final GetSchedulesUseCase _getSchedules;
   final GetFamiliesUseCase _getFamilies;
+  final GetPaymentPlansUseCase _getPlans;
 
   Future<void> loadProfile(int studentId) async {
     emit(
@@ -35,9 +38,11 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
     );
     final schedulesRes = await _getSchedules();
     final familiesRes = await _getFamilies();
+    final plansRes = await _getPlans();
     final profileRes = await _getProfile(studentId);
     final schedules = schedulesRes.dataOrNull ?? state.schedules;
     final families = familiesRes.dataOrNull ?? state.families;
+    final plans = plansRes.dataOrNull ?? state.plans;
 
     profileRes.fold(
       onSuccess: (profile) => emit(
@@ -46,6 +51,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
           profile: profile,
           schedules: schedules,
           families: families,
+          plans: plans,
         ),
       ),
       onFailure: (failure) => emit(
@@ -53,6 +59,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
           status: StudentProfileStatus.error,
           schedules: schedules,
           families: families,
+          plans: plans,
           errorMessage: failure.message,
         ),
       ),

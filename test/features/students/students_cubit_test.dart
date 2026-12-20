@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuttaby/core/errors/result.dart';
 import 'package:kuttaby/features/families/domain/usecases/get_families_usecase.dart';
+import 'package:kuttaby/features/payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import 'package:kuttaby/features/schedules/domain/entities/schedule.dart';
 import 'package:kuttaby/features/schedules/domain/entities/schedule_category.dart';
 import 'package:kuttaby/features/schedules/domain/usecases/get_schedules_usecase.dart';
@@ -21,11 +22,14 @@ class _MockGetSchedules extends Mock implements GetSchedulesUseCase {}
 
 class _MockGetFamilies extends Mock implements GetFamiliesUseCase {}
 
+class _MockGetPlans extends Mock implements GetPaymentPlansUseCase {}
+
 void main() {
   late _MockGetStudents getStudents;
   late _MockCreateStudent createStudent;
   late _MockGetSchedules getSchedules;
   late _MockGetFamilies getFamilies;
+  late _MockGetPlans getPlans;
 
   final student = Student(
     id: 1,
@@ -47,6 +51,7 @@ void main() {
     createStudent = _MockCreateStudent();
     getSchedules = _MockGetSchedules();
     getFamilies = _MockGetFamilies();
+    getPlans = _MockGetPlans();
   });
 
   StudentsCubit buildCubit() => StudentsCubit(
@@ -54,6 +59,7 @@ void main() {
     createStudent: createStudent,
     getSchedules: getSchedules,
     getFamilies: getFamilies,
+    getPlans: getPlans,
   );
 
   blocTest<StudentsCubit, StudentsState>(
@@ -62,6 +68,8 @@ void main() {
       when(() => getSchedules())
           .thenAnswer((_) async => const Success([schedule]));
       when(() => getFamilies()).thenAnswer((_) async => const Success([]));
+      when(() => getPlans(activeOnly: true))
+          .thenAnswer((_) async => const Success([]));
       when(() => getStudents(const StudentFilter()))
           .thenAnswer((_) async => Success([student]));
       return buildCubit();

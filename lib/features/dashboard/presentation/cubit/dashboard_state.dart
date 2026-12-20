@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../payments/domain/entities/month_finance_overview.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../../student_notes/domain/entities/student_note.dart';
 
@@ -13,6 +14,7 @@ class DashboardState extends Equatable {
     this.familiesCount = 0,
     this.activeSchedules = const [],
     this.latestNotes = const [],
+    this.financeOverview,
     this.errorMessage,
   });
 
@@ -22,6 +24,7 @@ class DashboardState extends Equatable {
   final int familiesCount;
   final List<Schedule> activeSchedules;
   final List<StudentNote> latestNotes;
+  final MonthFinanceOverview? financeOverview;
   final String? errorMessage;
 
   DashboardState copyWith({
@@ -31,6 +34,7 @@ class DashboardState extends Equatable {
     int? familiesCount,
     List<Schedule>? activeSchedules,
     List<StudentNote>? latestNotes,
+    MonthFinanceOverview? financeOverview,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -41,6 +45,7 @@ class DashboardState extends Equatable {
       familiesCount: familiesCount ?? this.familiesCount,
       activeSchedules: activeSchedules ?? this.activeSchedules,
       latestNotes: latestNotes ?? this.latestNotes,
+      financeOverview: financeOverview ?? this.financeOverview,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -53,6 +58,7 @@ class DashboardState extends Equatable {
     familiesCount,
     activeSchedules,
     latestNotes,
+    financeOverview,
     errorMessage,
   ];
 }

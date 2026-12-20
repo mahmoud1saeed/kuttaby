@@ -39,6 +39,7 @@ void registerStudentsDependencies(GetIt sl) {
         createStudent: sl(),
         getSchedules: sl(),
         getFamilies: sl(),
+        getPlans: sl(),
       ),
     )
     ..registerFactory(
@@ -50,6 +51,7 @@ void registerStudentsDependencies(GetIt sl) {
         restoreStudent: sl(),
         getSchedules: sl(),
         getFamilies: sl(),
+        getPlans: sl(),
       ),
     );
 }

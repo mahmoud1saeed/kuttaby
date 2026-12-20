@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../families/domain/usecases/get_families_usecase.dart';
+import '../../../payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
 import '../../domain/entities/student_enums.dart';
 import '../../domain/entities/student_filter.dart';
@@ -14,21 +15,25 @@ class StudentsCubit extends Cubit<StudentsState> {
     required this._createStudent,
     required this._getSchedules,
     required this._getFamilies,
+    required this._getPlans,
   }) : super(const StudentsState());
 
   final GetStudentsUseCase _getStudents;
   final CreateStudentUseCase _createStudent;
   final GetSchedulesUseCase _getSchedules;
   final GetFamiliesUseCase _getFamilies;
+  final GetPaymentPlansUseCase _getPlans;
 
   Future<void> loadAll() async {
     emit(state.copyWith(status: StudentsStatus.loading, clearError: true));
     final schedulesRes = await _getSchedules();
     final familiesRes = await _getFamilies();
+    final plansRes = await _getPlans(activeOnly: true);
     final studentsRes = await _getStudents(state.filter);
 
     final schedules = schedulesRes.dataOrNull ?? state.schedules;
     final families = familiesRes.dataOrNull ?? state.families;
+    final plans = plansRes.dataOrNull ?? state.plans;
 
     studentsRes.fold(
       onSuccess: (items) => emit(
@@ -37,6 +42,7 @@ class StudentsCubit extends Cubit<StudentsState> {
           students: items,
           schedules: schedules,
           families: families,
+          plans: plans,
         ),
       ),
       onFailure: (failure) => emit(
@@ -44,6 +50,7 @@ class StudentsCubit extends Cubit<StudentsState> {
           status: StudentsStatus.error,
           schedules: schedules,
           families: families,
+          plans: plans,
           errorMessage: failure.message,
         ),
       ),
@@ -70,8 +77,11 @@ class StudentsCubit extends Cubit<StudentsState> {
     required int scheduleId,
     String? phone,
     int? familyId,
+    int? planId,
     required FeeType feeType,
     double? customAmount,
+    DiscountType? discountType,
+    double? discountValue,
     String? notes,
   }) async {
     final result = await _createStudent(
@@ -79,8 +89,11 @@ class StudentsCubit extends Cubit<StudentsState> {
       scheduleId: scheduleId,
       phone: phone,
       familyId: familyId,
+      planId: planId,
       feeType: feeType,
       customAmount: customAmount,
+      discountType: discountType,
+      discountValue: discountValue,
       notes: notes,
     );
     return result.fold(

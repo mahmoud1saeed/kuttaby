@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../families/domain/entities/family_with_members.dart';
+import '../../../payment_plans/domain/entities/payment_plan.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../domain/entities/student_profile.dart';
 
@@ -12,6 +13,7 @@ class StudentProfileState extends Equatable {
     this.profile,
     this.schedules = const [],
     this.families = const [],
+    this.plans = const [],
     this.errorMessage,
   });
 
@@ -19,6 +21,7 @@ class StudentProfileState extends Equatable {
   final StudentProfile? profile;
   final List<Schedule> schedules;
   final List<FamilyWithMembers> families;
+  final List<PaymentPlan> plans;
   final String? errorMessage;
 
   StudentProfileState copyWith({
@@ -26,17 +29,17 @@ class StudentProfileState extends Equatable {
     StudentProfile? profile,
     List<Schedule>? schedules,
     List<FamilyWithMembers>? families,
+    List<PaymentPlan>? plans,
     String? errorMessage,
     bool clearError = false,
-  }) {
-    return StudentProfileState(
-      status: status ?? this.status,
-      profile: profile ?? this.profile,
-      schedules: schedules ?? this.schedules,
-      families: families ?? this.families,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-    );
-  }
+  }) => StudentProfileState(
+    status: status ?? this.status,
+    profile: profile ?? this.profile,
+    schedules: schedules ?? this.schedules,
+    families: families ?? this.families,
+    plans: plans ?? this.plans,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 
   @override
   List<Object?> get props => [
@@ -44,6 +47,7 @@ class StudentProfileState extends Equatable {
     profile,
     schedules,
     families,
+    plans,
     errorMessage,
   ];
 }

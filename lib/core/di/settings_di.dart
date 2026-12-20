@@ -29,6 +29,7 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
         getFamilies: sl(),
         getSchedules: sl(),
         getLatestNotes: sl(),
+        getMonthOverview: sl(),
       ),
     );
 }
