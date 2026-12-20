@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/update/github_update_service.dart';
+import '../../../../core/update/update_available_dialog.dart';
 import '../../../attendance/presentation/widgets/dashboard_absence_alerts_card.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
@@ -11,8 +14,27 @@ import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/dashboard_summary_row.dart';
 import '../widgets/dashboard_today_schedules.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  Future<void> _checkForUpdate() async {
+    final service = sl<GithubUpdateService>();
+    final info = await service.checkForUpdateOnce();
+    if (info != null && mounted) {
+      await UpdateAvailableDialog.show(context, info: info, service: service);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

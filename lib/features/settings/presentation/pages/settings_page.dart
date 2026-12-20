@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/update/update_check_tile.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 import '../widgets/absence_threshold_dialog.dart';
@@ -129,6 +130,7 @@ class SettingsPage extends StatelessWidget {
               onTap: () =>
                   _openAndReload(context, AppRoutes.backupSettingsName),
             ),
+            const UpdateCheckTile(),
           ];
           return ListView.separated(
             padding: const EdgeInsets.all(16),

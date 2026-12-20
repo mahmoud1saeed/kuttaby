@@ -8,6 +8,7 @@ import '../backup/database_dirty_tracker.dart';
 import '../database/app_database.dart';
 import '../database/app_session_controller.dart';
 import '../theme/app_theme_controller.dart';
+import '../update/github_update_service.dart';
 import 'achievements_di.dart';
 import 'attendance_di.dart';
 import 'backup_di.dart';
@@ -49,7 +50,8 @@ void _registerGraph({
     ..registerLazySingleton<SharedPreferences>(() => prefs)
     ..registerLazySingleton<AppSessionController>(() => session)
     ..registerLazySingleton<AppThemeController>(() => themeController)
-    ..registerLazySingleton<AppDatabase>(AppDatabase.new);
+    ..registerLazySingleton<AppDatabase>(AppDatabase.new)
+    ..registerLazySingleton<GithubUpdateService>(GithubUpdateService.new);
 
   registerSchedulesDependencies(sl);
   registerPaymentPlansDependencies(sl);
