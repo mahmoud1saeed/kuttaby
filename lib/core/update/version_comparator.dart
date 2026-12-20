@@ -18,7 +18,9 @@ abstract final class VersionComparator {
   static int compare(String a, String b) {
     final partsA = _parseParts(a);
     final partsB = _parseParts(b);
-    final maxLen = partsA.length > partsB.length ? partsA.length : partsB.length;
+    final maxLen = partsA.length > partsB.length
+        ? partsA.length
+        : partsB.length;
     for (var i = 0; i < maxLen; i++) {
       final segA = i < partsA.length ? partsA[i] : 0;
       final segB = i < partsB.length ? partsB[i] : 0;

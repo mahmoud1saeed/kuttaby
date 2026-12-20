@@ -11,4 +11,5 @@ typedef StudentFormSubmit = Future<String?> Function({
   DiscountType? discountType,
   double? discountValue,
   String? notes,
+  DateTime? createdAt,
 });

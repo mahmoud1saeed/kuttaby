@@ -49,6 +49,7 @@ void main() {
           name: 'حفصة',
           scheduleId: Value(scheduleId),
           planId: Value(planId),
+          createdAt: Value(DateTime(2026, 1, 1)),
         ),
       );
 
@@ -83,6 +84,7 @@ void main() {
         name: 'معاذ',
         scheduleId: Value(scheduleId),
         planId: Value(planId),
+        createdAt: Value(DateTime(2026, 1, 1)),
       ),
     );
     await repo.generateMonthBilling('2026-12');

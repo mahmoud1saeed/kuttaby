@@ -21,6 +21,7 @@ class CreateStudentUseCase {
     DiscountType? discountType,
     double? discountValue,
     String? notes,
+    DateTime? createdAt,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
@@ -43,6 +44,7 @@ class CreateStudentUseCase {
       discountType: discountType,
       discountValue: discountValue,
       notes: _nullIfEmpty(notes),
+      createdAt: createdAt,
     );
   }
 

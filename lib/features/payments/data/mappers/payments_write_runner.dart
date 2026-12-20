@@ -69,4 +69,25 @@ class PaymentsWriteRunner {
       return const Err(DatabaseFailure('تعذر تسجيل الدفع العائلي المجمع'));
     }
   }
+
+  Future<Result<void>> deleteTransaction(int transactionId) async {
+    try {
+      return await _ds.deleteTransactionAndRecompute(transactionId) == 0
+          ? const Err(NotFoundFailure('الدفعة غير موجودة'))
+          : const Success(null);
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حذف الدفعة'));
+    }
+  }
+
+  Future<Result<int>> undoBulkPayment(String batchId) async {
+    try {
+      final deleted = await _ds.undoBatchPayment(batchId);
+      return deleted == 0
+          ? const Err(NotFoundFailure('الدفعة المجمعة غير موجودة'))
+          : Success(deleted);
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر التراجع عن الدفعة المجمعة'));
+    }
+  }
 }

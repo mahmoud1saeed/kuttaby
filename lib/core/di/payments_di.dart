@@ -7,6 +7,7 @@ import '../../features/payments/domain/repositories/payments_repository.dart';
 import '../../features/payments/domain/usecases/commit_family_bulk_payment_usecase.dart';
 import '../../features/payments/domain/usecases/delete_transaction_usecase.dart';
 import '../../features/payments/domain/usecases/generate_month_billing_usecase.dart';
+import '../../features/payments/domain/usecases/generate_student_month_bill_usecase.dart';
 import '../../features/payments/domain/usecases/get_family_batches_for_month_usecase.dart';
 import '../../features/payments/domain/usecases/get_family_month_payments_usecase.dart';
 import '../../features/payments/domain/usecases/get_month_finance_overview_usecase.dart';
@@ -36,6 +37,7 @@ void registerPaymentsAndFinanceDependencies(GetIt sl) {
       () => PaymentsRepositoryImpl(sl()),
     )
     ..registerLazySingleton(() => GenerateMonthBillingUseCase(sl()))
+    ..registerLazySingleton(() => GenerateStudentMonthBillUseCase(sl()))
     ..registerLazySingleton(() => GetMonthPaymentsUseCase(sl()))
     ..registerLazySingleton(() => GetStudentPaymentsUseCase(sl()))
     ..registerLazySingleton(() => GetFamilyMonthPaymentsUseCase(sl()))
@@ -50,6 +52,7 @@ void registerPaymentsAndFinanceDependencies(GetIt sl) {
     ..registerFactory(
       () => StudentPaymentsCubit(
         generateMonthBilling: sl(),
+        generateStudentMonthBill: sl(),
         getStudentPayments: sl(),
         recordPayment: sl(),
         setMonthlyExemption: sl(),

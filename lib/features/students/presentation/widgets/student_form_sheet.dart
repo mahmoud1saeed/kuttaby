@@ -96,13 +96,9 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.initialStudent != null;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom + 24;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -121,6 +117,8 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
                 customAmountController: _ctrls.customAmount,
                 discountValueController: _ctrls.discountValue,
                 notesController: _ctrls.notes,
+                joinDateController: _ctrls.joinDateText,
+                onPickJoinDate: () => _ctrls.pickJoinDate(context),
                 schedules: widget.schedules,
                 families: widget.families,
                 plans: widget.plans,

@@ -1,7 +1,11 @@
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/failures.dart';
+import '../../../../core/errors/result.dart';
+import '../../../../core/utils/month_year_helper.dart';
 import '../../../students/domain/entities/student_enums.dart';
 import '../../domain/entities/billing_calculator.dart';
 import '../../domain/entities/bulk_batch_summary.dart';
+import '../../domain/entities/monthly_payment.dart';
 import '../../domain/entities/monthly_payment_summary.dart';
 import '../datasources/payments_local_datasource.dart';
 import 'payment_mapper.dart';
@@ -21,25 +25,64 @@ class PaymentsBillingRunner {
 
     for (final student in activeStudents) {
       if (existingIds.contains(student.id)) continue;
-      final billing = BillingCalculator.calculateInitial(
-        feeType: FeeType.fromValue(student.feeType),
-        planAmount: student.planId == null
-            ? null
-            : plans[student.planId!]?.defaultAmount,
-        customAmount: student.customAmount,
-        discountType: DiscountType.fromValue(student.discountType),
-        discountValue: student.discountValue,
-      );
-      final insertedId = await _ds.insertPayment(
-        PaymentMapper.toInsertCompanion(
-          studentId: student.id,
-          monthYear: monthYear,
-          billing: billing,
-        ),
-      );
+      final joinMonth = MonthYearHelper.fromDate(student.createdAt);
+      if (joinMonth.compareTo(monthYear) > 0) continue;
+      final insertedId = await _insertStudentBill(student, monthYear, plans);
       if (insertedId > 0) created++;
     }
     return created;
+  }
+
+  Future<Result<MonthlyPayment>> generateStudentMonthBill({
+    required int studentId,
+    required String monthYear,
+  }) async {
+    final existing = await _ds.getPaymentByStudentAndMonth(
+      studentId: studentId,
+      monthYear: monthYear,
+    );
+    if (existing != null) {
+      return const Err(ConflictFailure('توجد فاتورة مسجلة لهذا الشهر بالفعل'));
+    }
+    final student = await _ds.getStudentById(studentId);
+    if (student == null) {
+      return const Err(NotFoundFailure('الطالب غير موجود'));
+    }
+    final plans = {for (final p in await _ds.getAllPlans()) p.id: p};
+    final insertedId = await _insertStudentBill(student, monthYear, plans);
+    if (insertedId <= 0) {
+      return const Err(ConflictFailure('توجد فاتورة مسجلة لهذا الشهر بالفعل'));
+    }
+    final created = await _ds.getPaymentByStudentAndMonth(
+      studentId: studentId,
+      monthYear: monthYear,
+    );
+    return created == null
+        ? const Err(DatabaseFailure('تعذر إنشاء فاتورة الشهر'))
+        : Success(PaymentMapper.toPaymentEntity(created));
+  }
+
+  Future<int> _insertStudentBill(
+    StudentRow student,
+    String monthYear,
+    Map<int, PaymentPlanRow> plans,
+  ) {
+    final billing = BillingCalculator.calculateInitial(
+      feeType: FeeType.fromValue(student.feeType),
+      planAmount: student.planId == null
+          ? null
+          : plans[student.planId!]?.defaultAmount,
+      customAmount: student.customAmount,
+      discountType: DiscountType.fromValue(student.discountType),
+      discountValue: student.discountValue,
+    );
+    return _ds.insertPayment(
+      PaymentMapper.toInsertCompanion(
+        studentId: student.id,
+        monthYear: monthYear,
+        billing: billing,
+      ),
+    );
   }
 
   Future<List<MonthlyPaymentRow>> getFamilyPayments({

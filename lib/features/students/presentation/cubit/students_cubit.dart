@@ -111,6 +111,7 @@ class StudentsCubit extends Cubit<StudentsState> {
     DiscountType? discountType,
     double? discountValue,
     String? notes,
+    DateTime? createdAt,
   }) async {
     final result = await _createStudent(
       name: name,
@@ -123,6 +124,7 @@ class StudentsCubit extends Cubit<StudentsState> {
       discountType: discountType,
       discountValue: discountValue,
       notes: notes,
+      createdAt: createdAt,
     );
     return result.fold(
       onSuccess: (_) async {

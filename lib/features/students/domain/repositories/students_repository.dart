@@ -21,6 +21,7 @@ abstract class StudentsRepository {
     DiscountType? discountType,
     double? discountValue,
     String? notes,
+    DateTime? createdAt,
   });
 
   Future<Result<Student>> updateStudent(Student student);

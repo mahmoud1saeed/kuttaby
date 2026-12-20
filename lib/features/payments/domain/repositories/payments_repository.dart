@@ -8,6 +8,11 @@ import '../entities/payment_transaction.dart';
 abstract class PaymentsRepository {
   Future<Result<int>> generateMonthBilling(String monthYear);
 
+  Future<Result<MonthlyPayment>> generateStudentMonthBill({
+    required int studentId,
+    required String monthYear,
+  });
+
   Future<Result<List<MonthlyPaymentSummary>>> getMonthPayments(
     String monthYear,
   );

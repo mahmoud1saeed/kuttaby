@@ -13,6 +13,8 @@ class StudentFormFields extends StatelessWidget {
     required this.customAmountController,
     required this.discountValueController,
     required this.notesController,
+    required this.joinDateController,
+    required this.onPickJoinDate,
     required this.schedules,
     required this.families,
     required this.plans,
@@ -34,6 +36,8 @@ class StudentFormFields extends StatelessWidget {
   final TextEditingController customAmountController;
   final TextEditingController discountValueController;
   final TextEditingController notesController;
+  final TextEditingController joinDateController;
+  final VoidCallback onPickJoinDate;
   final List<Schedule> schedules;
   final List<FamilyWithMembers> families;
   final List<PaymentPlan> plans;
@@ -114,6 +118,16 @@ class StudentFormFields extends StatelessWidget {
           onFeeTypeChanged: onFeeTypeChanged,
           onPlanChanged: onPlanChanged,
           onDiscountTypeChanged: onDiscountTypeChanged,
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: joinDateController,
+          readOnly: true,
+          onTap: onPickJoinDate,
+          decoration: const InputDecoration(
+            labelText: 'تاريخ الانضمام',
+            suffixIcon: Icon(Icons.calendar_today_outlined),
+          ),
         ),
         const SizedBox(height: 12),
         TextFormField(

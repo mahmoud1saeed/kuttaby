@@ -49,6 +49,7 @@ abstract final class StudentMapper {
     DiscountType? discountType,
     double? discountValue,
     String? notes,
+    DateTime? createdAt,
   }) => StudentsTableCompanion.insert(
     name: name,
     scheduleId: Value(scheduleId),
@@ -61,6 +62,7 @@ abstract final class StudentMapper {
     discountType: Value(discountType?.value),
     discountValue: Value(discountValue),
     notes: Value(notes),
+    createdAt: createdAt == null ? const Value.absent() : Value(createdAt),
   );
 
   static StudentsTableCompanion toUpdateCompanion(Student s) =>

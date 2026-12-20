@@ -28,6 +28,8 @@ class PaymentsLocalDataSource {
 
   Future<List<StudentRow>> getAllStudents() => _studentsDao.getStudents();
 
+  Future<StudentRow?> getStudentById(int id) => _studentsDao.getStudentById(id);
+
   Future<List<StudentRow>> getFamilyMembers(int familyId) async {
     final all = await _studentsDao.getStudents();
     return all.where((s) => s.familyId == familyId).toList();
@@ -56,6 +58,14 @@ class PaymentsLocalDataSource {
 
   Future<MonthlyPaymentRow?> getPaymentById(int id) =>
       _paymentsDao.getPaymentById(id);
+
+  Future<MonthlyPaymentRow?> getPaymentByStudentAndMonth({
+    required int studentId,
+    required String monthYear,
+  }) => _paymentsDao.getPaymentByStudentAndMonth(
+    studentId: studentId,
+    monthYear: monthYear,
+  );
 
   Future<int> insertPayment(MonthlyPaymentsTableCompanion entry) =>
       _paymentsDao.insertPayment(entry);

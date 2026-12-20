@@ -36,6 +36,7 @@ abstract final class StudentProfileDialogs {
               discountType,
               discountValue,
               notes,
+              createdAt,
             }) => onUpdate(
               student.copyWith(
                 name: name,
@@ -52,6 +53,7 @@ abstract final class StudentProfileDialogs {
                 discountValue: discountValue,
                 clearDiscount: discountType == null,
                 notes: notes,
+                createdAt: createdAt,
               ),
             ),
       ),

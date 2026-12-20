@@ -1,4 +1,3 @@
-import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/errors/result.dart';
 import '../../domain/entities/student.dart';
@@ -31,26 +30,16 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<Result<StudentProfile>> getStudentProfile(int studentId) async {
     try {
-      final row = await _localDataSource.getStudentById(studentId);
-      if (row == null) return const Err(NotFoundFailure('الطالب غير موجود'));
-      final schedule = row.scheduleId == null
-          ? null
-          : await _localDataSource.getScheduleById(row.scheduleId!);
-      final family = row.familyId == null
-          ? null
-          : await _localDataSource.getFamilyById(row.familyId!);
-      final siblings = row.familyId == null
-          ? const <StudentRow>[]
-          : await _localDataSource.getSiblings(
-              familyId: row.familyId!,
-              excludeStudentId: row.id,
-            );
+      final data = await _localDataSource.getStudentProfileRows(studentId);
+      if (data.student == null) {
+        return const Err(NotFoundFailure('الطالب غير موجود'));
+      }
       return Success(
         StudentMapper.toProfile(
-          studentRow: row,
-          scheduleRow: schedule,
-          familyRow: family,
-          siblingRows: siblings,
+          studentRow: data.student!,
+          scheduleRow: data.schedule,
+          familyRow: data.family,
+          siblingRows: data.siblings,
         ),
       );
     } catch (_) {
@@ -71,6 +60,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     DiscountType? discountType,
     double? discountValue,
     String? notes,
+    DateTime? createdAt,
   }) async {
     try {
       final id = await _localDataSource.insertStudent(
@@ -86,6 +76,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
           discountType: discountType,
           discountValue: discountValue,
           notes: notes,
+          createdAt: createdAt,
         ),
       );
       final row = await _localDataSource.getStudentById(id);

@@ -28,6 +28,44 @@ class StudentsLocalDataSource {
 
   Future<StudentRow?> getStudentById(int id) => _studentsDao.getStudentById(id);
 
+  Future<
+    ({
+      StudentRow? student,
+      ScheduleRow? schedule,
+      FamilyRow? family,
+      List<StudentRow> siblings,
+    })
+  >
+  getStudentProfileRows(int studentId) async {
+    final row = await _studentsDao.getStudentById(studentId);
+    if (row == null) {
+      return (
+        student: null,
+        schedule: null,
+        family: null,
+        siblings: const <StudentRow>[],
+      );
+    }
+    final schedule = row.scheduleId == null
+        ? null
+        : await _schedulesDao.getScheduleById(row.scheduleId!);
+    final family = row.familyId == null
+        ? null
+        : await _familiesDao.getFamilyById(row.familyId!);
+    final siblings = row.familyId == null
+        ? const <StudentRow>[]
+        : await _studentsDao.getSiblings(
+            familyId: row.familyId!,
+            excludeStudentId: row.id,
+          );
+    return (
+      student: row,
+      schedule: schedule,
+      family: family,
+      siblings: siblings,
+    );
+  }
+
   Future<ScheduleRow?> getScheduleById(int id) {
     return _schedulesDao.getScheduleById(id);
   }

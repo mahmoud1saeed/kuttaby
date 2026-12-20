@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/currency_formatter.dart';
-import '../../../../core/utils/month_year_helper.dart';
 import '../../domain/entities/monthly_payment.dart';
 import '../../domain/entities/payment_status.dart';
 import '../cubit/student_payments_cubit.dart';
 import '../cubit/student_payments_state.dart';
-import 'payment_status_badge.dart';
+import 'add_past_month_bill_dialog.dart';
 import 'record_payment_dialog.dart';
+import 'student_payment_tile.dart';
 
 class StudentPaymentsSection extends StatelessWidget {
   const StudentPaymentsSection({
@@ -54,6 +52,21 @@ class StudentPaymentsSection extends StatelessWidget {
     }
   }
 
+  Future<void> _addPastMonth(BuildContext context) async {
+    final monthYear = await showDialog<String>(
+      context: context,
+      builder: (_) => const AddPastMonthBillDialog(),
+    );
+    if (monthYear == null || !context.mounted) return;
+    final err = await context.read<StudentPaymentsCubit>().addPastMonthBill(
+      studentId: studentId,
+      monthYear: monthYear,
+    );
+    if (err != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StudentPaymentsCubit, StudentPaymentsState>(
@@ -61,9 +74,20 @@ class StudentPaymentsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'سجل المدفوعات الشهرية',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'سجل المدفوعات الشهرية',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _addPastMonth(context),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('إضافة شهر سابق'),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             if (state.status == StudentPaymentsStatus.initial ||
@@ -90,52 +114,11 @@ class StudentPaymentsSection extends StatelessWidget {
               )
             else
               ...state.payments.map(
-                (p) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Row(
-                      children: [
-                        Text(MonthYearHelper.labelAr(p.monthYear)),
-                        const SizedBox(width: 8),
-                        PaymentStatusBadge(status: p.status),
-                      ],
-                    ),
-                    subtitle: Text(
-                      p.discountAmount > 0
-                          ? 'المطلوب: ${CurrencyFormatter.format(p.requiredAmount)} (بعد خصم ${CurrencyFormatter.format(p.discountAmount)}) • المدفوع: ${CurrencyFormatter.format(p.paidAmount)}'
-                          : 'المطلوب: ${CurrencyFormatter.format(p.requiredAmount)} • المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!isPermanentExempt && p.paidAmount <= 0)
-                          IconButton(
-                            tooltip: p.status == PaymentStatus.exempt
-                                ? 'إلغاء إعفاء الشهر'
-                                : 'إعفاء هذا الشهر فقط',
-                            icon: Icon(
-                              p.status == PaymentStatus.exempt
-                                  ? Icons.undo_rounded
-                                  : Icons.money_off_outlined,
-                            ),
-                            onPressed: () => _toggleExempt(context, p),
-                          ),
-                        if (p.hasArrears)
-                          IconButton(
-                            tooltip: 'تسجيل دفعة',
-                            icon: const Icon(
-                              Icons.add_card_rounded,
-                              color: AppColors.primary,
-                            ),
-                            onPressed: () => _pay(context, p),
-                          ),
-                      ],
-                    ),
-                  ),
+                (p) => StudentPaymentTile(
+                  payment: p,
+                  isPermanentExempt: isPermanentExempt,
+                  onToggleExempt: () => _toggleExempt(context, p),
+                  onPay: () => _pay(context, p),
                 ),
               ),
           ],

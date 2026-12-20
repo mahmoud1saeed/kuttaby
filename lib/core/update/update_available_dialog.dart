@@ -74,10 +74,7 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
       child: AlertDialog(
         title: Row(
           children: [
-            Icon(
-              Icons.system_update_rounded,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(Icons.system_update_rounded, color: theme.colorScheme.primary),
             const SizedBox(width: 8),
             const Expanded(child: Text('تحديث جديد متاح')),
           ],
