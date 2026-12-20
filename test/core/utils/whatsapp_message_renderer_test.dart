@@ -72,7 +72,9 @@ void main() {
     final restored = WhatsAppTemplates.fromJsonString(original.toJsonString());
     expect(restored, equals(original));
 
-    final fallback = WhatsAppTemplates.fromJsonString('{"absenceNotice": "  "}');
+    final fallback = WhatsAppTemplates.fromJsonString(
+      '{"absenceNotice": "  "}',
+    );
     expect(fallback.absenceNotice, WhatsAppTemplates.defaultAbsenceNotice);
   });
 

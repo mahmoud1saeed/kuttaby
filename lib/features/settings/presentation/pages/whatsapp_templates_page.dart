@@ -64,9 +64,8 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
         context.read<SettingsCubit>().state.settings.whatsappTemplates,
       );
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(err ?? successMsg)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(err ?? successMsg)));
   }
 
   Future<void> _save() async {

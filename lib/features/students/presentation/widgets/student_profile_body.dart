@@ -21,6 +21,7 @@ class StudentProfileBody extends StatelessWidget {
     required this.onTransfer,
     required this.onToggleArchive,
     required this.onWhatsApp,
+    this.onRefresh,
     super.key,
   });
 
@@ -28,11 +29,13 @@ class StudentProfileBody extends StatelessWidget {
   final VoidCallback onTransfer;
   final VoidCallback onToggleArchive;
   final VoidCallback onWhatsApp;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final student = profile.student;
-    return ListView(
+    final list = ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
         BlocBuilder<StudentAchievementsCubit, StudentAchievementsState>(
@@ -61,6 +64,7 @@ class StudentProfileBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         StudentPaymentsSection(
+          key: ValueKey('student_payments_${student.id}'),
           studentId: student.id,
           studentName: student.name,
           isPermanentExempt: student.feeType == FeeType.exempt,
@@ -68,10 +72,16 @@ class StudentProfileBody extends StatelessWidget {
         const SizedBox(height: 20),
         StudentProgressSection(studentId: student.id),
         const SizedBox(height: 20),
-        StudentAttendanceSection(studentId: student.id),
+        StudentAttendanceSection(
+          key: ValueKey('student_attendance_${student.id}'),
+          studentId: student.id,
+        ),
         const SizedBox(height: 20),
         StudentNotesSection(studentId: student.id),
       ],
     );
+    return onRefresh == null
+        ? list
+        : RefreshIndicator(onRefresh: onRefresh!, child: list);
   }
 }

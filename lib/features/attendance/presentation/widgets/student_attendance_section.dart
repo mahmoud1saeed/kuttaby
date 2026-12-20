@@ -51,13 +51,23 @@ class StudentAttendanceSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            if (state.status == StudentAttendanceStatus.loading)
+            if (state.status == StudentAttendanceStatus.initial ||
+                state.status == StudentAttendanceStatus.loading)
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (state.status == StudentAttendanceStatus.error)
-              Text(state.errorMessage ?? 'تعذر تحميل سجل الحضور')
+              Card(
+                child: ListTile(
+                  title: Text(state.errorMessage ?? 'تعذر تحميل سجل الحضور'),
+                  trailing: TextButton(
+                    onPressed: () =>
+                        cubit.loadMonth(studentId: studentId, monthYear: month),
+                    child: const Text('إعادة المحاولة'),
+                  ),
+                ),
+              )
             else if (state.summary == null || state.summary!.records.isEmpty)
               const Card(
                 child: Padding(

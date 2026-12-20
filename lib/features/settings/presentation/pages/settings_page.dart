@@ -22,9 +22,8 @@ class SettingsPage extends StatelessWidget {
   ) async {
     final error = await action(context.read<SettingsCubit>());
     if (error != null && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
     }
   }
 

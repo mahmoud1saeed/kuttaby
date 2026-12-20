@@ -9,19 +9,30 @@ import 'backup_entry.dart';
 import 'cloud_backup_datasource.dart';
 
 class GoogleDriveBackupDatasource implements CloudBackupDatasource {
-  GoogleDriveBackupDatasource({GoogleSignIn? googleSignIn})
-    : _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  GoogleDriveBackupDatasource({
+    GoogleSignIn? googleSignIn,
+    String? serverClientId,
+  }) : _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
+       _serverClientId = _normalizeClientId(
+         serverClientId ?? BackupConstants.googleServerClientId,
+       );
 
   final GoogleSignIn _googleSignIn;
+  final String? _serverClientId;
   bool _initialized = false;
   GoogleSignInAccount? _account;
+
+  static String? _normalizeClientId(String? value) {
+    final trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
 
   @override
   String? get currentUserEmail => _account?.email;
 
   Future<void> _ensureInit() async {
     if (_initialized) return;
-    await _googleSignIn.initialize();
+    await _googleSignIn.initialize(serverClientId: _serverClientId);
     _initialized = true;
   }
 
@@ -39,8 +50,15 @@ class GoogleDriveBackupDatasource implements CloudBackupDatasource {
     if (!_googleSignIn.supportsAuthenticate()) {
       throw UnsupportedError('تسجيل الدخول بـ Google غير مدعوم على هذا الجهاز');
     }
-    _account = await _googleSignIn.authenticate();
-    await _getHeaders(promptIfNecessary: true);
+    _account = await _googleSignIn.authenticate(
+      scopeHint: const [BackupConstants.driveAppDataScope],
+    );
+    try {
+      await _getHeaders(promptIfNecessary: true);
+    } catch (_) {
+      _account = null;
+      rethrow;
+    }
     return _account?.email;
   }
 
@@ -114,12 +132,13 @@ class GoogleDriveBackupDatasource implements CloudBackupDatasource {
   }) async {
     final account = _account;
     if (account == null) throw StateError('يرجى تسجيل الدخول بحساب Google');
-    final headers = await account.authorizationClient.authorizationHeaders(
-      const [BackupConstants.driveAppDataScope],
-      promptIfNecessary: promptIfNecessary,
-    );
-    if (headers == null) throw StateError('لم يتم منح صلاحية Google Drive');
-    return headers;
+    const scopes = [BackupConstants.driveAppDataScope];
+    final client = account.authorizationClient;
+    final auth =
+        await client.authorizationForScopes(scopes) ??
+        (promptIfNecessary ? await client.authorizeScopes(scopes) : null);
+    if (auth == null) throw StateError('لم يتم منح صلاحية Google Drive');
+    return {'Authorization': 'Bearer ${auth.accessToken}'};
   }
 
   Future<T> _withApi<T>(

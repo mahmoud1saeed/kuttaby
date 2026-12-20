@@ -66,8 +66,21 @@ class StudentPaymentsSection extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            if (state.status == StudentPaymentsStatus.loading)
+            if (state.status == StudentPaymentsStatus.initial ||
+                state.status == StudentPaymentsStatus.loading)
               const Center(child: CircularProgressIndicator())
+            else if (state.status == StudentPaymentsStatus.error)
+              Card(
+                child: ListTile(
+                  title: Text(state.errorMessage ?? 'تعذر تحميل سجل المدفوعات'),
+                  trailing: TextButton(
+                    onPressed: () => context
+                        .read<StudentPaymentsCubit>()
+                        .loadStudentPayments(studentId),
+                    child: const Text('إعادة المحاولة'),
+                  ),
+                ),
+              )
             else if (state.payments.isEmpty)
               const Card(
                 child: Padding(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kuttaby/core/backup/backup_constants.dart';
 import 'package:kuttaby/core/backup/sqlite_backup_validator.dart';
 import 'package:kuttaby/core/backup/sqlite_snapshot_service.dart';
 import 'package:kuttaby/core/database/app_database.dart';
@@ -21,9 +22,25 @@ void main() {
     if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
   });
 
+  test(
+    'local backup naming and allowed extensions support .kuttaby and .sqlite',
+    () {
+      final name = BackupConstants.formatLocalFileName(DateTime(2026, 4, 9));
+      expect(name, equals('kuttaby_backup_2026-04-09.kuttaby'));
+      expect(BackupConstants.isAllowedLocalExtension(name), isTrue);
+      expect(BackupConstants.isAllowedLocalExtension('old.KUTTABY'), isTrue);
+      expect(BackupConstants.isAllowedLocalExtension('legacy.sqlite'), isTrue);
+      expect(BackupConstants.isAllowedLocalExtension('notes.txt'), isFalse);
+      expect(BackupConstants.isAllowedLocalExtension('data.db'), isFalse);
+    },
+  );
+
   test('VACUUM INTO creates valid snapshot passing integrity check', () async {
     final dbFile = File(p.join(tempDir.path, 'live.sqlite'));
-    final snapshotPath = p.join(tempDir.path, 'snap.sqlite');
+    final snapshotPath = p.join(
+      tempDir.path,
+      'kuttaby_backup_2026-04-09.kuttaby',
+    );
     final db = AppDatabase(NativeDatabase(dbFile));
     await db
         .into(db.schedulesTable)

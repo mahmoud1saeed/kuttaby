@@ -57,8 +57,13 @@ class BackupSettingsPage extends StatelessWidget {
         listener: (context, state) {
           final msg = state.errorMessage ?? state.successMessage;
           if (msg != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(msg)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(msg),
+                behavior: SnackBarBehavior.floating,
+                duration: Duration(seconds: state.errorMessage != null ? 8 : 4),
+              ),
+            );
           }
           final candidate = state.autoRestoreCandidate;
           if (candidate != null) {
@@ -72,6 +77,21 @@ class BackupSettingsPage extends StatelessWidget {
             children: [
               if (state.isBusy) ...[
                 const LinearProgressIndicator(),
+                const SizedBox(height: 12),
+              ],
+              if (state.errorMessage != null) ...[
+                Card(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SelectableText(
+                      state.errorMessage!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
               ],
               BackupStatusCard(

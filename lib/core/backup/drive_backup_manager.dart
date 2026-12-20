@@ -7,6 +7,7 @@ import '../errors/failures.dart';
 import '../errors/result.dart';
 import 'backup_constants.dart';
 import 'backup_entry.dart';
+import 'backup_error_formatter.dart';
 import 'backup_preferences.dart';
 import 'cloud_backup_datasource.dart';
 import 'sqlite_snapshot_service.dart';
@@ -31,8 +32,8 @@ class DriveBackupManager {
       return Success(email);
     } on UnsupportedError catch (e) {
       return Err(ValidationFailure(e.message ?? 'غير مدعوم'));
-    } catch (_) {
-      return const Err(DatabaseFailure('تعذر تسجيل الدخول إلى حساب Google'));
+    } catch (e) {
+      return Err(_dbErr('تعذر تسجيل الدخول إلى حساب Google', e));
     }
   }
 
@@ -41,8 +42,8 @@ class DriveBackupManager {
       await cloudDatasource.signOut();
       await preferences.setGoogleAccountEmail(null);
       return const Success(null);
-    } catch (_) {
-      return const Err(DatabaseFailure('تعذر تسجيل الخروج'));
+    } catch (e) {
+      return Err(_dbErr('تعذر تسجيل الخروج', e));
     }
   }
 
@@ -52,10 +53,8 @@ class DriveBackupManager {
       final sorted = [...items]
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return Success(sorted);
-    } catch (_) {
-      return const Err(
-        DatabaseFailure('تعذر جلب النسخ الاحتياطية من Google Drive'),
-      );
+    } catch (e) {
+      return Err(_dbErr('تعذر جلب النسخ الاحتياطية من Google Drive', e));
     }
   }
 
@@ -72,21 +71,17 @@ class DriveBackupManager {
         snapshotFile,
         fileName: fileName,
       );
-
       final all = await cloudDatasource.listBackups();
       final sorted = [...all]
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       for (final old in sorted.skip(BackupConstants.maxRetainedDriveBackups)) {
         await cloudDatasource.deleteBackup(old.id);
       }
-
       await preferences.setHasPendingBackup(false);
       await preferences.setLastBackupAt(timestamp);
       return Success(uploaded);
-    } catch (_) {
-      return const Err(
-        DatabaseFailure('تعذر رفع النسخة الاحتياطية إلى Google Drive'),
-      );
+    } catch (e) {
+      return Err(_dbErr('تعذر رفع النسخة الاحتياطية إلى Google Drive', e));
     } finally {
       if (snapshotFile != null && snapshotFile.existsSync()) {
         snapshotFile.deleteSync();
@@ -123,14 +118,15 @@ class DriveBackupManager {
         await preferences.setHasPendingBackup(false);
       }
       return restored;
-    } catch (_) {
-      return const Err(
-        DatabaseFailure('تعذر تنزيل النسخة الاحتياطية من Google Drive'),
-      );
+    } catch (e) {
+      return Err(_dbErr('تعذر تنزيل النسخة الاحتياطية من Google Drive', e));
     } finally {
       if (downloaded != null && downloaded.existsSync()) {
         downloaded.deleteSync();
       }
     }
   }
+
+  DatabaseFailure _dbErr(String prefix, Object error) =>
+      DatabaseFailure(BackupErrorFormatter.format(prefix, error));
 }
