@@ -1,0 +1,22 @@
+abstract final class AppRoutes {
+  static const String dashboardName = 'dashboard';
+  static const String dashboardPath = '/dashboard';
+
+  static const String studentsName = 'students';
+  static const String studentsPath = '/students';
+
+  static const String studentProfileName = 'studentProfile';
+  static const String studentProfilePath = 'profile/:studentId';
+
+  static const String familyDetailName = 'familyDetail';
+  static const String familyDetailPath = 'family/:familyId';
+
+  static const String financeName = 'finance';
+  static const String financePath = '/finance';
+
+  static const String settingsName = 'settings';
+  static const String settingsPath = '/settings';
+
+  static const String schedulesName = 'schedules';
+  static const String schedulesPath = 'schedules';
+}

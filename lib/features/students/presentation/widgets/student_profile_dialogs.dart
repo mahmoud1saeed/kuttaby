@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+import '../../../schedules/domain/entities/schedule.dart';
+import '../../domain/entities/student.dart';
+import '../widgets/transfer_schedule_dialog.dart';
+
+abstract final class StudentProfileDialogs {
+  static Future<int?> showTransferDialog({
+    required BuildContext context,
+    required Student student,
+    required List<Schedule> schedules,
+  }) {
+    return showDialog<int>(
+      context: context,
+      builder: (_) => TransferScheduleDialog(
+        currentScheduleId: student.scheduleId,
+        schedules: schedules,
+      ),
+    );
+  }
+
+  static Future<bool> confirmArchiveToggle({
+    required BuildContext context,
+    required Student student,
+  }) async {
+    final action = student.isActive ? 'أرشفة' : 'استعادة';
+    final msg = student.isActive
+        ? 'سيتم أرشفة "${student.name}" دون حذف أي سجلات تاريخية.'
+        : 'هل تريد إعادة تفعيل "${student.name}"؟';
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('$action الطالب'),
+        content: Text(msg),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+}

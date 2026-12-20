@@ -1,0 +1,41 @@
+import 'package:drift/drift.dart';
+
+import '../app_database.dart';
+import '../tables/payment_plans_table.dart';
+
+part 'payment_plans_dao.g.dart';
+
+@DriftAccessor(tables: [PaymentPlansTable])
+class PaymentPlansDao extends DatabaseAccessor<AppDatabase>
+    with _$PaymentPlansDaoMixin {
+  PaymentPlansDao(super.db);
+
+  Future<List<PaymentPlanRow>> getAllPlans() {
+    return (select(paymentPlansTable)..orderBy([
+          (t) => OrderingTerm.desc(t.isActive),
+          (t) => OrderingTerm.asc(t.name),
+        ]))
+        .get();
+  }
+
+  Future<List<PaymentPlanRow>> getActivePlans() {
+    return (select(paymentPlansTable)
+          ..where((t) => t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  Future<int> insertPlan(PaymentPlansTableCompanion entry) {
+    return into(paymentPlansTable).insert(entry);
+  }
+
+  Future<bool> updatePlan(PaymentPlansTableCompanion entry) {
+    return update(paymentPlansTable).replace(entry);
+  }
+
+  Future<int> setPlanActive(int id, {required bool isActive}) {
+    return (update(paymentPlansTable)..where((t) => t.id.equals(id))).write(
+      PaymentPlansTableCompanion(isActive: Value(isActive)),
+    );
+  }
+}

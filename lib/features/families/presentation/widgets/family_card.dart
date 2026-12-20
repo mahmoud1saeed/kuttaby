@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../domain/entities/family_with_members.dart';
+
+class FamilyCard extends StatelessWidget {
+  const FamilyCard({required this.item, required this.onTap, super.key});
+
+  final FamilyWithMembers item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: AppColors.primaryLight,
+                    child: Icon(
+                      Icons.family_restroom_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.family.parentName,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          item.family.parentPhone,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Chip(
+                    label: Text('${item.members.length} أبناء'),
+                    backgroundColor: AppColors.secondaryLight,
+                    side: BorderSide.none,
+                  ),
+                ],
+              ),
+              if (item.members.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: item.members
+                      .map(
+                        (m) => Chip(
+                          label: Text(
+                            '${m.studentName} (${m.scheduleName})',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          backgroundColor: AppColors.surfaceMuted,
+                          side: BorderSide.none,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+import '../../../../core/errors/result.dart';
+import '../entities/family.dart';
+import '../entities/family_with_members.dart';
+
+abstract class FamiliesRepository {
+  Future<Result<List<FamilyWithMembers>>> getFamiliesWithMembers();
+
+  Future<Result<FamilyWithMembers>> getFamilyById(int id);
+
+  Future<Result<Family>> createFamily({
+    required String parentName,
+    required String parentPhone,
+    String? alternativePhone,
+    String? relationship,
+    String? notes,
+  });
+
+  Future<Result<Family>> updateFamily(Family family);
+
+  Future<Result<void>> assignStudentToFamily({
+    required int studentId,
+    required int? familyId,
+  });
+
+  Future<Result<void>> mergeFamilies({
+    required int sourceFamilyId,
+    required int targetFamilyId,
+  });
+}

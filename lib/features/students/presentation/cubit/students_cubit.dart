@@ -1,0 +1,94 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../families/domain/usecases/get_families_usecase.dart';
+import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
+import '../../domain/entities/student_enums.dart';
+import '../../domain/entities/student_filter.dart';
+import '../../domain/usecases/create_student_usecase.dart';
+import '../../domain/usecases/get_students_usecase.dart';
+import 'students_state.dart';
+
+class StudentsCubit extends Cubit<StudentsState> {
+  StudentsCubit({
+    required this._getStudents,
+    required this._createStudent,
+    required this._getSchedules,
+    required this._getFamilies,
+  }) : super(const StudentsState());
+
+  final GetStudentsUseCase _getStudents;
+  final CreateStudentUseCase _createStudent;
+  final GetSchedulesUseCase _getSchedules;
+  final GetFamiliesUseCase _getFamilies;
+
+  Future<void> loadAll() async {
+    emit(state.copyWith(status: StudentsStatus.loading, clearError: true));
+    final schedulesRes = await _getSchedules();
+    final familiesRes = await _getFamilies();
+    final studentsRes = await _getStudents(state.filter);
+
+    final schedules = schedulesRes.dataOrNull ?? state.schedules;
+    final families = familiesRes.dataOrNull ?? state.families;
+
+    studentsRes.fold(
+      onSuccess: (items) => emit(
+        state.copyWith(
+          status: StudentsStatus.loaded,
+          students: items,
+          schedules: schedules,
+          families: families,
+        ),
+      ),
+      onFailure: (failure) => emit(
+        state.copyWith(
+          status: StudentsStatus.error,
+          schedules: schedules,
+          families: families,
+          errorMessage: failure.message,
+        ),
+      ),
+    );
+  }
+
+  Future<void> updateFilter(StudentFilter nextFilter) async {
+    emit(state.copyWith(filter: nextFilter, clearError: true));
+    final result = await _getStudents(nextFilter);
+    result.fold(
+      onSuccess: (items) =>
+          emit(state.copyWith(status: StudentsStatus.loaded, students: items)),
+      onFailure: (failure) => emit(
+        state.copyWith(
+          status: StudentsStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+    );
+  }
+
+  Future<String?> createStudent({
+    required String name,
+    required int scheduleId,
+    String? phone,
+    int? familyId,
+    required FeeType feeType,
+    double? customAmount,
+    String? notes,
+  }) async {
+    final result = await _createStudent(
+      name: name,
+      scheduleId: scheduleId,
+      phone: phone,
+      familyId: familyId,
+      feeType: feeType,
+      customAmount: customAmount,
+      notes: notes,
+    );
+    return result.fold(
+      onSuccess: (_) async {
+        await loadAll();
+        return null;
+      },
+      onFailure: (failure) async => failure.message,
+    );
+  }
+}

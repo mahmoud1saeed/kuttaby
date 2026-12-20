@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/families/presentation/cubit/families_cubit.dart';
+import '../../features/families/presentation/pages/family_detail_page.dart';
+import '../../features/student_notes/presentation/cubit/student_notes_cubit.dart';
+import '../../features/students/presentation/cubit/student_profile_cubit.dart';
+import '../../features/students/presentation/cubit/students_cubit.dart';
+import '../../features/students/presentation/pages/student_profile_page.dart';
+import '../../features/students/presentation/pages/students_hub_page.dart';
+import '../di/injection_container.dart';
+import 'app_routes.dart';
+import 'route_error_page.dart';
+
+StatefulShellBranch buildStudentsBranch(
+  GlobalKey<NavigatorState> rootNavigatorKey,
+) {
+  return StatefulShellBranch(
+    routes: [
+      GoRoute(
+        name: AppRoutes.studentsName,
+        path: AppRoutes.studentsPath,
+        builder: (_, _) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<StudentsCubit>()..loadAll()),
+            BlocProvider(create: (_) => sl<FamiliesCubit>()..loadFamilies()),
+          ],
+          child: const StudentsHubPage(),
+        ),
+        routes: [
+          GoRoute(
+            name: AppRoutes.studentProfileName,
+            path: AppRoutes.studentProfilePath,
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['studentId'] ?? '');
+              if (id == null) {
+                return const RouteErrorPage(message: 'معرف الطالب غير صالح.');
+              }
+              return MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => sl<StudentProfileCubit>()..loadProfile(id),
+                  ),
+                  BlocProvider(
+                    create: (_) => sl<StudentNotesCubit>()..loadNotes(id),
+                  ),
+                ],
+                child: StudentProfilePage(studentId: id),
+              );
+            },
+          ),
+          GoRoute(
+            name: AppRoutes.familyDetailName,
+            path: AppRoutes.familyDetailPath,
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['familyId'] ?? '');
+              if (id == null) {
+                return const RouteErrorPage(message: 'معرف العائلة غير صالح.');
+              }
+              return BlocProvider(
+                create: (_) => sl<FamiliesCubit>()..loadFamilyDetail(id),
+                child: FamilyDetailPage(familyId: id),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+}
