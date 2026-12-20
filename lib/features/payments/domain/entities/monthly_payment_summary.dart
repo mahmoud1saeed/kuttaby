@@ -7,9 +7,9 @@ class MonthlyPaymentSummary extends Equatable {
   const MonthlyPaymentSummary({
     required this.payment,
     required this.studentName,
-    required this.scheduleId,
     required this.scheduleName,
     required this.isPermanentExempt,
+    this.scheduleId,
     this.familyId,
     this.parentPhone,
     this.transactions = const [],
@@ -17,7 +17,7 @@ class MonthlyPaymentSummary extends Equatable {
 
   final MonthlyPayment payment;
   final String studentName;
-  final int scheduleId;
+  final int? scheduleId;
   final String scheduleName;
   final int? familyId;
   final String? parentPhone;

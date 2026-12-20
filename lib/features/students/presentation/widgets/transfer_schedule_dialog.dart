@@ -9,7 +9,7 @@ class TransferScheduleDialog extends StatefulWidget {
     super.key,
   });
 
-  final int currentScheduleId;
+  final int? currentScheduleId;
   final List<Schedule> schedules;
 
   @override
@@ -17,7 +17,7 @@ class TransferScheduleDialog extends StatefulWidget {
 }
 
 class _TransferScheduleDialogState extends State<TransferScheduleDialog> {
-  late int _selectedId;
+  int? _selectedId;
 
   @override
   void initState() {
@@ -40,15 +40,21 @@ class _TransferScheduleDialogState extends State<TransferScheduleDialog> {
             'سيتم نقل الطالب مع الحفاظ على كامل سجلاته التاريخية والمالية.',
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
-            initialValue: _selectedId,
+          DropdownButtonFormField<int?>(
+            initialValue: activeSchedules.any((s) => s.id == _selectedId)
+                ? _selectedId
+                : null,
             decoration: const InputDecoration(labelText: 'الموعد الجديد'),
-            items: activeSchedules
-                .map((s) => DropdownMenuItem(value: s.id, child: Text(s.name)))
-                .toList(),
-            onChanged: (v) {
-              if (v != null) setState(() => _selectedId = v);
-            },
+            items: [
+              const DropdownMenuItem<int?>(
+                value: null,
+                child: Text('بدون ميعاد'),
+              ),
+              ...activeSchedules.map(
+                (s) => DropdownMenuItem<int?>(value: s.id, child: Text(s.name)),
+              ),
+            ],
+            onChanged: (v) => setState(() => _selectedId = v),
           ),
         ],
       ),
@@ -60,7 +66,7 @@ class _TransferScheduleDialogState extends State<TransferScheduleDialog> {
         FilledButton(
           onPressed: _selectedId == widget.currentScheduleId
               ? null
-              : () => Navigator.of(context).pop(_selectedId),
+              : () => Navigator.of(context).pop((_selectedId,)),
           child: const Text('نقل'),
         ),
       ],

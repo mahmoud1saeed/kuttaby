@@ -11,7 +11,7 @@ abstract class StudentsRepository {
 
   Future<Result<Student>> createStudent({
     required String name,
-    required int scheduleId,
+    int? scheduleId,
     DateTime? birthDate,
     String? phone,
     int? planId,
@@ -27,7 +27,7 @@ abstract class StudentsRepository {
 
   Future<Result<void>> transferStudentSchedule({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   });
 
   Future<Result<void>> archiveStudent(int studentId);

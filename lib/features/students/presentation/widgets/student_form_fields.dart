@@ -67,18 +67,27 @@ class StudentFormFields extends StatelessWidget {
           decoration: const InputDecoration(labelText: 'رقم الهاتف (اختياري)'),
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<int>(
-          initialValue: scheduleId,
-          decoration: const InputDecoration(labelText: 'الموعد'),
-          items: schedules
-              .map((s) => DropdownMenuItem(value: s.id, child: Text(s.name)))
-              .toList(),
+        DropdownButtonFormField<int?>(
+          initialValue: schedules.any((s) => s.id == scheduleId)
+              ? scheduleId
+              : null,
+          decoration: const InputDecoration(labelText: 'الموعد (اختياري)'),
+          items: [
+            const DropdownMenuItem<int?>(
+              value: null,
+              child: Text('بدون ميعاد'),
+            ),
+            ...schedules.map(
+              (s) => DropdownMenuItem<int?>(value: s.id, child: Text(s.name)),
+            ),
+          ],
           onChanged: onScheduleChanged,
-          validator: (v) => v == null ? 'اختر الموعد' : null,
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<int?>(
-          initialValue: familyId,
+          initialValue: families.any((f) => f.family.id == familyId)
+              ? familyId
+              : null,
           decoration: const InputDecoration(labelText: 'العائلة (اختياري)'),
           items: [
             const DropdownMenuItem<int?>(

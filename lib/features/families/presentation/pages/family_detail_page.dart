@@ -7,6 +7,8 @@ import '../../../payments/presentation/widgets/family_payments_section.dart';
 import '../../domain/entities/family.dart';
 import '../cubit/families_cubit.dart';
 import '../cubit/families_state.dart';
+import '../widgets/family_add_student_actions.dart';
+import '../widgets/family_detail_dialogs.dart';
 import '../widgets/family_form_sheet.dart';
 import '../widgets/family_info_card.dart';
 import '../widgets/family_siblings_list.dart';
@@ -44,34 +46,27 @@ class FamilyDetailPage extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmUnlink(
-    BuildContext context,
-    int studentId,
-    String studentName,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('فك ربط الطالب'),
-        content: Text('هل تريد إزالة "$studentName" من هذه العائلة؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('فك الربط'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
+  Future<void> _unlink(BuildContext context, int studentId, String name) async {
+    final ok = await FamilyDetailDialogs.confirmUnlink(context, name);
+    if (ok && context.mounted) {
       await context.read<FamiliesCubit>().unlinkStudent(
         studentId: studentId,
         familyId: familyId,
       );
     }
+  }
+
+  Future<void> _deleteFamily(BuildContext context, Family family) async {
+    final ok = await FamilyDetailDialogs.confirmDeleteFamily(context, family);
+    if (!ok || !context.mounted) return;
+    final error = await context.read<FamiliesCubit>().deleteFamily(family.id);
+    if (!context.mounted) return;
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    context.pop();
   }
 
   @override
@@ -83,12 +78,18 @@ class FamilyDetailPage extends StatelessWidget {
           appBar: AppBar(
             title: Text(item?.family.parentName ?? 'تفاصيل العائلة'),
             actions: [
-              if (item != null)
+              if (item != null) ...[
                 IconButton(
                   tooltip: 'تعديل العائلة',
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () => _openEdit(context, item.family),
                 ),
+                IconButton(
+                  tooltip: 'حذف العائلة',
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: () => _deleteFamily(context, item.family),
+                ),
+              ],
             ],
           ),
           body: state.status == FamiliesStatus.loading
@@ -103,9 +104,23 @@ class FamilyDetailPage extends StatelessWidget {
                       onWhatsApp: () => sendFamilyWhatsApp(context, item),
                     ),
                     const SizedBox(height: 20),
-                    Text(
-                      'الأبناء والإخوات (${item.members.length})',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'الأبناء والإخوات (${item.members.length})',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => showFamilyAddStudentSheet(
+                            context,
+                            familyId: item.family.id,
+                          ),
+                          icon: const Icon(Icons.person_add_alt_1_rounded),
+                          label: const Text('إضافة / ربط'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     FamilySiblingsList(
@@ -115,7 +130,7 @@ class FamilyDetailPage extends StatelessWidget {
                         pathParameters: {'studentId': m.studentId.toString()},
                       ),
                       onUnlinkMember: (m) =>
-                          _confirmUnlink(context, m.studentId, m.studentName),
+                          _unlink(context, m.studentId, m.studentName),
                     ),
                     const SizedBox(height: 20),
                     FamilyPaymentsSection(familyId: item.family.id),

@@ -33,7 +33,9 @@ class StudentsRepositoryImpl implements StudentsRepository {
     try {
       final row = await _localDataSource.getStudentById(studentId);
       if (row == null) return const Err(NotFoundFailure('الطالب غير موجود'));
-      final schedule = await _localDataSource.getScheduleById(row.scheduleId);
+      final schedule = row.scheduleId == null
+          ? null
+          : await _localDataSource.getScheduleById(row.scheduleId!);
       final family = row.familyId == null
           ? null
           : await _localDataSource.getFamilyById(row.familyId!);
@@ -59,7 +61,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<Result<Student>> createStudent({
     required String name,
-    required int scheduleId,
+    int? scheduleId,
     DateTime? birthDate,
     String? phone,
     int? planId,
@@ -87,10 +89,9 @@ class StudentsRepositoryImpl implements StudentsRepository {
         ),
       );
       final row = await _localDataSource.getStudentById(id);
-      if (row == null) {
-        return const Err(DatabaseFailure('تعذر قراءة الطالب بعد إضافته'));
-      }
-      return Success(StudentMapper.toEntity(row));
+      return row == null
+          ? const Err(DatabaseFailure('تعذر قراءة الطالب بعد إضافته'))
+          : Success(StudentMapper.toEntity(row));
     } catch (_) {
       return const Err(DatabaseFailure('تعذر إضافة الطالب'));
     }
@@ -113,7 +114,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<Result<void>> transferStudentSchedule({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   }) => _guardUpdate(
     () => _localDataSource.transferStudentSchedule(
       studentId: studentId,

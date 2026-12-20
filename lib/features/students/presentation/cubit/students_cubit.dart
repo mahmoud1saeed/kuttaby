@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../achievements/domain/entities/achievement_type.dart';
 import '../../../achievements/domain/entities/student_achievement.dart';
 import '../../../achievements/domain/usecases/get_all_achievements_usecase.dart';
 import '../../../families/domain/usecases/get_families_usecase.dart';
+import '../../../families/domain/usecases/watch_families_changes_usecase.dart';
 import '../../../payment_plans/domain/usecases/get_payment_plans_usecase.dart';
+import '../../../payment_plans/domain/usecases/watch_payment_plans_changes_usecase.dart';
 import '../../../schedules/domain/usecases/get_schedules_usecase.dart';
 import '../../domain/entities/student_enums.dart';
 import '../../domain/entities/student_filter.dart';
@@ -20,7 +24,16 @@ class StudentsCubit extends Cubit<StudentsState> {
     required this._getFamilies,
     required this._getPlans,
     this._getAllAchievements,
-  }) : super(const StudentsState());
+    this._watchFamiliesChanges,
+    this._watchPlansChanges,
+  }) : super(const StudentsState()) {
+    void onUpdate(void _) {
+      if (!isClosed) unawaited(loadAll(showLoading: false));
+    }
+
+    _familiesSub = _watchFamiliesChanges?.call().listen(onUpdate);
+    _plansSub = _watchPlansChanges?.call().listen(onUpdate);
+  }
 
   final GetStudentsUseCase _getStudents;
   final CreateStudentUseCase _createStudent;
@@ -28,56 +41,44 @@ class StudentsCubit extends Cubit<StudentsState> {
   final GetFamiliesUseCase _getFamilies;
   final GetPaymentPlansUseCase _getPlans;
   final GetAllAchievementsUseCase? _getAllAchievements;
+  final WatchFamiliesChangesUseCase? _watchFamiliesChanges;
+  final WatchPaymentPlansChangesUseCase? _watchPlansChanges;
+  StreamSubscription<void>? _familiesSub;
+  StreamSubscription<void>? _plansSub;
 
-  Future<void> loadAll() async {
-    emit(state.copyWith(status: StudentsStatus.loading, clearError: true));
+  Future<void> loadAll({bool showLoading = true}) async {
+    if (showLoading) {
+      emit(state.copyWith(status: StudentsStatus.loading, clearError: true));
+    }
     final schedulesRes = await _getSchedules();
     final familiesRes = await _getFamilies();
     final plansRes = await _getPlans(activeOnly: true);
     final studentsRes = await _getStudents(state.filter);
-    final achievementsByStudent = await _loadAchievementsMap();
-
-    final schedules = schedulesRes.dataOrNull ?? state.schedules;
-    final families = familiesRes.dataOrNull ?? state.families;
-    final plans = plansRes.dataOrNull ?? state.plans;
-
+    final achievements = await _loadAchievementsMap();
+    if (isClosed) return;
+    final base = state.copyWith(
+      schedules: schedulesRes.dataOrNull ?? state.schedules,
+      families: familiesRes.dataOrNull ?? state.families,
+      plans: plansRes.dataOrNull ?? state.plans,
+      achievementsByStudent: achievements,
+    );
     studentsRes.fold(
-      onSuccess: (items) => emit(
-        state.copyWith(
-          status: StudentsStatus.loaded,
-          students: items,
-          schedules: schedules,
-          families: families,
-          plans: plans,
-          achievementsByStudent: achievementsByStudent,
-        ),
-      ),
-      onFailure: (failure) => emit(
-        state.copyWith(
-          status: StudentsStatus.error,
-          schedules: schedules,
-          families: families,
-          plans: plans,
-          achievementsByStudent: achievementsByStudent,
-          errorMessage: failure.message,
-        ),
+      onSuccess: (items) =>
+          emit(base.copyWith(status: StudentsStatus.loaded, students: items)),
+      onFailure: (f) => emit(
+        base.copyWith(status: StudentsStatus.error, errorMessage: f.message),
       ),
     );
   }
 
-  void setAchievementTypeFilter(AchievementType? type) {
-    emit(
-      type == null
-          ? state.copyWith(clearAchievementTypeFilter: true)
-          : state.copyWith(achievementTypeFilter: type),
-    );
-  }
+  void setAchievementTypeFilter(AchievementType? type) => emit(
+    type == null
+        ? state.copyWith(clearAchievementTypeFilter: true)
+        : state.copyWith(achievementTypeFilter: type),
+  );
 
   Future<Map<int, List<StudentAchievement>>> _loadAchievementsMap() async {
-    final useCase = _getAllAchievements;
-    if (useCase == null) return state.achievementsByStudent;
-    final result = await useCase();
-    final rows = result.dataOrNull;
+    final rows = (await _getAllAchievements?.call())?.dataOrNull;
     if (rows == null) return state.achievementsByStudent;
     final map = <int, List<StudentAchievement>>{};
     for (final item in rows) {
@@ -89,21 +90,19 @@ class StudentsCubit extends Cubit<StudentsState> {
   Future<void> updateFilter(StudentFilter nextFilter) async {
     emit(state.copyWith(filter: nextFilter, clearError: true));
     final result = await _getStudents(nextFilter);
+    if (isClosed) return;
     result.fold(
       onSuccess: (items) =>
           emit(state.copyWith(status: StudentsStatus.loaded, students: items)),
-      onFailure: (failure) => emit(
-        state.copyWith(
-          status: StudentsStatus.error,
-          errorMessage: failure.message,
-        ),
+      onFailure: (f) => emit(
+        state.copyWith(status: StudentsStatus.error, errorMessage: f.message),
       ),
     );
   }
 
   Future<String?> createStudent({
     required String name,
-    required int scheduleId,
+    int? scheduleId,
     String? phone,
     int? familyId,
     int? planId,
@@ -127,10 +126,17 @@ class StudentsCubit extends Cubit<StudentsState> {
     );
     return result.fold(
       onSuccess: (_) async {
-        await loadAll();
+        await loadAll(showLoading: false);
         return null;
       },
-      onFailure: (failure) async => failure.message,
+      onFailure: (f) async => f.message,
     );
+  }
+
+  @override
+  Future<void> close() async {
+    await _familiesSub?.cancel();
+    await _plansSub?.cancel();
+    return super.close();
   }
 }

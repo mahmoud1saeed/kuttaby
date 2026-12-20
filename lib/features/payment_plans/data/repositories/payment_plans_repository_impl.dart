@@ -11,6 +11,9 @@ class PaymentPlansRepositoryImpl implements PaymentPlansRepository {
   final PaymentPlansLocalDataSource _localDataSource;
 
   @override
+  Stream<void> watchPlansChanged() => _localDataSource.watchPlansChanged();
+
+  @override
   Future<Result<List<PaymentPlan>>> getPlans({bool activeOnly = false}) async {
     try {
       final rows = activeOnly

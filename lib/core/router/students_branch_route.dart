@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/achievements/presentation/cubit/student_achievements_cubit.dart';
 import '../../features/attendance/presentation/cubit/student_attendance_cubit.dart';
 import '../../features/families/presentation/cubit/families_cubit.dart';
+import '../../features/families/presentation/cubit/family_add_student_cubit.dart';
 import '../../features/families/presentation/pages/family_detail_page.dart';
 import '../../features/payments/presentation/cubit/family_payments_cubit.dart';
 import '../../features/payments/presentation/cubit/student_payments_cubit.dart';
@@ -85,6 +86,7 @@ StatefulShellBranch buildStudentsBranch(
                   BlocProvider(
                     create: (_) => sl<FamiliesCubit>()..loadFamilyDetail(id),
                   ),
+                  BlocProvider(create: (_) => sl<FamilyAddStudentCubit>()),
                   BlocProvider(
                     create: (_) =>
                         sl<FamilyPaymentsCubit>()..loadFamilyMonth(id),

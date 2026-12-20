@@ -7,6 +7,7 @@ import '../../features/payment_plans/domain/usecases/create_payment_plan_usecase
 import '../../features/payment_plans/domain/usecases/get_payment_plans_usecase.dart';
 import '../../features/payment_plans/domain/usecases/toggle_payment_plan_active_usecase.dart';
 import '../../features/payment_plans/domain/usecases/update_payment_plan_usecase.dart';
+import '../../features/payment_plans/domain/usecases/watch_payment_plans_changes_usecase.dart';
 import '../../features/payment_plans/presentation/cubit/payment_plans_cubit.dart';
 import '../database/app_database.dart';
 
@@ -22,12 +23,14 @@ void registerPaymentPlansDependencies(GetIt sl) {
     ..registerLazySingleton(() => CreatePaymentPlanUseCase(sl()))
     ..registerLazySingleton(() => UpdatePaymentPlanUseCase(sl()))
     ..registerLazySingleton(() => TogglePaymentPlanActiveUseCase(sl()))
+    ..registerLazySingleton(() => WatchPaymentPlansChangesUseCase(sl()))
     ..registerFactory(
       () => PaymentPlansCubit(
         getPlans: sl(),
         createPlan: sl(),
         updatePlan: sl(),
         togglePlanActive: sl(),
+        watchChanges: sl(),
       ),
     );
 }

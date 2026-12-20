@@ -6,8 +6,8 @@ class Student extends Equatable {
   const Student({
     required this.id,
     required this.name,
-    required this.scheduleId,
     required this.createdAt,
+    this.scheduleId,
     this.birthDate,
     this.phone,
     this.planId,
@@ -25,7 +25,7 @@ class Student extends Equatable {
   final String name;
   final DateTime? birthDate;
   final String? phone;
-  final int scheduleId;
+  final int? scheduleId;
   final int? planId;
   final int? familyId;
   final FeeType feeType;
@@ -43,6 +43,7 @@ class Student extends Equatable {
     DateTime? birthDate,
     String? phone,
     int? scheduleId,
+    bool clearScheduleId = false,
     int? planId,
     bool clearPlanId = false,
     int? familyId,
@@ -63,7 +64,7 @@ class Student extends Equatable {
       name: name ?? this.name,
       birthDate: birthDate ?? this.birthDate,
       phone: phone ?? this.phone,
-      scheduleId: scheduleId ?? this.scheduleId,
+      scheduleId: clearScheduleId ? null : (scheduleId ?? this.scheduleId),
       planId: clearPlanId ? null : (planId ?? this.planId),
       familyId: clearFamilyId ? null : (familyId ?? this.familyId),
       feeType: feeType ?? this.feeType,

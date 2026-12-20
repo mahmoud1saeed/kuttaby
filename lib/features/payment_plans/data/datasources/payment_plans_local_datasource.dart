@@ -6,6 +6,8 @@ class PaymentPlansLocalDataSource {
 
   final PaymentPlansDao _dao;
 
+  Stream<void> watchPlansChanged() => _dao.watchPlansChanged();
+
   Future<List<PaymentPlanRow>> getAllPlans() => _dao.getAllPlans();
 
   Future<List<PaymentPlanRow>> getActivePlans() => _dao.getActivePlans();

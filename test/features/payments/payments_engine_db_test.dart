@@ -61,7 +61,7 @@ void main() {
       final s1 = await db.studentsDao.insertStudent(
         StudentsTableCompanion.insert(
           name: 'يوسف',
-          scheduleId: scheduleId,
+          scheduleId: Value(scheduleId),
           planId: Value(planId),
           familyId: Value(familyId),
         ),
@@ -69,7 +69,7 @@ void main() {
       await db.studentsDao.insertStudent(
         StudentsTableCompanion.insert(
           name: 'سلمى',
-          scheduleId: scheduleId,
+          scheduleId: Value(scheduleId),
           planId: Value(planId),
           familyId: Value(familyId),
           discountType: const Value('percent'),
@@ -79,7 +79,7 @@ void main() {
       final sEx = await db.studentsDao.insertStudent(
         StudentsTableCompanion.insert(
           name: 'معفي',
-          scheduleId: scheduleId,
+          scheduleId: Value(scheduleId),
           feeType: const Value('exempt'),
         ),
       );

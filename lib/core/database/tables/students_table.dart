@@ -13,7 +13,8 @@ class StudentsTable extends Table {
   TextColumn get name => text().withLength(min: 1, max: 120)();
   DateTimeColumn get birthDate => dateTime().nullable()();
   TextColumn get phone => text().nullable()();
-  IntColumn get scheduleId => integer().references(SchedulesTable, #id)();
+  IntColumn get scheduleId =>
+      integer().nullable().references(SchedulesTable, #id)();
   IntColumn get planId =>
       integer().nullable().references(PaymentPlansTable, #id)();
   IntColumn get familyId =>

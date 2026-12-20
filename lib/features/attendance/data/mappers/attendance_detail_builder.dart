@@ -131,7 +131,9 @@ abstract final class AttendanceDetailBuilder {
       return StudentContactRef(
         id: s.id,
         name: s.name,
-        scheduleName: scheduleNames[s.scheduleId] ?? '',
+        scheduleName: s.scheduleId == null
+            ? 'بدون ميعاد'
+            : (scheduleNames[s.scheduleId!] ?? ''),
         isActive: s.isActive,
         phone: phone,
       );

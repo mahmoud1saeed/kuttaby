@@ -10,6 +10,12 @@ class PaymentPlansDao extends DatabaseAccessor<AppDatabase>
     with _$PaymentPlansDaoMixin {
   PaymentPlansDao(super.db);
 
+  Stream<void> watchPlansChanged() {
+    return db
+        .tableUpdates(TableUpdateQuery.onTable(paymentPlansTable))
+        .map((_) {});
+  }
+
   Future<List<PaymentPlanRow>> getAllPlans() {
     return (select(paymentPlansTable)..orderBy([
           (t) => OrderingTerm.desc(t.isActive),

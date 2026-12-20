@@ -33,15 +33,15 @@ class StudentProfilePage extends StatelessWidget {
     StudentProfileState state,
     Student student,
   ) async {
-    final nextId = await StudentProfileDialogs.showTransferDialog(
+    final result = await StudentProfileDialogs.showTransferDialog(
       context: context,
       student: student,
       schedules: state.schedules,
     );
-    if (nextId != null && context.mounted) {
+    if (result != null && context.mounted) {
       await context.read<StudentProfileCubit>().transferSchedule(
         studentId: student.id,
-        newScheduleId: nextId,
+        newScheduleId: result.$1,
       );
     }
   }

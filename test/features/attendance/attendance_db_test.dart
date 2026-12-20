@@ -43,12 +43,15 @@ void main() {
     s1 = await db.studentsDao.insertStudent(
       StudentsTableCompanion.insert(
         name: 'عمر',
-        scheduleId: scheduleId,
+        scheduleId: Value(scheduleId),
         familyId: Value(familyId),
       ),
     );
     s2 = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(name: 'خالد', scheduleId: scheduleId),
+      StudentsTableCompanion.insert(
+        name: 'خالد',
+        scheduleId: Value(scheduleId),
+      ),
     );
   });
 

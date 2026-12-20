@@ -19,10 +19,12 @@ class StudentFormSheet extends StatefulWidget {
     required this.plans,
     required this.onSubmit,
     this.initialStudent,
+    this.initialFamilyId,
     super.key,
   });
 
   final Student? initialStudent;
+  final int? initialFamilyId;
   final List<Schedule> schedules;
   final List<FamilyWithMembers> families;
   final List<PaymentPlan> plans;
@@ -51,7 +53,7 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
     _scheduleId =
         s?.scheduleId ??
         (widget.schedules.isNotEmpty ? widget.schedules.first.id : null);
-    _familyId = s?.familyId;
+    _familyId = s?.familyId ?? widget.initialFamilyId;
     _planId =
         s?.planId ?? (widget.plans.isNotEmpty ? widget.plans.first.id : null);
     _feeType = s?.feeType ?? FeeType.plan;
@@ -65,7 +67,7 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false) || _scheduleId == null) {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
     setState(() {
@@ -74,7 +76,7 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
     });
     final message = await _ctrls.submitTo(
       onSubmit: widget.onSubmit,
-      scheduleId: _scheduleId!,
+      scheduleId: _scheduleId,
       familyId: _familyId,
       planId: _planId,
       feeType: _feeType,

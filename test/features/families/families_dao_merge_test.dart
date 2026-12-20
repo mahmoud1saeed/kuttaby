@@ -52,14 +52,14 @@ void main() {
     await db.studentsDao.insertStudent(
       StudentsTableCompanion.insert(
         name: 'يوسف أحمد',
-        scheduleId: s1,
+        scheduleId: Value(s1),
         familyId: Value(targetId),
       ),
     );
     await db.studentsDao.insertStudent(
       StudentsTableCompanion.insert(
         name: 'مريم أحمد',
-        scheduleId: s2,
+        scheduleId: Value(s2),
         familyId: Value(sourceId),
       ),
     );

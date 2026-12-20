@@ -1471,9 +1471,9 @@ class $StudentsTableTable extends StudentsTable
   late final GeneratedColumn<int> scheduleId = GeneratedColumn<int>(
     'schedule_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES schedules (id)',
     ),
@@ -1654,8 +1654,6 @@ class $StudentsTableTable extends StudentsTable
         _scheduleIdMeta,
         scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_scheduleIdMeta);
     }
     if (data.containsKey('plan_id')) {
       context.handle(
@@ -1754,7 +1752,7 @@ class $StudentsTableTable extends StudentsTable
       scheduleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}schedule_id'],
-      )!,
+      ),
       planId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}plan_id'],
@@ -1809,7 +1807,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
   final String name;
   final DateTime? birthDate;
   final String? phone;
-  final int scheduleId;
+  final int? scheduleId;
   final int? planId;
   final int? familyId;
   final String feeType;
@@ -1825,7 +1823,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
     required this.name,
     this.birthDate,
     this.phone,
-    required this.scheduleId,
+    this.scheduleId,
     this.planId,
     this.familyId,
     required this.feeType,
@@ -1848,7 +1846,9 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
     if (!nullToAbsent || phone != null) {
       map['phone'] = Variable<String>(phone);
     }
-    map['schedule_id'] = Variable<int>(scheduleId);
+    if (!nullToAbsent || scheduleId != null) {
+      map['schedule_id'] = Variable<int>(scheduleId);
+    }
     if (!nullToAbsent || planId != null) {
       map['plan_id'] = Variable<int>(planId);
     }
@@ -1886,7 +1886,9 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
       phone: phone == null && nullToAbsent
           ? const Value.absent()
           : Value(phone),
-      scheduleId: Value(scheduleId),
+      scheduleId: scheduleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduleId),
       planId: planId == null && nullToAbsent
           ? const Value.absent()
           : Value(planId),
@@ -1924,7 +1926,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
       name: serializer.fromJson<String>(json['name']),
       birthDate: serializer.fromJson<DateTime?>(json['birthDate']),
       phone: serializer.fromJson<String?>(json['phone']),
-      scheduleId: serializer.fromJson<int>(json['scheduleId']),
+      scheduleId: serializer.fromJson<int?>(json['scheduleId']),
       planId: serializer.fromJson<int?>(json['planId']),
       familyId: serializer.fromJson<int?>(json['familyId']),
       feeType: serializer.fromJson<String>(json['feeType']),
@@ -1945,7 +1947,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
       'name': serializer.toJson<String>(name),
       'birthDate': serializer.toJson<DateTime?>(birthDate),
       'phone': serializer.toJson<String?>(phone),
-      'scheduleId': serializer.toJson<int>(scheduleId),
+      'scheduleId': serializer.toJson<int?>(scheduleId),
       'planId': serializer.toJson<int?>(planId),
       'familyId': serializer.toJson<int?>(familyId),
       'feeType': serializer.toJson<String>(feeType),
@@ -1964,7 +1966,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
     String? name,
     Value<DateTime?> birthDate = const Value.absent(),
     Value<String?> phone = const Value.absent(),
-    int? scheduleId,
+    Value<int?> scheduleId = const Value.absent(),
     Value<int?> planId = const Value.absent(),
     Value<int?> familyId = const Value.absent(),
     String? feeType,
@@ -1980,7 +1982,7 @@ class StudentRow extends DataClass implements Insertable<StudentRow> {
     name: name ?? this.name,
     birthDate: birthDate.present ? birthDate.value : this.birthDate,
     phone: phone.present ? phone.value : this.phone,
-    scheduleId: scheduleId ?? this.scheduleId,
+    scheduleId: scheduleId.present ? scheduleId.value : this.scheduleId,
     planId: planId.present ? planId.value : this.planId,
     familyId: familyId.present ? familyId.value : this.familyId,
     feeType: feeType ?? this.feeType,
@@ -2090,7 +2092,7 @@ class StudentsTableCompanion extends UpdateCompanion<StudentRow> {
   final Value<String> name;
   final Value<DateTime?> birthDate;
   final Value<String?> phone;
-  final Value<int> scheduleId;
+  final Value<int?> scheduleId;
   final Value<int?> planId;
   final Value<int?> familyId;
   final Value<String> feeType;
@@ -2123,7 +2125,7 @@ class StudentsTableCompanion extends UpdateCompanion<StudentRow> {
     required String name,
     this.birthDate = const Value.absent(),
     this.phone = const Value.absent(),
-    required int scheduleId,
+    this.scheduleId = const Value.absent(),
     this.planId = const Value.absent(),
     this.familyId = const Value.absent(),
     this.feeType = const Value.absent(),
@@ -2134,8 +2136,7 @@ class StudentsTableCompanion extends UpdateCompanion<StudentRow> {
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
-  }) : name = Value(name),
-       scheduleId = Value(scheduleId);
+  }) : name = Value(name);
   static Insertable<StudentRow> custom({
     Expression<int>? id,
     Expression<String>? name,
@@ -2177,7 +2178,7 @@ class StudentsTableCompanion extends UpdateCompanion<StudentRow> {
     Value<String>? name,
     Value<DateTime?>? birthDate,
     Value<String?>? phone,
-    Value<int>? scheduleId,
+    Value<int?>? scheduleId,
     Value<int?>? planId,
     Value<int?>? familyId,
     Value<String>? feeType,
@@ -7301,7 +7302,7 @@ typedef $$StudentsTableTableCreateCompanionBuilder =
       required String name,
       Value<DateTime?> birthDate,
       Value<String?> phone,
-      required int scheduleId,
+      Value<int?> scheduleId,
       Value<int?> planId,
       Value<int?> familyId,
       Value<String> feeType,
@@ -7319,7 +7320,7 @@ typedef $$StudentsTableTableUpdateCompanionBuilder =
       Value<String> name,
       Value<DateTime?> birthDate,
       Value<String?> phone,
-      Value<int> scheduleId,
+      Value<int?> scheduleId,
       Value<int?> planId,
       Value<int?> familyId,
       Value<String> feeType,
@@ -7343,9 +7344,9 @@ final class $$StudentsTableTableReferences
   static $SchedulesTableTable _scheduleIdTable(_$AppDatabase db) =>
       db.schedulesTable.createAlias('students__schedule_id__schedules__id');
 
-  $$SchedulesTableTableProcessedTableManager get scheduleId {
-    final $_column = $_itemColumn<int>('schedule_id')!;
-
+  $$SchedulesTableTableProcessedTableManager? get scheduleId {
+    final $_column = $_itemColumn<int>('schedule_id');
+    if ($_column == null) return null;
     final manager = $$SchedulesTableTableTableManager(
       $_db,
       $_db.schedulesTable,
@@ -8215,7 +8216,7 @@ class $$StudentsTableTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<DateTime?> birthDate = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
-                Value<int> scheduleId = const Value.absent(),
+                Value<int?> scheduleId = const Value.absent(),
                 Value<int?> planId = const Value.absent(),
                 Value<int?> familyId = const Value.absent(),
                 Value<String> feeType = const Value.absent(),
@@ -8249,7 +8250,7 @@ class $$StudentsTableTableTableManager
                 required String name,
                 Value<DateTime?> birthDate = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
-                required int scheduleId,
+                Value<int?> scheduleId = const Value.absent(),
                 Value<int?> planId = const Value.absent(),
                 Value<int?> familyId = const Value.absent(),
                 Value<String> feeType = const Value.absent(),

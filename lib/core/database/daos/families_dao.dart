@@ -32,10 +32,20 @@ class FamiliesDao extends DatabaseAccessor<AppDatabase>
     return update(familiesTable).replace(entry);
   }
 
+  Stream<void> watchFamiliesChanged() => db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([
+          familiesTable,
+          studentsTable,
+          schedulesTable,
+        ]),
+      )
+      .map((_) {});
+
   Future<List<TypedResult>> getMembersWithSchedule(int familyId) {
     final query =
         select(studentsTable).join([
-            innerJoin(
+            leftOuterJoin(
               schedulesTable,
               schedulesTable.id.equalsExp(studentsTable.scheduleId),
             ),
@@ -51,7 +61,7 @@ class FamiliesDao extends DatabaseAccessor<AppDatabase>
   Future<List<TypedResult>> getAllMembersWithSchedule() {
     final query =
         select(studentsTable).join([
-            innerJoin(
+            leftOuterJoin(
               schedulesTable,
               schedulesTable.id.equalsExp(studentsTable.scheduleId),
             ),
@@ -119,6 +129,21 @@ class FamiliesDao extends DatabaseAccessor<AppDatabase>
       await (delete(
         familiesTable,
       )..where((t) => t.id.equals(sourceFamilyId))).go();
+    });
+  }
+
+  /// Atomically unlinks students from [familyId] (preserving students &
+  /// historical records) and deletes the family row.
+  Future<bool> deleteFamily(int familyId) {
+    return transaction(() async {
+      final existing = await getFamilyById(familyId);
+      if (existing == null) return false;
+      await (update(studentsTable)..where((t) => t.familyId.equals(familyId)))
+          .write(const StudentsTableCompanion(familyId: Value(null)));
+      final deleted = await (delete(
+        familiesTable,
+      )..where((t) => t.id.equals(familyId))).go();
+      return deleted > 0;
     });
   }
 }

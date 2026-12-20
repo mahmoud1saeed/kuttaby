@@ -70,7 +70,7 @@ class StudentsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> transferStudentSchedule({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   }) {
     return (update(studentsTable)..where((t) => t.id.equals(studentId))).write(
       StudentsTableCompanion(scheduleId: Value(newScheduleId)),

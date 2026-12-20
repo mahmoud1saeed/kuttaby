@@ -33,7 +33,9 @@ abstract final class PaymentSummaryBuilder {
         PaymentMapper.toSummary(
           paymentRow: row,
           studentRow: student,
-          scheduleName: scheduleMap[student.scheduleId] ?? 'غير محدد',
+          scheduleName: student.scheduleId == null
+              ? 'بدون ميعاد'
+              : (scheduleMap[student.scheduleId!] ?? 'غير محدد'),
           parentPhone: contactPhone,
           transactions: txnMap[row.id] ?? const [],
         ),

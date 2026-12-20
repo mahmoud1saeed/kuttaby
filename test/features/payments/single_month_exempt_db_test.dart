@@ -47,7 +47,7 @@ void main() {
       final studentId = await db.studentsDao.insertStudent(
         StudentsTableCompanion.insert(
           name: 'حفصة',
-          scheduleId: scheduleId,
+          scheduleId: Value(scheduleId),
           planId: Value(planId),
         ),
       );
@@ -81,7 +81,7 @@ void main() {
     final studentId = await db.studentsDao.insertStudent(
       StudentsTableCompanion.insert(
         name: 'معاذ',
-        scheduleId: scheduleId,
+        scheduleId: Value(scheduleId),
         planId: Value(planId),
       ),
     );

@@ -32,14 +32,14 @@ abstract final class StudentMapper {
     required List<StudentRow> siblingRows,
   }) => StudentProfile(
     student: toEntity(studentRow),
-    scheduleName: scheduleRow?.name ?? 'غير محدد',
+    scheduleName: scheduleRow?.name ?? 'بدون ميعاد',
     family: familyRow == null ? null : FamilyMapper.toEntity(familyRow),
     siblings: siblingRows.map(toEntity).toList(),
   );
 
   static StudentsTableCompanion toInsertCompanion({
     required String name,
-    required int scheduleId,
+    int? scheduleId,
     DateTime? birthDate,
     String? phone,
     int? planId,
@@ -51,7 +51,7 @@ abstract final class StudentMapper {
     String? notes,
   }) => StudentsTableCompanion.insert(
     name: name,
-    scheduleId: scheduleId,
+    scheduleId: Value(scheduleId),
     birthDate: Value(birthDate),
     phone: Value(phone),
     planId: Value(planId),

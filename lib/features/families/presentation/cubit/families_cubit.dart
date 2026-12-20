@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/result.dart';
 import '../../domain/entities/family.dart';
 import '../../domain/usecases/assign_student_to_family_usecase.dart';
 import '../../domain/usecases/create_family_usecase.dart';
+import '../../domain/usecases/delete_family_usecase.dart';
 import '../../domain/usecases/get_families_usecase.dart';
 import '../../domain/usecases/get_family_by_id_usecase.dart';
 import '../../domain/usecases/merge_families_usecase.dart';
 import '../../domain/usecases/update_family_usecase.dart';
+import '../../domain/usecases/watch_families_changes_usecase.dart';
 import 'families_state.dart';
 
 class FamiliesCubit extends Cubit<FamiliesState> {
@@ -17,7 +22,11 @@ class FamiliesCubit extends Cubit<FamiliesState> {
     required this._updateFamily,
     required this._assignStudent,
     required this._mergeFamilies,
-  }) : super(const FamiliesState());
+    this._deleteFamily,
+    this._watchChanges,
+  }) : super(const FamiliesState()) {
+    _changesSub = _watchChanges?.call().listen((_) => _onDbChange());
+  }
 
   final GetFamiliesUseCase _getFamilies;
   final GetFamilyByIdUseCase _getFamilyById;
@@ -25,35 +34,61 @@ class FamiliesCubit extends Cubit<FamiliesState> {
   final UpdateFamilyUseCase _updateFamily;
   final AssignStudentToFamilyUseCase _assignStudent;
   final MergeFamiliesUseCase _mergeFamilies;
+  final DeleteFamilyUseCase? _deleteFamily;
+  final WatchFamiliesChangesUseCase? _watchChanges;
+  StreamSubscription<void>? _changesSub;
+  bool _isDeleting = false;
 
-  Future<void> loadFamilies() async {
-    emit(state.copyWith(status: FamiliesStatus.loading, clearError: true));
-    final result = await _getFamilies();
-    result.fold(
-      onSuccess: (items) =>
-          emit(state.copyWith(status: FamiliesStatus.loaded, families: items)),
-      onFailure: (failure) => emit(
-        state.copyWith(
-          status: FamiliesStatus.error,
-          errorMessage: failure.message,
-        ),
+  void _onDbChange() {
+    if (isClosed || _isDeleting) return;
+    unawaited(loadFamilies(showLoading: false));
+    final id = state.selectedFamily?.family.id;
+    if (id != null) unawaited(loadFamilyDetail(id, showLoading: false));
+  }
+
+  Future<void> _load<T>(
+    bool showLoading,
+    Future<Result<T>> Function() fetch,
+    FamiliesState Function(T data) map,
+  ) async {
+    if (showLoading) {
+      emit(state.copyWith(status: FamiliesStatus.loading, clearError: true));
+    }
+    final res = await fetch();
+    if (isClosed || _isDeleting) return;
+    res.fold(
+      onSuccess: (d) => emit(map(d)),
+      onFailure: (f) => emit(
+        state.copyWith(status: FamiliesStatus.error, errorMessage: f.message),
       ),
     );
   }
 
-  Future<void> loadFamilyDetail(int familyId) async {
-    emit(state.copyWith(status: FamiliesStatus.loading, clearError: true));
-    final result = await _getFamilyById(familyId);
-    result.fold(
-      onSuccess: (item) => emit(
-        state.copyWith(status: FamiliesStatus.loaded, selectedFamily: item),
-      ),
-      onFailure: (failure) => emit(
-        state.copyWith(
-          status: FamiliesStatus.error,
-          errorMessage: failure.message,
-        ),
-      ),
+  Future<void> loadFamilies({bool showLoading = true}) => _load(
+    showLoading,
+    _getFamilies.call,
+    (items) => state.copyWith(status: FamiliesStatus.loaded, families: items),
+  );
+
+  Future<void> loadFamilyDetail(int familyId, {bool showLoading = true}) =>
+      _load(
+        showLoading,
+        () => _getFamilyById(familyId),
+        (item) =>
+            state.copyWith(status: FamiliesStatus.loaded, selectedFamily: item),
+      );
+
+  Future<String?> _run(Future<Result<Object?>> action, [int? detailId]) async {
+    final res = await action;
+    return res.fold(
+      onSuccess: (_) async {
+        await loadFamilies(showLoading: false);
+        if (detailId != null) {
+          await loadFamilyDetail(detailId, showLoading: false);
+        }
+        return null;
+      },
+      onFailure: (f) async => f.message,
     );
   }
 
@@ -63,65 +98,54 @@ class FamiliesCubit extends Cubit<FamiliesState> {
     String? alternativePhone,
     String? relationship,
     String? notes,
-  }) async {
-    final result = await _createFamily(
+  }) => _run(
+    _createFamily(
       parentName: parentName,
       parentPhone: parentPhone,
       alternativePhone: alternativePhone,
       relationship: relationship,
       notes: notes,
-    );
-    return result.fold(
-      onSuccess: (_) async {
-        await loadFamilies();
-        return null;
-      },
-      onFailure: (failure) async => failure.message,
-    );
-  }
+    ),
+  );
 
-  Future<String?> updateFamily(Family family) async {
-    final result = await _updateFamily(family);
-    return result.fold(
-      onSuccess: (_) async {
-        await loadFamilies();
-        if (state.selectedFamily?.family.id == family.id) {
-          await loadFamilyDetail(family.id);
-        }
-        return null;
-      },
-      onFailure: (failure) async => failure.message,
-    );
-  }
+  Future<String?> updateFamily(Family family) => _run(
+    _updateFamily(family),
+    state.selectedFamily?.family.id == family.id ? family.id : null,
+  );
 
   Future<String?> unlinkStudent({
     required int studentId,
     required int familyId,
-  }) async {
-    final result = await _assignStudent(studentId: studentId, familyId: null);
-    return result.fold(
-      onSuccess: (_) async {
-        await loadFamilyDetail(familyId);
-        return null;
-      },
-      onFailure: (failure) async => failure.message,
-    );
+  }) => _run(_assignStudent(studentId: studentId, familyId: null), familyId);
+
+  Future<String?> deleteFamily(int familyId) async {
+    final uc = _deleteFamily;
+    if (uc == null) return 'تعذر حذف العائلة';
+    _isDeleting = true;
+    final res = await uc(familyId);
+    if (!res.isSuccess) {
+      _isDeleting = false;
+      return res.failureOrNull?.message;
+    }
+    if (!isClosed) emit(state.copyWith(clearSelectedFamily: true));
+    _isDeleting = false;
+    await loadFamilies(showLoading: false);
+    return null;
   }
 
   Future<String?> mergeFamilies({
     required int sourceFamilyId,
     required int targetFamilyId,
-  }) async {
-    final result = await _mergeFamilies(
+  }) => _run(
+    _mergeFamilies(
       sourceFamilyId: sourceFamilyId,
       targetFamilyId: targetFamilyId,
-    );
-    return result.fold(
-      onSuccess: (_) async {
-        await loadFamilies();
-        return null;
-      },
-      onFailure: (failure) async => failure.message,
-    );
+    ),
+  );
+
+  @override
+  Future<void> close() async {
+    await _changesSub?.cancel();
+    return super.close();
   }
 }

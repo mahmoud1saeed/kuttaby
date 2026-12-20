@@ -27,7 +27,7 @@ abstract final class StudentProfileDialogs {
         onSubmit:
             ({
               required name,
-              required scheduleId,
+              scheduleId,
               phone,
               familyId,
               planId,
@@ -40,6 +40,7 @@ abstract final class StudentProfileDialogs {
               student.copyWith(
                 name: name,
                 scheduleId: scheduleId,
+                clearScheduleId: scheduleId == null,
                 phone: phone,
                 familyId: familyId,
                 clearFamilyId: familyId == null,
@@ -57,11 +58,11 @@ abstract final class StudentProfileDialogs {
     );
   }
 
-  static Future<int?> showTransferDialog({
+  static Future<(int?,)?> showTransferDialog({
     required BuildContext context,
     required Student student,
     required List<Schedule> schedules,
-  }) => showDialog<int>(
+  }) => showDialog<(int?,)>(
     context: context,
     builder: (_) => TransferScheduleDialog(
       currentScheduleId: student.scheduleId,

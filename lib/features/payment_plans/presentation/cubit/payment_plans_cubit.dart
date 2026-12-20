@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/payment_plan.dart';
@@ -5,6 +7,7 @@ import '../../domain/usecases/create_payment_plan_usecase.dart';
 import '../../domain/usecases/get_payment_plans_usecase.dart';
 import '../../domain/usecases/toggle_payment_plan_active_usecase.dart';
 import '../../domain/usecases/update_payment_plan_usecase.dart';
+import '../../domain/usecases/watch_payment_plans_changes_usecase.dart';
 import 'payment_plans_state.dart';
 
 class PaymentPlansCubit extends Cubit<PaymentPlansState> {
@@ -13,16 +16,28 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
     required this._createPlan,
     required this._updatePlan,
     required this._togglePlanActive,
-  }) : super(const PaymentPlansState());
+    this._watchChanges,
+  }) : super(const PaymentPlansState()) {
+    _changesSub = _watchChanges?.call().listen((_) {
+      if (!isClosed) unawaited(loadPlans(showLoading: false));
+    });
+  }
 
   final GetPaymentPlansUseCase _getPlans;
   final CreatePaymentPlanUseCase _createPlan;
   final UpdatePaymentPlanUseCase _updatePlan;
   final TogglePaymentPlanActiveUseCase _togglePlanActive;
+  final WatchPaymentPlansChangesUseCase? _watchChanges;
+  StreamSubscription<void>? _changesSub;
 
-  Future<void> loadPlans() async {
-    emit(state.copyWith(status: PaymentPlansStatus.loading, clearError: true));
+  Future<void> loadPlans({bool showLoading = true}) async {
+    if (showLoading) {
+      emit(
+        state.copyWith(status: PaymentPlansStatus.loading, clearError: true),
+      );
+    }
     final result = await _getPlans();
+    if (isClosed) return;
     result.fold(
       onSuccess: (items) =>
           emit(state.copyWith(status: PaymentPlansStatus.loaded, plans: items)),
@@ -49,7 +64,7 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
     );
     return result.fold(
       onSuccess: (_) async {
-        await loadPlans();
+        await loadPlans(showLoading: false);
         return null;
       },
       onFailure: (failure) async => failure.message,
@@ -60,7 +75,7 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
     final result = await _updatePlan(plan);
     return result.fold(
       onSuccess: (_) async {
-        await loadPlans();
+        await loadPlans(showLoading: false);
         return null;
       },
       onFailure: (failure) async => failure.message,
@@ -74,10 +89,16 @@ class PaymentPlansCubit extends Cubit<PaymentPlansState> {
     );
     return result.fold(
       onSuccess: (_) async {
-        await loadPlans();
+        await loadPlans(showLoading: false);
         return null;
       },
       onFailure: (failure) async => failure.message,
     );
+  }
+
+  @override
+  Future<void> close() async {
+    await _changesSub?.cancel();
+    return super.close();
   }
 }

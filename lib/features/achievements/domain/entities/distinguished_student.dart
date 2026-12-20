@@ -6,15 +6,15 @@ class DistinguishedStudent extends Equatable {
   const DistinguishedStudent({
     required this.studentId,
     required this.studentName,
-    required this.scheduleId,
     required this.scheduleName,
     required this.isActive,
     required this.achievements,
+    this.scheduleId,
   });
 
   final int studentId;
   final String studentName;
-  final int scheduleId;
+  final int? scheduleId;
   final String scheduleName;
   final bool isActive;
   final List<StudentAchievement> achievements;

@@ -20,10 +20,16 @@ void main() {
       ),
     );
     studentId = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(name: 'أحمد', scheduleId: scheduleId),
+      StudentsTableCompanion.insert(
+        name: 'أحمد',
+        scheduleId: Value(scheduleId),
+      ),
     );
     otherStudentId = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(name: 'بلال', scheduleId: scheduleId),
+      StudentsTableCompanion.insert(
+        name: 'بلال',
+        scheduleId: Value(scheduleId),
+      ),
     );
   });
 

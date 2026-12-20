@@ -54,7 +54,7 @@ class StudentsLocalDataSource {
 
   Future<int> transferStudentSchedule({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   }) {
     return _studentsDao.transferStudentSchedule(
       studentId: studentId,

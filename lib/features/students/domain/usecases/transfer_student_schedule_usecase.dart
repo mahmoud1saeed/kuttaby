@@ -8,7 +8,7 @@ class TransferStudentScheduleUseCase {
 
   Future<Result<void>> call({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   }) {
     return _repository.transferStudentSchedule(
       studentId: studentId,

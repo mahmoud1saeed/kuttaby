@@ -19,16 +19,56 @@ abstract final class FamilyMapper {
 
   static FamilyMember toMemberEntity({
     required StudentRow student,
-    required ScheduleRow schedule,
+    ScheduleRow? schedule,
   }) {
     return FamilyMember(
       studentId: student.id,
       studentName: student.name,
-      scheduleId: schedule.id,
-      scheduleName: schedule.name,
+      scheduleId: schedule?.id,
+      scheduleName: schedule?.name ?? 'بدون ميعاد',
       isActive: student.isActive,
       phone: student.phone,
     );
+  }
+
+  static FamilyWithMembers toFamilyWithMembers({
+    required FamilyRow familyRow,
+    required List<TypedResult> joinedRows,
+    required AppDatabase db,
+  }) => FamilyWithMembers(
+    family: toEntity(familyRow),
+    members: [
+      for (final row in joinedRows)
+        toMemberEntity(
+          student: row.readTable(db.studentsTable),
+          schedule: row.readTableOrNull(db.schedulesTable),
+        ),
+    ],
+  );
+
+  static List<FamilyWithMembers> toFamiliesWithMembers({
+    required List<FamilyRow> families,
+    required List<TypedResult> joinedRows,
+    required AppDatabase db,
+  }) {
+    final membersByFamily = <int, List<FamilyMember>>{};
+    for (final row in joinedRows) {
+      final student = row.readTable(db.studentsTable);
+      final familyId = student.familyId;
+      if (familyId == null) continue;
+      final member = toMemberEntity(
+        student: student,
+        schedule: row.readTableOrNull(db.schedulesTable),
+      );
+      membersByFamily.putIfAbsent(familyId, () => []).add(member);
+    }
+    return [
+      for (final f in families)
+        FamilyWithMembers(
+          family: toEntity(f),
+          members: membersByFamily[f.id] ?? const [],
+        ),
+    ];
   }
 
   static FamiliesTableCompanion toInsertCompanion({

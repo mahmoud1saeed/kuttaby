@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuttaby/core/database/app_database.dart';
@@ -46,10 +47,16 @@ void main() {
       ),
     );
     ahmedId = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(name: 'أحمد', scheduleId: scheduleId),
+      StudentsTableCompanion.insert(
+        name: 'أحمد',
+        scheduleId: Value(scheduleId),
+      ),
     );
     bilalId = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(name: 'بلال', scheduleId: scheduleId),
+      StudentsTableCompanion.insert(
+        name: 'بلال',
+        scheduleId: Value(scheduleId),
+      ),
     );
   });
 

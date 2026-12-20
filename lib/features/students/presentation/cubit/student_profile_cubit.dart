@@ -79,7 +79,7 @@ class StudentProfileCubit extends Cubit<StudentProfileState> {
 
   Future<String?> transferSchedule({
     required int studentId,
-    required int newScheduleId,
+    required int? newScheduleId,
   }) async {
     final result = await _transferSchedule(
       studentId: studentId,

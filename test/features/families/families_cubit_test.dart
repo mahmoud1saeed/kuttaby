@@ -71,7 +71,6 @@ void main() {
     },
     act: (cubit) => cubit.mergeFamilies(sourceFamilyId: 2, targetFamilyId: 1),
     expect: () => [
-      const FamiliesState(status: FamiliesStatus.loading),
       FamiliesState(status: FamiliesStatus.loaded, families: [item]),
     ],
   );

@@ -6,15 +6,15 @@ class FamilyMember extends Equatable {
   const FamilyMember({
     required this.studentId,
     required this.studentName,
-    required this.scheduleId,
     required this.scheduleName,
     required this.isActive,
+    this.scheduleId,
     this.phone,
   });
 
   final int studentId;
   final String studentName;
-  final int scheduleId;
+  final int? scheduleId;
   final String scheduleName;
   final bool isActive;
   final String? phone;

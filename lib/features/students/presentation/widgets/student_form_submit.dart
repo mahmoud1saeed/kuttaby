@@ -2,7 +2,7 @@ import '../../domain/entities/student_enums.dart';
 
 typedef StudentFormSubmit = Future<String?> Function({
   required String name,
-  required int scheduleId,
+  int? scheduleId,
   String? phone,
   int? familyId,
   int? planId,

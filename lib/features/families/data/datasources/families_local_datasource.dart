@@ -35,6 +35,10 @@ class FamiliesLocalDataSource {
     return _dao.assignStudentToFamily(studentId: studentId, familyId: familyId);
   }
 
+  Stream<void> watchFamiliesChanged() => _dao.watchFamiliesChanged();
+
+  Future<bool> deleteFamily(int familyId) => _dao.deleteFamily(familyId);
+
   Future<void> mergeFamilies({
     required int sourceFamilyId,
     required int targetFamilyId,

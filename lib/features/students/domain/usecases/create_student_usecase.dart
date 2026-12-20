@@ -11,7 +11,7 @@ class CreateStudentUseCase {
 
   Future<Result<Student>> call({
     required String name,
-    required int scheduleId,
+    int? scheduleId,
     DateTime? birthDate,
     String? phone,
     int? planId,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/errors/result.dart';
@@ -14,29 +16,21 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
   final AppDatabase _db;
 
   @override
+  Stream<void> watchFamiliesChanged() =>
+      _localDataSource.watchFamiliesChanged();
+
+  @override
   Future<Result<List<FamilyWithMembers>>> getFamiliesWithMembers() async {
     try {
       final families = await _localDataSource.getAllFamilies();
       final joined = await _localDataSource.getAllMembersWithSchedule();
-      final membersByFamily = <int, List<FamilyMember>>{};
-      for (final row in joined) {
-        final student = row.readTable(_db.studentsTable);
-        final schedule = row.readTable(_db.schedulesTable);
-        final familyId = student.familyId;
-        if (familyId == null) continue;
-        final member = FamilyMapper.toMemberEntity(
-          student: student,
-          schedule: schedule,
-        );
-        membersByFamily.putIfAbsent(familyId, () => []).add(member);
-      }
-      return Success([
-        for (final f in families)
-          FamilyWithMembers(
-            family: FamilyMapper.toEntity(f),
-            members: membersByFamily[f.id] ?? const [],
-          ),
-      ]);
+      return Success(
+        FamilyMapper.toFamiliesWithMembers(
+          families: families,
+          joinedRows: joined,
+          db: _db,
+        ),
+      );
     } catch (_) {
       return const Err(DatabaseFailure('تعذر تحميل العائلات'));
     }
@@ -50,17 +44,11 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
         return const Err(NotFoundFailure('العائلة غير موجودة'));
       }
       final joined = await _localDataSource.getMembersWithSchedule(id);
-      final members = [
-        for (final row in joined)
-          FamilyMapper.toMemberEntity(
-            student: row.readTable(_db.studentsTable),
-            schedule: row.readTable(_db.schedulesTable),
-          ),
-      ];
       return Success(
-        FamilyWithMembers(
-          family: FamilyMapper.toEntity(familyRow),
-          members: members,
+        FamilyMapper.toFamilyWithMembers(
+          familyRow: familyRow,
+          joinedRows: joined,
+          db: _db,
         ),
       );
     } catch (_) {
@@ -123,6 +111,18 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
           : const Err(NotFoundFailure('الطالب غير موجود'));
     } catch (_) {
       return const Err(DatabaseFailure('تعذر تحديث ربط الطالب بالعائلة'));
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteFamily(int familyId) async {
+    try {
+      final ok = await _localDataSource.deleteFamily(familyId);
+      return ok
+          ? const Success(null)
+          : const Err(NotFoundFailure('العائلة غير موجودة'));
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حذف العائلة'));
     }
   }
 

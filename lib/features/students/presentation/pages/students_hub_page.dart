@@ -16,14 +16,6 @@ class StudentsHubPage extends StatelessWidget {
     StudentsState state,
   ) async {
     final activeSchedules = state.schedules.where((s) => s.isActive).toList();
-    if (activeSchedules.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('أضف موعدًا واحدًا على الأقل من الإعدادات أولًا.'),
-        ),
-      );
-      return;
-    }
     final cubit = context.read<StudentsCubit>();
     await showModalBottomSheet<void>(
       context: context,
@@ -35,6 +27,9 @@ class StudentsHubPage extends StatelessWidget {
         onSubmit: cubit.createStudent,
       ),
     );
+    if (context.mounted) {
+      await cubit.loadAll(showLoading: false);
+    }
     if (context.mounted) {
       await context.read<FamiliesCubit>().loadFamilies();
     }

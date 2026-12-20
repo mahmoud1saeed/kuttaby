@@ -22,6 +22,10 @@ abstract class FamiliesRepository {
     required int? familyId,
   });
 
+  Stream<void> watchFamiliesChanged();
+
+  Future<Result<void>> deleteFamily(int familyId);
+
   Future<Result<void>> mergeFamilies({
     required int sourceFamilyId,
     required int targetFamilyId,

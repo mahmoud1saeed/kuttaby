@@ -47,7 +47,8 @@ class StudentsState extends Equatable {
     }).toList();
   }
 
-  String scheduleNameFor(int scheduleId) {
+  String scheduleNameFor(int? scheduleId) {
+    if (scheduleId == null) return 'بدون ميعاد';
     for (final s in schedules) {
       if (s.id == scheduleId) return s.name;
     }

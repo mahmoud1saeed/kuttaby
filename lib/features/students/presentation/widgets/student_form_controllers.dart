@@ -24,7 +24,7 @@ class StudentFormControllers {
 
   Future<String?> submitTo({
     required StudentFormSubmit onSubmit,
-    required int scheduleId,
+    required int? scheduleId,
     required int? familyId,
     required int? planId,
     required FeeType feeType,

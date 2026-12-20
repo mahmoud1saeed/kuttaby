@@ -73,7 +73,9 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
             studentId: student.id,
             studentName: student.name,
             scheduleId: student.scheduleId,
-            scheduleName: scheduleById[student.scheduleId] ?? 'غير محدد',
+            scheduleName: student.scheduleId == null
+                ? 'بدون ميعاد'
+                : (scheduleById[student.scheduleId!] ?? 'غير محدد'),
             isActive: student.isActive,
             achievements: entry.value,
           ),

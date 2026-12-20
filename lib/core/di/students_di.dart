@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 
 import '../../features/achievements/domain/usecases/get_all_achievements_usecase.dart';
+import '../../features/families/domain/usecases/watch_families_changes_usecase.dart';
+import '../../features/payment_plans/domain/usecases/watch_payment_plans_changes_usecase.dart';
 import '../../features/students/data/datasources/students_local_datasource.dart';
 import '../../features/students/data/repositories/students_repository_impl.dart';
 import '../../features/students/domain/repositories/students_repository.dart';
@@ -42,6 +44,8 @@ void registerStudentsDependencies(GetIt sl) {
         getFamilies: sl(),
         getPlans: sl(),
         getAllAchievements: sl<GetAllAchievementsUseCase>(),
+        watchFamiliesChanges: sl<WatchFamiliesChangesUseCase>(),
+        watchPlansChanges: sl<WatchPaymentPlansChangesUseCase>(),
       ),
     )
     ..registerFactory(

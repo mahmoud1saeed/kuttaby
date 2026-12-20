@@ -2,6 +2,8 @@ import '../../../../core/errors/result.dart';
 import '../entities/payment_plan.dart';
 
 abstract class PaymentPlansRepository {
+  Stream<void> watchPlansChanged();
+
   Future<Result<List<PaymentPlan>>> getPlans({bool activeOnly = false});
 
   Future<Result<PaymentPlan>> createPlan({
