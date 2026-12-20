@@ -15,6 +15,7 @@ class WhatsappTemplatesPage extends StatefulWidget {
 class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
   final Map<WhatsAppTemplateType, TextEditingController> _controllers = {};
   bool _initialized = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -28,12 +29,17 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
   Future<void> _syncFromCubit() async {
     final cubit = context.read<SettingsCubit>();
     await cubit.loadSettings();
-    if (!mounted) return;
-    final templates = cubit.state.settings.whatsappTemplates;
+    if (!mounted) {
+      return;
+    }
+    _applyToControllers(cubit.state.settings.whatsappTemplates);
+    setState(() => _initialized = true);
+  }
+
+  void _applyToControllers(WhatsAppTemplates templates) {
     for (final type in WhatsAppTemplateType.values) {
       _controllers[type]!.text = templates.byType(type);
     }
-    setState(() => _initialized = true);
   }
 
   @override
@@ -44,48 +50,65 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
     super.dispose();
   }
 
-  Future<void> _save() async {
-    final defaults = const WhatsAppTemplates();
-    final updated = WhatsAppTemplates(
-      absenceNotice: _textOrDefault(
-        WhatsAppTemplateType.absenceNotice,
-        defaults.absenceNotice,
-      ),
-      paymentReminder: _textOrDefault(
-        WhatsAppTemplateType.paymentReminder,
-        defaults.paymentReminder,
-      ),
-      monthlySummarySingle: _textOrDefault(
-        WhatsAppTemplateType.monthlySummarySingle,
-        defaults.monthlySummarySingle,
-      ),
-      monthlySummaryFamily: _textOrDefault(
-        WhatsAppTemplateType.monthlySummaryFamily,
-        defaults.monthlySummaryFamily,
-      ),
-    );
+  Future<void> _persist(WhatsAppTemplates updated, String successMsg) async {
+    setState(() => _saving = true);
     final err = await context.read<SettingsCubit>().updateWhatsappTemplates(
       updated,
     );
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
+    setState(() => _saving = false);
+    if (err == null) {
+      _applyToControllers(
+        context.read<SettingsCubit>().state.settings.whatsappTemplates,
+      );
+    }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(err ?? 'تم حفظ قوالب واتساب بنجاح')));
+    ).showSnackBar(SnackBar(content: Text(err ?? successMsg)));
   }
 
-  String _textOrDefault(WhatsAppTemplateType type, String fallback) {
-    final text = _controllers[type]!.text.trim();
-    return text.isEmpty ? fallback : text;
+  Future<void> _save() async {
+    var updated = const WhatsAppTemplates();
+    for (final type in WhatsAppTemplateType.values) {
+      final text = _controllers[type]!.text.trim();
+      if (text.isNotEmpty) {
+        updated = updated.copyWithType(type, text);
+      }
+    }
+    await _persist(updated, 'تم حفظ قوالب واتساب بنجاح');
+  }
+
+  Future<void> _resetSingle(WhatsAppTemplateType type) async {
+    final defaultValue = const WhatsAppTemplates().byType(type);
+    final current = context
+        .read<SettingsCubit>()
+        .state
+        .settings
+        .whatsappTemplates;
+    await _persist(
+      current.copyWithType(type, defaultValue),
+      'تمت استعادة القالب الافتراضي وحفظه بنجاح',
+    );
+  }
+
+  Future<void> _resetAll() async {
+    await _persist(
+      const WhatsAppTemplates(),
+      'تمت استعادة جميع القوالب الافتراضية وحفظها بنجاح',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final canAct = _initialized && !_saving;
     return Scaffold(
       appBar: AppBar(
         title: const Text('قوالب رسائل واتساب'),
         actions: [
           TextButton.icon(
-            onPressed: _initialized ? _save : null,
+            onPressed: canAct ? _save : null,
             icon: const Icon(Icons.save_outlined),
             label: const Text('حفظ'),
           ),
@@ -100,17 +123,21 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
                   WhatsappTemplateEditorCard(
                     type: type,
                     controller: _controllers[type]!,
-                    onReset: () {
-                      _controllers[type]!.text = const WhatsAppTemplates()
-                          .byType(type);
-                    },
+                    enabled: canAct,
+                    onReset: () => _resetSingle(type),
                   ),
                   const SizedBox(height: 12),
                 ],
                 FilledButton.icon(
-                  onPressed: _save,
+                  onPressed: canAct ? _save : null,
                   icon: const Icon(Icons.check_rounded),
                   label: const Text('حفظ القوالب'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: canAct ? _resetAll : null,
+                  icon: const Icon(Icons.restore_rounded),
+                  label: const Text('استعادة الافتراضي'),
                 ),
               ],
             ),

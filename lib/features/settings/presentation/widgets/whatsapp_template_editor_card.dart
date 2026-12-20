@@ -7,12 +7,14 @@ class WhatsappTemplateEditorCard extends StatelessWidget {
     required this.type,
     required this.controller,
     required this.onReset,
+    this.enabled = true,
     super.key,
   });
 
   final WhatsAppTemplateType type;
   final TextEditingController controller;
   final VoidCallback onReset;
+  final bool enabled;
 
   void _insertPlaceholder(String placeholder) {
     final text = controller.text;
@@ -28,6 +30,7 @@ class WhatsappTemplateEditorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -46,7 +49,7 @@ class WhatsappTemplateEditorCard extends StatelessWidget {
                   ),
                 ),
                 TextButton.icon(
-                  onPressed: onReset,
+                  onPressed: enabled ? onReset : null,
                   icon: const Icon(Icons.restore_rounded, size: 18),
                   label: const Text('استعادة الافتراضي'),
                 ),
@@ -55,22 +58,34 @@ class WhatsappTemplateEditorCard extends StatelessWidget {
             const SizedBox(height: 8),
             TextField(
               controller: controller,
+              enabled: enabled,
               maxLines: 4,
               minLines: 2,
+              textDirection: TextDirection.rtl,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'اكتب نص الرسالة...',
+                labelText: 'نص الرسالة',
+                hintText: 'اكتب نص الرسالة باللغة العربية...',
               ),
             ),
             const SizedBox(height: 8),
+            Text(
+              'اضغط لإدراج المتغير في نص الرسالة:',
+              style: textTheme.bodySmall,
+            ),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 6,
               runSpacing: 4,
               children: [
                 for (final ph in WhatsAppTemplates.placeholders)
                   ActionChip(
-                    label: Text(ph, style: const TextStyle(fontSize: 12)),
-                    onPressed: () => _insertPlaceholder(ph),
+                    tooltip: 'إدراج $ph',
+                    label: Text(
+                      WhatsAppTemplates.placeholderLabel(ph),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    onPressed: enabled ? () => _insertPlaceholder(ph) : null,
                   ),
               ],
             ),

@@ -47,8 +47,9 @@ class ScheduleFormFields extends StatelessWidget {
       cancelText: 'إلغاء',
       confirmText: 'تأكيد',
     );
-    if (picked != null)
+    if (picked != null) {
       onChanged(TimeFormatter.to24Hour(picked.hour, picked.minute));
+    }
   }
 
   @override

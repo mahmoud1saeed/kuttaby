@@ -5,9 +5,9 @@ import 'package:kuttaby/core/utils/whatsapp_message_renderer.dart';
 import 'package:kuttaby/core/utils/whatsapp_templates.dart';
 
 void main() {
-  test('renders all WhatsApp placeholders accurately', () {
+  test('renders Arabic WhatsApp placeholders accurately', () {
     const template =
-        '{kuttab_name}|{student_name}|{month}|{remaining_amount}|{siblings_summary}';
+        '{اسم_الكتاب}|{اسم_الطالب}|{الشهر}|{المبلغ_المتبقي}|{ملخص_الإخوة}';
     final summary = WhatsAppMessageRenderer.buildSiblingsSummary([
       (name: 'أحمد', remaining: 100),
       (name: 'عمر', remaining: 50.5),
@@ -30,15 +30,50 @@ void main() {
     expect(rendered, contains('- عمر: 50.5 ج.م'));
   });
 
-  test('templates JSON round-trip preserves customized text', () {
+  test('renders legacy English placeholders for backward compatibility', () {
+    const template =
+        '{kuttab_name}|{student_name}|{month}|{remaining_amount}|{siblings_summary}';
+    final rendered = WhatsAppMessageRenderer.render(
+      template: template,
+      kuttabName: 'دار الفرقان',
+      studentName: 'أحمد',
+      month: 'ديسمبر',
+      remainingAmount: 80,
+      siblingsSummary: '- أحمد: 80 ج.م',
+    );
+    expect(rendered, 'دار الفرقان|أحمد|ديسمبر|80 ج.م|- أحمد: 80 ج.م');
+  });
+
+  test('default templates and labels contain no English letters', () {
+    const defaults = WhatsAppTemplates();
+    final englishLetters = RegExp(r'[A-Za-z]');
+    for (final type in WhatsAppTemplateType.values) {
+      expect(englishLetters.hasMatch(type.labelAr), isFalse);
+      expect(englishLetters.hasMatch(defaults.byType(type)), isFalse);
+    }
+    for (final placeholder in WhatsAppTemplates.placeholders) {
+      expect(englishLetters.hasMatch(placeholder), isFalse);
+      expect(
+        englishLetters.hasMatch(
+          WhatsAppTemplates.placeholderLabel(placeholder),
+        ),
+        isFalse,
+      );
+    }
+  });
+
+  test('templates JSON round-trip preserves customized text and defaults', () {
     const original = WhatsAppTemplates(
-      absenceNotice: 'غياب {student_name}',
-      paymentReminder: 'تذكير {remaining_amount}',
-      monthlySummarySingle: 'ملخص {student_name} - {month}',
-      monthlySummaryFamily: 'إخوات:\n{siblings_summary}',
+      absenceNotice: 'غياب {اسم_الطالب}',
+      paymentReminder: 'تذكير {المبلغ_المتبقي}',
+      monthlySummarySingle: 'ملخص {اسم_الطالب} - {الشهر}',
+      monthlySummaryFamily: 'الإخوة:\n{ملخص_الإخوة}',
     );
     final restored = WhatsAppTemplates.fromJsonString(original.toJsonString());
     expect(restored, equals(original));
+
+    final fallback = WhatsAppTemplates.fromJsonString('{"absenceNotice": "  "}');
+    expect(fallback.absenceNotice, WhatsAppTemplates.defaultAbsenceNotice);
   });
 
   test('normalizes local Egyptian and international phone numbers', () {
