@@ -6,7 +6,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../attendance/presentation/widgets/dashboard_absence_alerts_card.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
-import '../widgets/dashboard_finance_card.dart';
 import '../widgets/dashboard_latest_notes.dart';
 import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/dashboard_summary_row.dart';
@@ -34,13 +33,6 @@ class DashboardPage extends StatelessWidget {
                         familiesCount: state.familiesCount,
                         schedulesCount: state.activeSchedules.length,
                       ),
-                      if (state.financeOverview != null) ...[
-                        const SizedBox(height: 12),
-                        DashboardFinanceCard(
-                          overview: state.financeOverview!,
-                          onTap: () => context.goNamed(AppRoutes.financeName),
-                        ),
-                      ],
                       if (state.absenceAlerts.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         DashboardAbsenceAlertsCard(

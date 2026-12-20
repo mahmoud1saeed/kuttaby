@@ -16,6 +16,7 @@ class SettingsLocalDataSource implements BackupPreferences {
   static const String _hasPendingBackupKey = 'has_pending_backup';
   static const String _lastBackupAtKey = 'last_backup_at';
   static const String _googleEmailKey = 'google_account_email';
+  static const String themeModeKey = 'theme_mode';
 
   String getKuttabName() => _prefs.getString(_kuttabNameKey) ?? 'كُتّابي';
 
@@ -80,5 +81,13 @@ class SettingsLocalDataSource implements BackupPreferences {
     } else {
       await _prefs.setString(_googleEmailKey, email);
     }
+  }
+
+  AppThemeMode getThemeMode() {
+    return AppThemeMode.fromStorage(_prefs.getString(themeModeKey));
+  }
+
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    await _prefs.setString(themeModeKey, mode.storageValue);
   }
 }

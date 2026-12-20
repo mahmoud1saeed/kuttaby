@@ -9,6 +9,7 @@ import '../../features/settings/domain/usecases/get_app_settings_usecase.dart';
 import '../../features/settings/domain/usecases/update_absence_threshold_usecase.dart';
 import '../../features/settings/domain/usecases/update_evaluation_levels_usecase.dart';
 import '../../features/settings/domain/usecases/update_kuttab_name_usecase.dart';
+import '../../features/settings/domain/usecases/update_theme_mode_usecase.dart';
 import '../../features/settings/domain/usecases/update_whatsapp_templates_usecase.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 
@@ -25,6 +26,7 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
     ..registerLazySingleton(() => UpdateWhatsappTemplatesUseCase(sl()))
     ..registerLazySingleton(() => UpdateEvaluationLevelsUseCase(sl()))
     ..registerLazySingleton(() => UpdateAbsenceThresholdUseCase(sl()))
+    ..registerLazySingleton(() => UpdateThemeModeUseCase(sl()))
     ..registerFactory(
       () => SettingsCubit(
         getSettings: sl(),
@@ -32,6 +34,8 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
         updateWhatsappTemplates: sl(),
         updateEvaluationLevels: sl(),
         updateAbsenceThreshold: sl(),
+        updateThemeMode: sl(),
+        themeController: sl(),
       ),
     )
     ..registerFactory(

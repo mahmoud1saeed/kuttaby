@@ -15,6 +15,8 @@ class SchedulesPage extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (_) => ScheduleFormSheet(
         initialSchedule: schedule,
         onSubmit:
@@ -25,18 +27,16 @@ class SchedulesPage extends StatelessWidget {
               required startTime,
               required endTime,
               description,
-            }) {
-              if (schedule == null) {
-                return cubit.createSchedule(
-                  name: name,
-                  category: category,
-                  days: days,
-                  startTime: startTime,
-                  endTime: endTime,
-                  description: description,
-                );
-              }
-              return cubit.updateSchedule(
+            }) => schedule == null
+            ? cubit.createSchedule(
+                name: name,
+                category: category,
+                days: days,
+                startTime: startTime,
+                endTime: endTime,
+                description: description,
+              )
+            : cubit.updateSchedule(
                 schedule.copyWith(
                   name: name,
                   category: category,
@@ -45,8 +45,7 @@ class SchedulesPage extends StatelessWidget {
                   endTime: endTime,
                   description: description,
                 ),
-              );
-            },
+              ),
       ),
     );
   }
@@ -81,6 +80,7 @@ class SchedulesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('المواعيد والحلقات')),
       floatingActionButton: FloatingActionButton.extended(
@@ -94,15 +94,35 @@ class SchedulesPage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.status == SchedulesStatus.error) {
-            return Center(child: Text(state.errorMessage ?? 'حدث خطأ'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  state.errorMessage ?? 'حدث خطأ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ),
+            );
           }
           if (state.schedules.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'لا توجد مواعيد حتى الآن. اضغط "إضافة موعد" للبدء.',
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.event_busy_rounded,
+                      size: 48,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'لا توجد مواعيد حتى الآن. اضغط "إضافة موعد" للبدء.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             );
@@ -110,7 +130,7 @@ class SchedulesPage extends StatelessWidget {
           return RefreshIndicator(
             onRefresh: () => context.read<SchedulesCubit>().loadSchedules(),
             child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
               itemCount: state.schedules.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {

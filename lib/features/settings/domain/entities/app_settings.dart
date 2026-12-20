@@ -2,6 +2,24 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/whatsapp_templates.dart';
 
+enum AppThemeMode {
+  system('system', 'تلقائي'),
+  light('light', 'فاتح'),
+  dark('dark', 'داكن');
+
+  const AppThemeMode(this.storageValue, this.labelAr);
+
+  final String storageValue;
+  final String labelAr;
+
+  static AppThemeMode fromStorage(String? value) {
+    return AppThemeMode.values.firstWhere(
+      (mode) => mode.storageValue == value,
+      orElse: () => AppThemeMode.system,
+    );
+  }
+}
+
 class AppSettings extends Equatable {
   const AppSettings({
     this.kuttabName = 'كُتّابي',
@@ -11,6 +29,7 @@ class AppSettings extends Equatable {
     this.hasPendingBackup = false,
     this.lastBackupAt,
     this.googleAccountEmail,
+    this.themeMode = AppThemeMode.system,
   });
 
   static const List<String> defaultEvaluationLevels = [
@@ -27,6 +46,7 @@ class AppSettings extends Equatable {
   final bool hasPendingBackup;
   final DateTime? lastBackupAt;
   final String? googleAccountEmail;
+  final AppThemeMode themeMode;
 
   AppSettings copyWith({
     String? kuttabName,
@@ -36,6 +56,7 @@ class AppSettings extends Equatable {
     bool? hasPendingBackup,
     DateTime? lastBackupAt,
     String? googleAccountEmail,
+    AppThemeMode? themeMode,
   }) {
     return AppSettings(
       kuttabName: kuttabName ?? this.kuttabName,
@@ -46,6 +67,7 @@ class AppSettings extends Equatable {
       hasPendingBackup: hasPendingBackup ?? this.hasPendingBackup,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       googleAccountEmail: googleAccountEmail ?? this.googleAccountEmail,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
@@ -58,5 +80,6 @@ class AppSettings extends Equatable {
     hasPendingBackup,
     lastBackupAt,
     googleAccountEmail,
+    themeMode,
   ];
 }

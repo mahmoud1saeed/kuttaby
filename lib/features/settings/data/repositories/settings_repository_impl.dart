@@ -22,6 +22,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
           hasPendingBackup: _localDataSource.hasPendingBackup,
           lastBackupAt: _localDataSource.lastBackupAt,
           googleAccountEmail: _localDataSource.googleAccountEmail,
+          themeMode: _localDataSource.getThemeMode(),
         ),
       );
     } catch (_) {
@@ -70,6 +71,16 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return await getSettings();
     } catch (_) {
       return const Err(DatabaseFailure('تعذر حفظ حد تنبيه الغياب'));
+    }
+  }
+
+  @override
+  Future<Result<AppSettings>> updateThemeMode(AppThemeMode themeMode) async {
+    try {
+      await _localDataSource.setThemeMode(themeMode);
+      return await getSettings();
+    } catch (_) {
+      return const Err(DatabaseFailure('تعذر حفظ مظهر التطبيق'));
     }
   }
 }

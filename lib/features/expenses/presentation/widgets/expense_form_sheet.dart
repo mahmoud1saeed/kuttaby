@@ -48,10 +48,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
       text: e == null ? '' : e.amount.toString(),
     );
     final today = MonthYearHelper.dateToIso(DateTime.now());
-    final fallback = today.startsWith(widget.defaultMonthYear)
-        ? today
-        : '${widget.defaultMonthYear}-01';
-    _dateCtrl = TextEditingController(text: e?.date ?? fallback);
+    _dateCtrl = TextEditingController(text: e?.date ?? today);
     _notesCtrl = TextEditingController(text: e?.notes ?? '');
     _category = e?.category ?? ExpenseCategory.supplies;
   }
@@ -92,46 +89,51 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.initialExpense != null;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                isEdit ? 'تعديل المصروف' : 'إضافة مصروف جديد',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 14),
-              ExpenseFormFields(
-                titleController: _titleCtrl,
-                amountController: _amountCtrl,
-                dateController: _dateCtrl,
-                notesController: _notesCtrl,
-                category: _category,
-                onCategoryChanged: (v) => setState(() => _category = v),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 24,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  isEdit ? 'تعديل المصروف' : 'إضافة مصروف جديد',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 14),
+                ExpenseFormFields(
+                  titleController: _titleCtrl,
+                  amountController: _amountCtrl,
+                  dateController: _dateCtrl,
+                  notesController: _notesCtrl,
+                  category: _category,
+                  onCategoryChanged: (v) => setState(() => _category = v),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _saving ? null : _submit,
+                  child: Text(isEdit ? 'حفظ التعديلات' : 'إضافة المصروف'),
                 ),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _saving ? null : _submit,
-                child: Text(isEdit ? 'حفظ التعديلات' : 'إضافة المصروف'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -14,4 +14,6 @@ abstract class SettingsRepository {
   Future<Result<AppSettings>> updateEvaluationLevels(List<String> levels);
 
   Future<Result<AppSettings>> updateAbsenceAlertThreshold(int threshold);
+
+  Future<Result<AppSettings>> updateThemeMode(AppThemeMode themeMode);
 }

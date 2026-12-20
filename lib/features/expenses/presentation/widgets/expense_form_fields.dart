@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/month_year_helper.dart';
 import '../../domain/entities/expense_category.dart';
 
 class ExpenseFormFields extends StatelessWidget {
@@ -19,6 +20,28 @@ class ExpenseFormFields extends StatelessWidget {
   final TextEditingController notesController;
   final ExpenseCategory category;
   final ValueChanged<ExpenseCategory> onCategoryChanged;
+
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(2020);
+    final lastDate = DateTime(now.year + 5, 12, 31);
+    final parsed = DateTime.tryParse(dateController.text.trim()) ?? now;
+    final initial = parsed.isBefore(firstDate)
+        ? firstDate
+        : (parsed.isAfter(lastDate) ? lastDate : parsed);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      helpText: 'اختر تاريخ المصروف',
+      cancelText: 'إلغاء',
+      confirmText: 'تأكيد',
+    );
+    if (picked != null) {
+      dateController.text = MonthYearHelper.dateToIso(picked);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +68,7 @@ class ExpenseFormFields extends StatelessWidget {
         const SizedBox(height: 12),
         DropdownButtonFormField<ExpenseCategory>(
           initialValue: category,
+          isExpanded: true,
           decoration: const InputDecoration(labelText: 'التصنيف'),
           items: ExpenseCategory.values
               .map((c) => DropdownMenuItem(value: c, child: Text(c.labelAr)))
@@ -56,7 +80,14 @@ class ExpenseFormFields extends StatelessWidget {
         const SizedBox(height: 12),
         TextFormField(
           controller: dateController,
-          decoration: const InputDecoration(labelText: 'التاريخ (YYYY-MM-DD)'),
+          readOnly: true,
+          onTap: () => _pickDate(context),
+          decoration: const InputDecoration(
+            labelText: 'التاريخ',
+            suffixIcon: Icon(Icons.calendar_today_rounded, size: 20),
+          ),
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? 'التاريخ مطلوب' : null,
         ),
         const SizedBox(height: 12),
         TextFormField(

@@ -1,11 +1,13 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/settings/data/datasources/settings_local_datasource.dart';
 import '../backup/auto_backup_service.dart';
 import '../backup/cloud_backup_datasource.dart';
 import '../backup/database_dirty_tracker.dart';
 import '../database/app_database.dart';
 import '../database/app_session_controller.dart';
+import '../theme/app_theme_controller.dart';
 import 'achievements_di.dart';
 import 'attendance_di.dart';
 import 'backup_di.dart';
@@ -24,18 +26,29 @@ final GetIt sl = GetIt.instance;
 Future<void> initDependencies() async {
   final prefs = await SharedPreferences.getInstance();
   final session = AppSessionController();
-  _registerGraph(prefs: prefs, session: session);
+  final themeController = AppThemeController(
+    AppThemeController.fromStorage(
+      prefs.getString(SettingsLocalDataSource.themeModeKey),
+    ),
+  );
+  _registerGraph(
+    prefs: prefs,
+    session: session,
+    themeController: themeController,
+  );
   sl<DatabaseDirtyTracker>().attach(sl<AppDatabase>());
 }
 
 void _registerGraph({
   required SharedPreferences prefs,
   required AppSessionController session,
+  required AppThemeController themeController,
   CloudBackupDatasource? existingCloud,
 }) {
   sl
     ..registerLazySingleton<SharedPreferences>(() => prefs)
     ..registerLazySingleton<AppSessionController>(() => session)
+    ..registerLazySingleton<AppThemeController>(() => themeController)
     ..registerLazySingleton<AppDatabase>(AppDatabase.new);
 
   registerSchedulesDependencies(sl);
@@ -61,6 +74,7 @@ Future<void> _closeAndReopenDatabase(
 ) async {
   final prefs = sl<SharedPreferences>();
   final session = sl<AppSessionController>();
+  final themeController = sl<AppThemeController>();
   final cloud = sl<CloudBackupDatasource>();
   final tracker = sl<DatabaseDirtyTracker>();
   final autoBackup = sl<AutoBackupService>();
@@ -74,7 +88,12 @@ Future<void> _closeAndReopenDatabase(
   await replaceAction();
 
   await sl.reset(dispose: false);
-  _registerGraph(prefs: prefs, session: session, existingCloud: cloud);
+  _registerGraph(
+    prefs: prefs,
+    session: session,
+    themeController: themeController,
+    existingCloud: cloud,
+  );
   sl<DatabaseDirtyTracker>().attach(sl<AppDatabase>());
   await sl<AutoBackupService>().start();
   session.notifyDatabaseRestored();

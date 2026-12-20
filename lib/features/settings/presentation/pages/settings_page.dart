@@ -11,6 +11,7 @@ import '../widgets/edit_kuttab_name_dialog.dart';
 import '../widgets/evaluation_levels_dialog.dart';
 import '../widgets/kuttab_info_tile.dart';
 import '../widgets/settings_nav_card.dart';
+import '../widgets/theme_mode_card.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -76,6 +77,16 @@ class SettingsPage extends StatelessWidget {
                 onEdit: () => _editName(context, s.kuttabName),
               ),
               const SizedBox(height: 12),
+              ThemeModeCard(
+                selectedMode: s.themeMode,
+                onChanged: (mode) async {
+                  final error = await context
+                      .read<SettingsCubit>()
+                      .updateThemeMode(mode);
+                  if (context.mounted) await _showResultError(context, error);
+                },
+              ),
+              const SizedBox(height: 12),
               SettingsNavCard(
                 icon: Icons.schedule_rounded,
                 title: 'إدارة المواعيد والحلقات',
@@ -118,9 +129,8 @@ class SettingsPage extends StatelessWidget {
                 subtitle: 'تخصيص رسائل الغياب والتذكير والملخص',
                 onTap: () async {
                   await context.pushNamed(AppRoutes.whatsappTemplatesName);
-                  if (context.mounted) {
+                  if (context.mounted)
                     await context.read<SettingsCubit>().loadSettings();
-                  }
                 },
               ),
               const SizedBox(height: 12),
@@ -130,9 +140,8 @@ class SettingsPage extends StatelessWidget {
                 subtitle: backupSubtitle,
                 onTap: () async {
                   await context.pushNamed(AppRoutes.backupSettingsName);
-                  if (context.mounted) {
+                  if (context.mounted)
                     await context.read<SettingsCubit>().loadSettings();
-                  }
                 },
               ),
             ],
