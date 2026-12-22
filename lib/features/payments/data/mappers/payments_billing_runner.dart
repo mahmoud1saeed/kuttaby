@@ -2,12 +2,12 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/month_year_helper.dart';
-import '../../../students/domain/entities/student_enums.dart';
-import '../../domain/entities/billing_calculator.dart';
 import '../../domain/entities/bulk_batch_summary.dart';
 import '../../domain/entities/monthly_payment.dart';
 import '../../domain/entities/monthly_payment_summary.dart';
 import '../datasources/payments_local_datasource.dart';
+import 'family_billing_calculator.dart';
+import 'family_month_shares.dart';
 import 'payment_mapper.dart';
 import 'payment_summary_builder.dart';
 
@@ -22,15 +22,27 @@ class PaymentsBillingRunner {
     final existing = await _ds.getPaymentsForMonth(monthYear);
     final existingIds = existing.map((e) => e.studentId).toSet();
     final plans = {for (final p in await _ds.getAllPlans()) p.id: p};
+    final families = {for (final f in await _ds.getAllFamilies()) f.id: f};
+    final shares = computeMonthFamilyShares(
+      activeStudents: activeStudents,
+      monthYear: monthYear,
+      plans: plans,
+      families: families,
+    );
     var created = 0;
 
     for (final student in activeStudents) {
       if (existingIds.contains(student.id)) continue;
       final joinMonth = MonthYearHelper.fromDate(student.createdAt);
       if (joinMonth.compareTo(monthYear) > 0) continue;
-      if (_hasMissingPlan(student, plans)) continue;
-      final insertedId = await _insertStudentBill(student, monthYear, plans);
-      if (insertedId > 0) created++;
+      if (FamilyBillingCalculator.hasMissingPlan(student, plans)) continue;
+      final id = await _insertStudentBill(
+        student,
+        monthYear,
+        plans,
+        shares[student.id] ?? 0,
+      );
+      if (id > 0) created++;
     }
     return created;
   }
@@ -51,13 +63,22 @@ class PaymentsBillingRunner {
       return const Err(NotFoundFailure('الطالب غير موجود'));
     }
     final plans = {for (final p in await _ds.getAllPlans()) p.id: p};
-    if (_hasMissingPlan(student, plans)) {
+    if (FamilyBillingCalculator.hasMissingPlan(student, plans)) {
       return const Err(
         ValidationFailure('يجب تعيين باقة للطالب قبل إنشاء فاتورة'),
       );
     }
-    final insertedId = await _insertStudentBill(student, monthYear, plans);
-    if (insertedId <= 0) {
+    final familyShare = student.familyId == null
+        ? 0.0
+        : computeMonthFamilyShares(
+                activeStudents: await _ds.getActiveStudents(),
+                monthYear: monthYear,
+                plans: plans,
+                families: {for (final f in await _ds.getAllFamilies()) f.id: f},
+              )[student.id] ??
+              0.0;
+    final id = await _insertStudentBill(student, monthYear, plans, familyShare);
+    if (id <= 0) {
       return const Err(ConflictFailure('توجد فاتورة مسجلة لهذا الشهر بالفعل'));
     }
     final created = await _ds.getPaymentByStudentAndMonth(
@@ -69,39 +90,30 @@ class PaymentsBillingRunner {
         : Success(PaymentMapper.toPaymentEntity(created));
   }
 
-  bool _hasMissingPlan(StudentRow student, Map<int, PaymentPlanRow> plans) =>
-      FeeType.fromValue(student.feeType) == FeeType.plan &&
-      (student.planId == null || !plans.containsKey(student.planId));
-
   Future<int> _insertStudentBill(
     StudentRow student,
     String monthYear,
     Map<int, PaymentPlanRow> plans,
-  ) {
-    final billing = BillingCalculator.calculateInitial(
-      feeType: FeeType.fromValue(student.feeType),
-      planAmount: student.planId == null
-          ? null
-          : plans[student.planId!]?.defaultAmount,
-      customAmount: student.customAmount,
-      discountType: DiscountType.fromValue(student.discountType),
-      discountValue: student.discountValue,
-    );
-    return _ds.insertPayment(
-      PaymentMapper.toInsertCompanion(
-        studentId: student.id,
-        monthYear: monthYear,
-        billing: billing,
+    double familyDiscountShare,
+  ) => _ds.insertPayment(
+    PaymentMapper.toInsertCompanion(
+      studentId: student.id,
+      monthYear: monthYear,
+      billing: FamilyBillingCalculator.calculateStudent(
+        student: student,
+        plans: plans,
+        familyDiscountShare: familyDiscountShare,
       ),
-    );
-  }
+    ),
+  );
 
   Future<List<MonthlyPaymentRow>> getFamilyPayments({
     required int familyId,
     required String monthYear,
   }) async {
-    final members = await _ds.getFamilyMembers(familyId);
-    final ids = members.map((m) => m.id).toList();
+    final ids = (await _ds.getFamilyMembers(familyId))
+        .map((m) => m.id)
+        .toList();
     return _ds.getPaymentsForStudentsAndMonth(
       studentIds: ids,
       monthYear: monthYear,
@@ -112,13 +124,14 @@ class PaymentsBillingRunner {
     Future<List<MonthlyPaymentRow>> Function() load,
   ) async {
     final payments = await load();
-    final ids = payments.map((p) => p.id).toList();
     return PaymentSummaryBuilder.buildSummaries(
       payments: payments,
       students: await _ds.getAllStudents(),
       schedules: await _ds.getAllSchedules(),
       families: await _ds.getAllFamilies(),
-      transactions: await _ds.getTransactionsForPayments(ids),
+      transactions: await _ds.getTransactionsForPayments(
+        payments.map((p) => p.id).toList(),
+      ),
     );
   }
 

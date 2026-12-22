@@ -1,4 +1,5 @@
 import '../../../../core/errors/result.dart';
+import '../../../students/domain/entities/student_enums.dart';
 import '../entities/family.dart';
 import '../entities/family_with_members.dart';
 
@@ -12,6 +13,8 @@ abstract class FamiliesRepository {
     required String parentPhone,
     String? alternativePhone,
     String? relationship,
+    DiscountType? discountType,
+    double? discountValue,
     String? notes,
   });
 

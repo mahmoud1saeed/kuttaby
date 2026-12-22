@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:get_it/get_it.dart';
 
 import '../../features/finance/presentation/cubit/finance_cubit.dart';
+import '../../features/students/domain/usecases/get_students_usecase.dart';
 import '../../features/payments/data/datasources/payments_local_datasource.dart';
 import '../../features/payments/data/repositories/payments_repository_impl.dart';
 import '../../features/payments/domain/repositories/payments_repository.dart';
@@ -66,14 +68,28 @@ void registerPaymentsAndFinanceDependencies(GetIt sl) {
         undoBulkPayment: sl(),
       ),
     )
-    ..registerFactory(
-      () => FinanceCubit(
+    ..registerFactory(() {
+      final db = sl<AppDatabase>();
+      return FinanceCubit(
         getMonthOverview: sl(),
         getMonthPayments: sl(),
         recordPayment: sl(),
         deleteTransaction: sl(),
         setMonthlyExemption: sl(),
         undoBulkPayment: sl(),
-      ),
-    );
+        getStudents: sl<GetStudentsUseCase>(),
+        changesStream: db
+            .tableUpdates(
+              TableUpdateQuery.onAllTables([
+                db.studentsTable,
+                db.familiesTable,
+                db.paymentPlansTable,
+                db.monthlyPaymentsTable,
+                db.paymentTransactionsTable,
+                db.expensesTable,
+              ]),
+            )
+            .map((_) {}),
+      );
+    });
 }

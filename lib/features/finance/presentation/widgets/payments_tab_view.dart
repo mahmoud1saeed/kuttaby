@@ -11,6 +11,7 @@ import '../cubit/finance_state.dart';
 import 'monthly_payment_card.dart';
 import 'payment_status_filter_chips.dart';
 import 'payment_transactions_sheet.dart';
+import 'unassigned_plan_students_banner.dart';
 
 class PaymentsTabView extends StatelessWidget {
   const PaymentsTabView({required this.state, super.key});
@@ -65,6 +66,8 @@ class PaymentsTabView extends StatelessWidget {
           overview: state.overview,
           onSelected: context.read<FinanceCubit>().setStatusFilter,
         ),
+        if (state.unassignedStudents.isNotEmpty)
+          UnassignedPlanStudentsBanner(students: state.unassignedStudents),
         const SizedBox(height: 6),
         Expanded(
           child: items.isEmpty

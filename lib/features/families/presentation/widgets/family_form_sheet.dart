@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../students/domain/entities/student_enums.dart';
 import '../../domain/entities/family.dart';
 import 'family_form_fields.dart';
 
@@ -8,6 +9,8 @@ typedef FamilyFormSubmit = Future<String?> Function({
   required String parentPhone,
   String? alternativePhone,
   String? relationship,
+  DiscountType? discountType,
+  double? discountValue,
   String? notes,
 });
 
@@ -31,7 +34,9 @@ class _FamilyFormSheetState extends State<FamilyFormSheet> {
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _altPhoneCtrl;
   late final TextEditingController _relationCtrl;
+  late final TextEditingController _discountCtrl;
   late final TextEditingController _notesCtrl;
+  DiscountType? _discountType;
   bool _saving = false;
   String? _error;
 
@@ -43,6 +48,10 @@ class _FamilyFormSheetState extends State<FamilyFormSheet> {
     _phoneCtrl = TextEditingController(text: f?.parentPhone ?? '');
     _altPhoneCtrl = TextEditingController(text: f?.alternativePhone ?? '');
     _relationCtrl = TextEditingController(text: f?.relationship ?? '');
+    _discountType = f?.discountType;
+    _discountCtrl = TextEditingController(
+      text: f?.discountValue?.toString() ?? '',
+    );
     _notesCtrl = TextEditingController(text: f?.notes ?? '');
   }
 
@@ -52,12 +61,16 @@ class _FamilyFormSheetState extends State<FamilyFormSheet> {
     _phoneCtrl.dispose();
     _altPhoneCtrl.dispose();
     _relationCtrl.dispose();
+    _discountCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final discountVal = _discountType == null
+        ? null
+        : double.tryParse(_discountCtrl.text.trim());
     setState(() {
       _saving = true;
       _error = null;
@@ -67,6 +80,8 @@ class _FamilyFormSheetState extends State<FamilyFormSheet> {
       parentPhone: _phoneCtrl.text,
       alternativePhone: _altPhoneCtrl.text,
       relationship: _relationCtrl.text,
+      discountType: _discountType,
+      discountValue: discountVal,
       notes: _notesCtrl.text,
     );
     if (!mounted) return;
@@ -104,6 +119,9 @@ class _FamilyFormSheetState extends State<FamilyFormSheet> {
                 altPhoneController: _altPhoneCtrl,
                 relationController: _relationCtrl,
                 notesController: _notesCtrl,
+                discountType: _discountType,
+                discountValueController: _discountCtrl,
+                onDiscountTypeChanged: (v) => setState(() => _discountType = v),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),

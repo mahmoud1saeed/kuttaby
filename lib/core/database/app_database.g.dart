@@ -583,6 +583,28 @@ class $FamiliesTableTable extends FamiliesTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _discountTypeMeta = const VerificationMeta(
+    'discountType',
+  );
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+    'discount_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _discountValueMeta = const VerificationMeta(
+    'discountValue',
+  );
+  @override
+  late final GeneratedColumn<double> discountValue = GeneratedColumn<double>(
+    'discount_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -611,6 +633,8 @@ class $FamiliesTableTable extends FamiliesTable
     parentPhone,
     alternativePhone,
     relationship,
+    discountType,
+    discountValue,
     notes,
     createdAt,
   ];
@@ -666,6 +690,24 @@ class $FamiliesTableTable extends FamiliesTable
         ),
       );
     }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+        _discountTypeMeta,
+        discountType.isAcceptableOrUnknown(
+          data['discount_type']!,
+          _discountTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discount_value')) {
+      context.handle(
+        _discountValueMeta,
+        discountValue.isAcceptableOrUnknown(
+          data['discount_value']!,
+          _discountValueMeta,
+        ),
+      );
+    }
     if (data.containsKey('notes')) {
       context.handle(
         _notesMeta,
@@ -707,6 +749,14 @@ class $FamiliesTableTable extends FamiliesTable
         DriftSqlType.string,
         data['${effectivePrefix}relationship'],
       ),
+      discountType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discount_type'],
+      ),
+      discountValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}discount_value'],
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -730,6 +780,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
   final String parentPhone;
   final String? alternativePhone;
   final String? relationship;
+  final String? discountType;
+  final double? discountValue;
   final String? notes;
   final DateTime createdAt;
   const FamilyRow({
@@ -738,6 +790,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
     required this.parentPhone,
     this.alternativePhone,
     this.relationship,
+    this.discountType,
+    this.discountValue,
     this.notes,
     required this.createdAt,
   });
@@ -752,6 +806,12 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
     }
     if (!nullToAbsent || relationship != null) {
       map['relationship'] = Variable<String>(relationship);
+    }
+    if (!nullToAbsent || discountType != null) {
+      map['discount_type'] = Variable<String>(discountType);
+    }
+    if (!nullToAbsent || discountValue != null) {
+      map['discount_value'] = Variable<double>(discountValue);
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -771,6 +831,12 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
       relationship: relationship == null && nullToAbsent
           ? const Value.absent()
           : Value(relationship),
+      discountType: discountType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discountType),
+      discountValue: discountValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discountValue),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -789,6 +855,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
       parentPhone: serializer.fromJson<String>(json['parentPhone']),
       alternativePhone: serializer.fromJson<String?>(json['alternativePhone']),
       relationship: serializer.fromJson<String?>(json['relationship']),
+      discountType: serializer.fromJson<String?>(json['discountType']),
+      discountValue: serializer.fromJson<double?>(json['discountValue']),
       notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -802,6 +870,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
       'parentPhone': serializer.toJson<String>(parentPhone),
       'alternativePhone': serializer.toJson<String?>(alternativePhone),
       'relationship': serializer.toJson<String?>(relationship),
+      'discountType': serializer.toJson<String?>(discountType),
+      'discountValue': serializer.toJson<double?>(discountValue),
       'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -813,6 +883,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
     String? parentPhone,
     Value<String?> alternativePhone = const Value.absent(),
     Value<String?> relationship = const Value.absent(),
+    Value<String?> discountType = const Value.absent(),
+    Value<double?> discountValue = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     DateTime? createdAt,
   }) => FamilyRow(
@@ -823,6 +895,10 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
         ? alternativePhone.value
         : this.alternativePhone,
     relationship: relationship.present ? relationship.value : this.relationship,
+    discountType: discountType.present ? discountType.value : this.discountType,
+    discountValue: discountValue.present
+        ? discountValue.value
+        : this.discountValue,
     notes: notes.present ? notes.value : this.notes,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -841,6 +917,12 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
       relationship: data.relationship.present
           ? data.relationship.value
           : this.relationship,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      discountValue: data.discountValue.present
+          ? data.discountValue.value
+          : this.discountValue,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -854,6 +936,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
           ..write('parentPhone: $parentPhone, ')
           ..write('alternativePhone: $alternativePhone, ')
           ..write('relationship: $relationship, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -867,6 +951,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
     parentPhone,
     alternativePhone,
     relationship,
+    discountType,
+    discountValue,
     notes,
     createdAt,
   );
@@ -879,6 +965,8 @@ class FamilyRow extends DataClass implements Insertable<FamilyRow> {
           other.parentPhone == this.parentPhone &&
           other.alternativePhone == this.alternativePhone &&
           other.relationship == this.relationship &&
+          other.discountType == this.discountType &&
+          other.discountValue == this.discountValue &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt);
 }
@@ -889,6 +977,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
   final Value<String> parentPhone;
   final Value<String?> alternativePhone;
   final Value<String?> relationship;
+  final Value<String?> discountType;
+  final Value<double?> discountValue;
   final Value<String?> notes;
   final Value<DateTime> createdAt;
   const FamiliesTableCompanion({
@@ -897,6 +987,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
     this.parentPhone = const Value.absent(),
     this.alternativePhone = const Value.absent(),
     this.relationship = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -906,6 +998,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
     required String parentPhone,
     this.alternativePhone = const Value.absent(),
     this.relationship = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : parentName = Value(parentName),
@@ -916,6 +1010,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
     Expression<String>? parentPhone,
     Expression<String>? alternativePhone,
     Expression<String>? relationship,
+    Expression<String>? discountType,
+    Expression<double>? discountValue,
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
   }) {
@@ -925,6 +1021,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
       if (parentPhone != null) 'parent_phone': parentPhone,
       if (alternativePhone != null) 'alternative_phone': alternativePhone,
       if (relationship != null) 'relationship': relationship,
+      if (discountType != null) 'discount_type': discountType,
+      if (discountValue != null) 'discount_value': discountValue,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -936,6 +1034,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
     Value<String>? parentPhone,
     Value<String?>? alternativePhone,
     Value<String?>? relationship,
+    Value<String?>? discountType,
+    Value<double?>? discountValue,
     Value<String?>? notes,
     Value<DateTime>? createdAt,
   }) {
@@ -945,6 +1045,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
       parentPhone: parentPhone ?? this.parentPhone,
       alternativePhone: alternativePhone ?? this.alternativePhone,
       relationship: relationship ?? this.relationship,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -968,6 +1070,12 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
     if (relationship.present) {
       map['relationship'] = Variable<String>(relationship.value);
     }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (discountValue.present) {
+      map['discount_value'] = Variable<double>(discountValue.value);
+    }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
@@ -985,6 +1093,8 @@ class FamiliesTableCompanion extends UpdateCompanion<FamilyRow> {
           ..write('parentPhone: $parentPhone, ')
           ..write('alternativePhone: $alternativePhone, ')
           ..write('relationship: $relationship, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -6622,6 +6732,8 @@ typedef $$FamiliesTableTableCreateCompanionBuilder =
       required String parentPhone,
       Value<String?> alternativePhone,
       Value<String?> relationship,
+      Value<String?> discountType,
+      Value<double?> discountValue,
       Value<String?> notes,
       Value<DateTime> createdAt,
     });
@@ -6632,6 +6744,8 @@ typedef $$FamiliesTableTableUpdateCompanionBuilder =
       Value<String> parentPhone,
       Value<String?> alternativePhone,
       Value<String?> relationship,
+      Value<String?> discountType,
+      Value<double?> discountValue,
       Value<String?> notes,
       Value<DateTime> createdAt,
     });
@@ -6694,6 +6808,16 @@ class $$FamiliesTableTableFilterComposer
 
   ColumnFilters<String> get relationship => $composableBuilder(
     column: $table.relationship,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get discountValue => $composableBuilder(
+    column: $table.discountValue,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6767,6 +6891,16 @@ class $$FamiliesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get discountValue => $composableBuilder(
+    column: $table.discountValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notes => $composableBuilder(
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
@@ -6807,6 +6941,16 @@ class $$FamiliesTableTableAnnotationComposer
 
   GeneratedColumn<String> get relationship => $composableBuilder(
     column: $table.relationship,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get discountValue => $composableBuilder(
+    column: $table.discountValue,
     builder: (column) => column,
   );
 
@@ -6875,6 +7019,8 @@ class $$FamiliesTableTableTableManager
                 Value<String> parentPhone = const Value.absent(),
                 Value<String?> alternativePhone = const Value.absent(),
                 Value<String?> relationship = const Value.absent(),
+                Value<String?> discountType = const Value.absent(),
+                Value<double?> discountValue = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => FamiliesTableCompanion(
@@ -6883,6 +7029,8 @@ class $$FamiliesTableTableTableManager
                 parentPhone: parentPhone,
                 alternativePhone: alternativePhone,
                 relationship: relationship,
+                discountType: discountType,
+                discountValue: discountValue,
                 notes: notes,
                 createdAt: createdAt,
               ),
@@ -6893,6 +7041,8 @@ class $$FamiliesTableTableTableManager
                 required String parentPhone,
                 Value<String?> alternativePhone = const Value.absent(),
                 Value<String?> relationship = const Value.absent(),
+                Value<String?> discountType = const Value.absent(),
+                Value<double?> discountValue = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => FamiliesTableCompanion.insert(
@@ -6901,6 +7051,8 @@ class $$FamiliesTableTableTableManager
                 parentPhone: parentPhone,
                 alternativePhone: alternativePhone,
                 relationship: relationship,
+                discountType: discountType,
+                discountValue: discountValue,
                 notes: notes,
                 createdAt: createdAt,
               ),

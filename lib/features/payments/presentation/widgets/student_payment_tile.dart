@@ -34,11 +34,33 @@ class StudentPaymentTile extends StatelessWidget {
             PaymentStatusBadge(status: p.status),
           ],
         ),
-        subtitle: Text(
-          p.discountAmount > 0
-              ? 'المطلوب: ${CurrencyFormatter.format(p.requiredAmount)} (بعد خصم ${CurrencyFormatter.format(p.discountAmount)}) • المدفوع: ${CurrencyFormatter.format(p.paidAmount)}'
-              : 'المطلوب: ${CurrencyFormatter.format(p.requiredAmount)} • المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                'المطلوب: ${CurrencyFormatter.format(p.baseAmount)}',
+                if (p.discountAmount > 0)
+                  'الخصم: ${CurrencyFormatter.format(p.discountAmount)}',
+                'المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
+              ].join(' • '),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (p.status != PaymentStatus.exempt)
+              Text(
+                'المتبقي: ${CurrencyFormatter.format(p.remainingAmount)}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: p.hasArrears
+                      ? AppColors.error
+                      : AppColors.textSecondary,
+                  fontWeight: p.hasArrears ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

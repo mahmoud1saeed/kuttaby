@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../students/domain/entities/student_enums.dart';
 import '../../domain/entities/family.dart';
 import '../../domain/entities/family_with_members.dart';
 
@@ -12,6 +13,8 @@ abstract final class FamilyMapper {
       parentPhone: row.parentPhone,
       alternativePhone: row.alternativePhone,
       relationship: row.relationship,
+      discountType: DiscountType.fromValue(row.discountType),
+      discountValue: row.discountValue,
       notes: row.notes,
       createdAt: row.createdAt,
     );
@@ -76,6 +79,8 @@ abstract final class FamilyMapper {
     required String parentPhone,
     String? alternativePhone,
     String? relationship,
+    DiscountType? discountType,
+    double? discountValue,
     String? notes,
   }) {
     return FamiliesTableCompanion.insert(
@@ -83,6 +88,8 @@ abstract final class FamilyMapper {
       parentPhone: parentPhone,
       alternativePhone: Value(alternativePhone),
       relationship: Value(relationship),
+      discountType: Value(discountType?.value),
+      discountValue: Value(discountValue),
       notes: Value(notes),
     );
   }
@@ -94,6 +101,8 @@ abstract final class FamilyMapper {
       parentPhone: Value(family.parentPhone),
       alternativePhone: Value(family.alternativePhone),
       relationship: Value(family.relationship),
+      discountType: Value(family.discountType?.value),
+      discountValue: Value(family.discountValue),
       notes: Value(family.notes),
       createdAt: Value(family.createdAt),
     );

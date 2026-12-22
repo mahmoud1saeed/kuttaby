@@ -47,6 +47,7 @@ class StudentListCard extends StatelessWidget {
             Text(
               [
                 scheduleName,
+                if (student.isActive && student.isMissingPlan) 'بدون باقة',
                 if (student.phone?.isNotEmpty ?? false) student.phone!,
                 if (!student.isActive) 'مؤرشف',
               ].join(' • '),

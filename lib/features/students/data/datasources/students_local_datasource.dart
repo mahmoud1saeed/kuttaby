@@ -112,6 +112,8 @@ class StudentsLocalDataSource {
         updated: student,
         paymentsDao: paymentsDao,
         plansDao: plansDao,
+        familiesDao: _familiesDao,
+        studentsDao: _studentsDao,
       );
     }
     return ok;

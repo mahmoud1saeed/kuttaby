@@ -15,6 +15,10 @@ class UpdateFamilyUseCase {
     if (family.parentPhone.trim().isEmpty) {
       return const Err(ValidationFailure('رقم هاتف ولي الأمر مطلوب'));
     }
+    if (family.discountType != null &&
+        (family.discountValue == null || family.discountValue! < 0)) {
+      return const Err(ValidationFailure('أدخل قيمة خصم صحيحة'));
+    }
 
     return _repository.updateFamily(
       family.copyWith(
@@ -22,6 +26,7 @@ class UpdateFamilyUseCase {
         parentPhone: family.parentPhone.trim(),
         alternativePhone: _nullIfEmpty(family.alternativePhone),
         relationship: _nullIfEmpty(family.relationship),
+        clearDiscount: family.discountType == null,
         notes: _nullIfEmpty(family.notes),
       ),
     );

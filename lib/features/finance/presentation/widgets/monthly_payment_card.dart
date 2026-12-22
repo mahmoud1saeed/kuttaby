@@ -62,18 +62,25 @@ class MonthlyPaymentCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      p.discountAmount > 0
-                          ? 'المطلوب ${CurrencyFormatter.format(p.requiredAmount)} (خصم ${CurrencyFormatter.format(p.discountAmount)}) • مدفوع ${CurrencyFormatter.format(p.paidAmount)}'
-                          : 'المطلوب ${CurrencyFormatter.format(p.requiredAmount)} • مدفوع ${CurrencyFormatter.format(p.paidAmount)}',
+                      [
+                        'المطلوب: ${CurrencyFormatter.format(p.baseAmount)}',
+                        if (p.discountAmount > 0)
+                          'الخصم: ${CurrencyFormatter.format(p.discountAmount)}',
+                        'المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
+                      ].join(' • '),
                       style: const TextStyle(fontSize: 12),
                     ),
-                    if (p.hasArrears)
+                    if (p.status != PaymentStatus.exempt)
                       Text(
-                        'متبقي: ${CurrencyFormatter.format(p.remainingAmount)}',
-                        style: const TextStyle(
+                        'المتبقي: ${CurrencyFormatter.format(p.remainingAmount)}',
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.error,
-                          fontWeight: FontWeight.w700,
+                          color: p.hasArrears
+                              ? AppColors.error
+                              : AppColors.textSecondary,
+                          fontWeight: p.hasArrears
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
                   ],

@@ -79,7 +79,7 @@ void main() {
     expect(students.first.name, 'خالد');
 
     final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(versionRow.read<int>('user_version'), 5);
+    expect(versionRow.read<int>('user_version'), 6);
 
     final insertedId = await db.studentAchievementsDao.insertAchievement(
       StudentAchievementsTableCompanion.insert(

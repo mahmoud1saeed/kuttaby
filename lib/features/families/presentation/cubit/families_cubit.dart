@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/result.dart';
+import '../../../students/domain/entities/student_enums.dart';
 import '../../domain/entities/family.dart';
 import '../../domain/usecases/assign_student_to_family_usecase.dart';
 import '../../domain/usecases/create_family_usecase.dart';
@@ -97,6 +98,8 @@ class FamiliesCubit extends Cubit<FamiliesState> {
     required String parentPhone,
     String? alternativePhone,
     String? relationship,
+    DiscountType? discountType,
+    double? discountValue,
     String? notes,
   }) => _run(
     _createFamily(
@@ -104,6 +107,8 @@ class FamiliesCubit extends Cubit<FamiliesState> {
       parentPhone: parentPhone,
       alternativePhone: alternativePhone,
       relationship: relationship,
+      discountType: discountType,
+      discountValue: discountValue,
       notes: notes,
     ),
   );

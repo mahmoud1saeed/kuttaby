@@ -1,7 +1,10 @@
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/daos/families_dao.dart';
 import '../../../../core/database/daos/monthly_payments_dao.dart';
 import '../../../../core/database/daos/payment_plans_dao.dart';
+import '../../../../core/database/daos/students_dao.dart';
 import '../../../../core/utils/month_year_helper.dart';
+import '../../../payments/data/mappers/family_billing_calculator.dart';
 import '../../../payments/data/mappers/payment_mapper.dart';
 import '../../../payments/domain/entities/billing_calculator.dart';
 import '../../../payments/domain/entities/payment_status.dart';
@@ -12,6 +15,7 @@ abstract final class StudentBillingSync {
   static bool feeFieldsChanged(StudentRow prev, Student next) =>
       prev.feeType != next.feeType.value ||
       prev.planId != next.planId ||
+      prev.familyId != next.familyId ||
       prev.customAmount != next.customAmount ||
       prev.discountType != next.discountType?.value ||
       prev.discountValue != next.discountValue;
@@ -26,6 +30,8 @@ abstract final class StudentBillingSync {
     required Student updated,
     required MonthlyPaymentsDao paymentsDao,
     required PaymentPlansDao plansDao,
+    FamiliesDao? familiesDao,
+    StudentsDao? studentsDao,
   }) async {
     final currentMonth = MonthYearHelper.current();
     final existing = await paymentsDao.getPaymentByStudentAndMonth(
@@ -68,15 +74,29 @@ abstract final class StudentBillingSync {
           billing: billing,
         ),
       );
-      return;
+    } else {
+      await paymentsDao.updatePaymentBilling(
+        id: existing.id,
+        baseAmount: billing.baseAmount,
+        discountAmount: billing.discountAmount,
+        requiredAmount: billing.requiredAmount,
+        status: billing.initialStatus.value,
+      );
     }
 
-    await paymentsDao.updatePaymentBilling(
-      id: existing.id,
-      baseAmount: billing.baseAmount,
-      discountAmount: billing.discountAmount,
-      requiredAmount: billing.requiredAmount,
-      status: billing.initialStatus.value,
-    );
+    if (familiesDao == null || studentsDao == null) return;
+    final familyIds = <int>{
+      if (previous.familyId != null) previous.familyId!,
+      if (updated.familyId != null) updated.familyId!,
+    };
+    for (final fId in familyIds) {
+      await FamilyBillingCalculator.syncFamilyCurrentMonth(
+        familyId: fId,
+        familiesDao: familiesDao,
+        studentsDao: studentsDao,
+        paymentsDao: paymentsDao,
+        plansDao: plansDao,
+      );
+    }
   }
 }

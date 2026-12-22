@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/errors/result.dart';
+import '../../../students/domain/entities/student_enums.dart';
 import '../../domain/entities/family.dart';
 import '../../domain/entities/family_with_members.dart';
 import '../../domain/repositories/families_repository.dart';
@@ -62,6 +63,8 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
     required String parentPhone,
     String? alternativePhone,
     String? relationship,
+    DiscountType? discountType,
+    double? discountValue,
     String? notes,
   }) async {
     try {
@@ -71,6 +74,8 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
           parentPhone: parentPhone,
           alternativePhone: alternativePhone,
           relationship: relationship,
+          discountType: discountType,
+          discountValue: discountValue,
           notes: notes,
         ),
       );
@@ -85,7 +90,8 @@ class FamiliesRepositoryImpl implements FamiliesRepository {
   @override
   Future<Result<Family>> updateFamily(Family family) async {
     try {
-      final ok = await _localDataSource.updateFamily(
+      final ok = await _localDataSource.updateFamilyAndSyncCurrentBills(
+        family.id,
         FamilyMapper.toUpdateCompanion(family),
       );
       return ok

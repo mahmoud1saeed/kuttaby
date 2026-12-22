@@ -60,7 +60,7 @@ class StudentProfileHeaderCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         student.isActive
-                            ? '${profile.scheduleName} • ${student.feeType.labelAr}'
+                            ? '${profile.scheduleName} • ${student.feeLabelAr}'
                             : '${profile.scheduleName} • مؤرشف',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,

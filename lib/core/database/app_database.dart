@@ -63,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? openKuttabDatabaseConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -86,6 +86,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.alterTable(TableMigration(studentsTable));
+      }
+      if (from < 6) {
+        await m.addColumn(familiesTable, familiesTable.discountType);
+        await m.addColumn(familiesTable, familiesTable.discountValue);
       }
     },
     beforeOpen: (details) async {

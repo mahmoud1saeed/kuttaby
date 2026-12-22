@@ -37,6 +37,10 @@ class Student extends Equatable {
   final DateTime createdAt;
   final DateTime? archivedAt;
 
+  bool get isMissingPlan => feeType == FeeType.plan && planId == null;
+
+  String get feeLabelAr => isMissingPlan ? 'بدون باقة' : feeType.labelAr;
+
   Student copyWith({
     int? id,
     String? name,

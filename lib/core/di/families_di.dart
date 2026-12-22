@@ -18,7 +18,12 @@ import '../database/app_database.dart';
 void registerFamiliesDependencies(GetIt sl) {
   sl
     ..registerLazySingleton<FamiliesLocalDataSource>(
-      () => FamiliesLocalDataSource(sl<AppDatabase>().familiesDao),
+      () => FamiliesLocalDataSource(
+        sl<AppDatabase>().familiesDao,
+        sl<AppDatabase>().studentsDao,
+        sl<AppDatabase>().monthlyPaymentsDao,
+        sl<AppDatabase>().paymentPlansDao,
+      ),
     )
     ..registerLazySingleton<FamiliesRepository>(
       () => FamiliesRepositoryImpl(sl(), sl()),

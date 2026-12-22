@@ -32,6 +32,8 @@ class FamilyDetailPage extends StatelessWidget {
               required parentPhone,
               alternativePhone,
               relationship,
+              discountType,
+              discountValue,
               notes,
             }) => cubit.updateFamily(
               family.copyWith(
@@ -39,6 +41,9 @@ class FamilyDetailPage extends StatelessWidget {
                 parentPhone: parentPhone,
                 alternativePhone: alternativePhone,
                 relationship: relationship,
+                discountType: discountType,
+                discountValue: discountValue,
+                clearDiscount: discountType == null,
                 notes: notes,
               ),
             ),
