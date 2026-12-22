@@ -9,9 +9,24 @@ import 'package:kuttaby/features/attendance/domain/entities/attendance_enums.dar
 void main() {
   late AppDatabase db;
   late AttendanceRepositoryImpl repo;
-  late int scheduleId;
-  late int s1;
-  late int s2;
+  late int scheduleId, s1, s2;
+
+  Future<void> save(String d, Map<int, AttendanceStatus> statuses) =>
+      repo.saveSessionAttendance(
+        scheduleId: scheduleId,
+        date: d,
+        statusesByStudentId: statuses,
+      );
+
+  Future<int> addStudent(String name, DateTime created, {int? famId}) =>
+      db.studentsDao.insertStudent(
+        StudentsTableCompanion.insert(
+          name: name,
+          scheduleId: Value(scheduleId),
+          familyId: Value(famId),
+          createdAt: Value(created),
+        ),
+      );
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -40,19 +55,8 @@ void main() {
         parentPhone: '01234567890',
       ),
     );
-    s1 = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(
-        name: 'عمر',
-        scheduleId: Value(scheduleId),
-        familyId: Value(familyId),
-      ),
-    );
-    s2 = await db.studentsDao.insertStudent(
-      StudentsTableCompanion.insert(
-        name: 'خالد',
-        scheduleId: Value(scheduleId),
-      ),
-    );
+    s1 = await addStudent('عمر', DateTime(2026, 12, 1), famId: familyId);
+    s2 = await addStudent('خالد', DateTime(2026, 12, 1));
   });
 
   tearDown(() async => db.close());
@@ -69,24 +73,16 @@ void main() {
         isTrue,
       );
 
-      await repo.saveSessionAttendance(
-        scheduleId: scheduleId,
-        date: '2026-12-01',
-        statusesByStudentId: {
-          s1: AttendanceStatus.absent,
-          s2: AttendanceStatus.present,
-        },
-      );
+      await save('2026-12-01', {
+        s1: AttendanceStatus.absent,
+        s2: AttendanceStatus.present,
+      });
 
       // Edit past session without duplicating session/records.
-      await repo.saveSessionAttendance(
-        scheduleId: scheduleId,
-        date: '2026-12-01',
-        statusesByStudentId: {
-          s1: AttendanceStatus.excused,
-          s2: AttendanceStatus.present,
-        },
-      );
+      await save('2026-12-01', {
+        s1: AttendanceStatus.excused,
+        s2: AttendanceStatus.present,
+      });
 
       final updated = (await repo.getSessionAttendance(
         scheduleId: scheduleId,
@@ -102,14 +98,10 @@ void main() {
 
   test('canceled sessions excluded from alerts and monthly summary', () async {
     for (final date in ['2026-12-01', '2026-12-02', '2026-12-03']) {
-      await repo.saveSessionAttendance(
-        scheduleId: scheduleId,
-        date: date,
-        statusesByStudentId: {
-          s1: AttendanceStatus.absent,
-          s2: AttendanceStatus.present,
-        },
-      );
+      await save(date, {
+        s1: AttendanceStatus.absent,
+        s2: AttendanceStatus.present,
+      });
     }
 
     var alerts = (await repo.getAbsenceAlerts(threshold: 3)).dataOrNull!;
@@ -131,5 +123,18 @@ void main() {
       monthYear: '2026-12',
     )).dataOrNull!;
     expect(summary.absentCount, 2);
+  });
+
+  test('filters by join date unless a record already exists', () async {
+    final s3 = await addStudent('يوسف', DateTime(2026, 12, 10));
+    Future<Iterable<int>> idsOn(String d) async =>
+        (await repo.getSessionAttendance(
+          scheduleId: scheduleId,
+          date: d,
+        )).dataOrNull!.entries.map((e) => e.studentId);
+    expect(await idsOn('2026-12-05'), unorderedEquals([s1, s2]));
+    expect(await idsOn('2026-12-10'), unorderedEquals([s1, s2, s3]));
+    await save('2026-12-05', {s3: AttendanceStatus.present});
+    expect(await idsOn('2026-12-05'), unorderedEquals([s1, s2, s3]));
   });
 }

@@ -61,6 +61,9 @@ class AttendancePage extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(err ?? 'تم حفظ الحضور بنجاح')));
+    if (err == null) {
+      context.pop();
+    }
   }
 
   @override

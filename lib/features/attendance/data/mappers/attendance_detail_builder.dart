@@ -1,10 +1,11 @@
 import '../../../../core/database/app_database.dart';
+import '../../../../core/utils/month_year_helper.dart';
 import '../../domain/entities/absence_alert.dart';
 import '../../domain/entities/attendance_enums.dart';
 import '../../domain/entities/session_attendance_detail.dart';
 import '../../domain/entities/student_attendance_summary.dart';
-import '../../domain/services/consecutive_absence_calculator.dart';
 import '../datasources/attendance_local_datasource.dart';
+import 'absence_alerts_builder.dart';
 import 'attendance_mapper.dart';
 
 abstract final class AttendanceDetailBuilder {
@@ -74,7 +75,10 @@ abstract final class AttendanceDetailBuilder {
 
     for (final student in scheduleStudents) {
       final hasSaved = savedByStudent.containsKey(student.id);
-      if (!student.isActive && !hasSaved) continue;
+      final joinedDate = MonthYearHelper.dateToIso(student.createdAt.toLocal());
+      if (!hasSaved && (!student.isActive || joinedDate.compareTo(date) > 0)) {
+        continue;
+      }
       includedIds.add(student.id);
       entries.add(
         SessionAttendanceEntry(
@@ -119,31 +123,12 @@ abstract final class AttendanceDetailBuilder {
     required List<SessionRow> sessions,
     required List<AttendanceRecordRow> records,
     required int threshold,
-  }) {
-    final scheduleNames = {for (final s in schedules) s.id: s.name};
-    final familyPhones = {for (final f in families) f.id: f.parentPhone};
-
-    final refs = students.map((s) {
-      final ownPhone = s.phone?.trim();
-      final phone = (ownPhone != null && ownPhone.isNotEmpty)
-          ? ownPhone
-          : (s.familyId == null ? null : familyPhones[s.familyId!]);
-      return StudentContactRef(
-        id: s.id,
-        name: s.name,
-        scheduleName: s.scheduleId == null
-            ? 'بدون ميعاد'
-            : (scheduleNames[s.scheduleId!] ?? ''),
-        isActive: s.isActive,
-        phone: phone,
-      );
-    }).toList();
-
-    return ConsecutiveAbsenceCalculator.computeAlerts(
-      students: refs,
-      sessions: sessions.map(AttendanceMapper.sessionFromRow).toList(),
-      records: records.map(AttendanceMapper.recordFromRow).toList(),
-      threshold: threshold,
-    );
-  }
+  }) => AbsenceAlertsBuilder.build(
+    students: students,
+    schedules: schedules,
+    families: families,
+    sessions: sessions,
+    records: records,
+    threshold: threshold,
+  );
 }
