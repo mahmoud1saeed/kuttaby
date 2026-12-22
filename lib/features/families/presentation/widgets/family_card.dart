@@ -76,8 +76,8 @@ class FamilyCard extends StatelessWidget {
                         ),
                   ),
                   Chip(
-                    label: Text('${item.members.length} أبناء'),
-                    backgroundColor: AppColors.secondaryLight,
+                    label: Text('${item.members.length} أبناء', style: TextStyle(color: AppColors.primaryLight),),
+                    backgroundColor: AppColors.darkSecondaryContainer,
                     side: BorderSide.none,
                   ),
                 ],
@@ -92,9 +92,9 @@ class FamilyCard extends StatelessWidget {
                         (m) => Chip(
                           label: Text(
                             '${m.studentName} (${m.scheduleName})',
-                            style: const TextStyle(fontSize: 12),
+                            style: const TextStyle(fontSize: 12, color: AppColors.primaryLight),
                           ),
-                          backgroundColor: AppColors.surfaceMuted,
+                          backgroundColor: AppColors.darkSecondaryContainer,
                           side: BorderSide.none,
                         ),
                       )
