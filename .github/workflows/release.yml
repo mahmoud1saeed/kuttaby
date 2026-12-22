@@ -33,7 +33,7 @@ jobs:
 
       - name: Analyze code
         run: flutter analyze --no-fatal-infos
-        
+
       - name: Run tests
         run: flutter test
 
@@ -48,7 +48,7 @@ jobs:
       - name: Build release APK
         env:
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
-        run: flutter build apk --release --target-platform android-arm64 --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+        run: flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Rename release APK
         run: mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/kuttaby-${GITHUB_REF_NAME}.apk"
