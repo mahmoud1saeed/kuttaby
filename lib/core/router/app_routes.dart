@@ -5,12 +5,6 @@ abstract final class AppRoutes {
   static const String dashboardName = 'dashboard';
   static const String dashboardPath = '/dashboard';
 
-  static const String attendanceName = 'attendance';
-  static const String attendancePath = 'attendance/:scheduleId';
-
-  static const String pastSessionsName = 'pastSessions';
-  static const String pastSessionsPath = 'sessions';
-
   static const String studentsName = 'students';
   static const String studentsPath = '/students';
 

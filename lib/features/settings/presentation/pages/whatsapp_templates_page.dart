@@ -13,6 +13,9 @@ class WhatsappTemplatesPage extends StatefulWidget {
 }
 
 class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
+  static final _visibleTypes = WhatsAppTemplateType.values
+      .where((t) => t != WhatsAppTemplateType.absenceNotice)
+      .toList();
   final Map<WhatsAppTemplateType, TextEditingController> _controllers = {};
   bool _initialized = false;
   bool _saving = false;
@@ -20,7 +23,7 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
   @override
   void initState() {
     super.initState();
-    for (final type in WhatsAppTemplateType.values) {
+    for (final type in _visibleTypes) {
       _controllers[type] = TextEditingController();
     }
     _syncFromCubit();
@@ -37,7 +40,7 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
   }
 
   void _applyToControllers(WhatsAppTemplates templates) {
-    for (final type in WhatsAppTemplateType.values) {
+    for (final type in _visibleTypes) {
       _controllers[type]!.text = templates.byType(type);
     }
   }
@@ -50,51 +53,43 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
     super.dispose();
   }
 
+  WhatsAppTemplates get _currentTemplates =>
+      context.read<SettingsCubit>().state.settings.whatsappTemplates;
+
   Future<void> _persist(WhatsAppTemplates updated, String successMsg) async {
     setState(() => _saving = true);
     final err = await context.read<SettingsCubit>().updateWhatsappTemplates(
       updated,
     );
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
     setState(() => _saving = false);
-    if (err == null) {
-      _applyToControllers(
-        context.read<SettingsCubit>().state.settings.whatsappTemplates,
-      );
-    }
+    if (err == null) _applyToControllers(_currentTemplates);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(err ?? successMsg)));
   }
 
   Future<void> _save() async {
-    var updated = const WhatsAppTemplates();
-    for (final type in WhatsAppTemplateType.values) {
+    var updated = _currentTemplates;
+    for (final type in _visibleTypes) {
       final text = _controllers[type]!.text.trim();
-      if (text.isNotEmpty) {
-        updated = updated.copyWithType(type, text);
-      }
+      if (text.isNotEmpty) updated = updated.copyWithType(type, text);
     }
     await _persist(updated, 'تم حفظ قوالب واتساب بنجاح');
   }
 
   Future<void> _resetSingle(WhatsAppTemplateType type) async {
     final defaultValue = const WhatsAppTemplates().byType(type);
-    final current = context
-        .read<SettingsCubit>()
-        .state
-        .settings
-        .whatsappTemplates;
     await _persist(
-      current.copyWithType(type, defaultValue),
+      _currentTemplates.copyWithType(type, defaultValue),
       'تمت استعادة القالب الافتراضي وحفظه بنجاح',
     );
   }
 
   Future<void> _resetAll() async {
     await _persist(
-      const WhatsAppTemplates(),
+      const WhatsAppTemplates().copyWith(
+        absenceNotice: _currentTemplates.absenceNotice,
+      ),
       'تمت استعادة جميع القوالب الافتراضية وحفظها بنجاح',
     );
   }
@@ -118,7 +113,7 @@ class _WhatsappTemplatesPageState extends State<WhatsappTemplatesPage> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                for (final type in WhatsAppTemplateType.values) ...[
+                for (final type in _visibleTypes) ...[
                   WhatsappTemplateEditorCard(
                     type: type,
                     controller: _controllers[type]!,

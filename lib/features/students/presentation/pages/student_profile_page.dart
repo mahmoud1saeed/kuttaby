@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../attendance/presentation/cubit/student_attendance_cubit.dart';
-import '../../../attendance/presentation/cubit/student_attendance_state.dart';
 import '../../../payments/presentation/cubit/student_payments_cubit.dart';
 import '../../../payments/presentation/cubit/student_payments_state.dart';
 import '../cubit/student_profile_cubit.dart';
@@ -33,10 +31,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     final payments = context.read<StudentPaymentsCubit>();
     if (payments.state.status == StudentPaymentsStatus.initial) {
       payments.loadStudentPayments(widget.studentId);
-    }
-    final attendance = context.read<StudentAttendanceCubit>();
-    if (attendance.state.status == StudentAttendanceStatus.initial) {
-      attendance.loadMonth(studentId: widget.studentId);
     }
   }
 

@@ -6,7 +6,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/update/update_check_tile.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
-import '../widgets/absence_threshold_dialog.dart';
 import '../widgets/backup_confirm_dialogs.dart';
 import '../widgets/edit_kuttab_name_dialog.dart';
 import '../widgets/evaluation_levels_dialog.dart';
@@ -52,16 +51,6 @@ class SettingsPage extends StatelessWidget {
     );
     if (next != null && context.mounted) {
       await _run(context, (c) => c.updateEvaluationLevels(next));
-    }
-  }
-
-  Future<void> _editThreshold(BuildContext context, int current) async {
-    final next = await showDialog<int>(
-      context: context,
-      builder: (_) => AbsenceThresholdDialog(initialThreshold: current),
-    );
-    if (next != null && context.mounted) {
-      await _run(context, (c) => c.updateAbsenceAlertThreshold(next));
     }
   }
 
@@ -111,15 +100,9 @@ class SettingsPage extends StatelessWidget {
               onTap: () => _editLevels(context, s.evaluationLevels),
             ),
             SettingsNavCard(
-              icon: Icons.notifications_active_outlined,
-              title: 'تنبيه الغياب المتتالي',
-              subtitle: 'التنبيه بعد ${s.absenceAlertThreshold} حصص متتالية',
-              onTap: () => _editThreshold(context, s.absenceAlertThreshold),
-            ),
-            SettingsNavCard(
               icon: Icons.chat_outlined,
               title: 'قوالب رسائل واتساب',
-              subtitle: 'تخصيص رسائل الغياب والتذكير والملخص',
+              subtitle: 'تخصيص رسائل التذكير والملخص',
               onTap: () =>
                   _openAndReload(context, AppRoutes.whatsappTemplatesName),
             ),

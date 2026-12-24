@@ -52,7 +52,7 @@ GoRouter createAppRouter() {
         builder: (_, _, navigationShell) =>
             AppShellPage(navigationShell: navigationShell),
         branches: [
-          buildDashboardBranch(rootNavigatorKey),
+          buildDashboardBranch(),
           buildStudentsBranch(rootNavigatorKey),
           StatefulShellBranch(
             routes: [

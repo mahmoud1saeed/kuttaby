@@ -58,7 +58,6 @@ abstract final class WhatsAppActionHelper {
         types ??
         const [
           WhatsAppTemplateType.paymentReminder,
-          WhatsAppTemplateType.absenceNotice,
           WhatsAppTemplateType.monthlySummarySingle,
         ];
     final selected = await showModalBottomSheet<WhatsAppTemplateType>(

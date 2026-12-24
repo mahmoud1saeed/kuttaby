@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/whatsapp_action_helper.dart';
-import '../../../attendance/presentation/cubit/student_attendance_cubit.dart';
 import '../../../payments/presentation/cubit/student_payments_cubit.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/entities/student_profile.dart';
@@ -13,14 +12,9 @@ import 'student_profile_dialogs.dart';
 
 abstract final class StudentProfileActions {
   static Future<void> refreshAll(BuildContext context, int studentId) async {
-    final month = context.read<StudentAttendanceCubit>().state.monthYear;
     await Future.wait([
       context.read<StudentProfileCubit>().loadProfile(studentId),
       context.read<StudentPaymentsCubit>().loadStudentPayments(studentId),
-      context.read<StudentAttendanceCubit>().loadMonth(
-        studentId: studentId,
-        monthYear: month.isEmpty ? null : month,
-      ),
     ]);
   }
 

@@ -5,7 +5,7 @@ class AttendanceDateBar extends StatelessWidget {
     required this.date,
     required this.isCanceled,
     required this.onPickDate,
-    required this.onOpenPastSessions,
+    this.onOpenPastSessions,
     required this.onCancelOrReopen,
     super.key,
   });
@@ -13,7 +13,7 @@ class AttendanceDateBar extends StatelessWidget {
   final String date;
   final bool isCanceled;
   final VoidCallback onPickDate;
-  final VoidCallback onOpenPastSessions;
+  final VoidCallback? onOpenPastSessions;
   final VoidCallback onCancelOrReopen;
 
   @override
@@ -36,11 +36,12 @@ class AttendanceDateBar extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextButton.icon(
-                  onPressed: onOpenPastSessions,
-                  icon: const Icon(Icons.history_rounded, size: 18),
-                  label: const Text('السجل'),
-                ),
+                if (onOpenPastSessions != null)
+                  TextButton.icon(
+                    onPressed: onOpenPastSessions,
+                    icon: const Icon(Icons.history_rounded, size: 18),
+                    label: const Text('السجل'),
+                  ),
                 TextButton.icon(
                   onPressed: onCancelOrReopen,
                   icon: Icon(

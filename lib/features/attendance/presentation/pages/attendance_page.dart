@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/utils/month_year_helper.dart';
 import '../cubit/attendance_cubit.dart';
 import '../cubit/attendance_state.dart';
@@ -80,18 +79,6 @@ class AttendancePage extends StatelessWidget {
                 date: state.date,
                 isCanceled: isCanceled,
                 onPickDate: () => _pickDate(context, state.date),
-                onOpenPastSessions: () async {
-                  final pickedDate = await context.pushNamed<String>(
-                    AppRoutes.pastSessionsName,
-                    pathParameters: {'scheduleId': '$scheduleId'},
-                  );
-                  if (pickedDate != null && context.mounted) {
-                    await context.read<AttendanceCubit>().load(
-                      scheduleId: scheduleId,
-                      date: pickedDate,
-                    );
-                  }
-                },
                 onCancelOrReopen: () => _handleCancelOrReopen(context, state),
               ),
               AttendanceBody(

@@ -46,7 +46,6 @@ void registerSettingsAndDashboardDependencies(GetIt sl) {
         getSchedules: sl(),
         getLatestNotes: sl(),
         getMonthOverview: sl(),
-        getAbsenceAlerts: sl(),
       ),
     );
 }

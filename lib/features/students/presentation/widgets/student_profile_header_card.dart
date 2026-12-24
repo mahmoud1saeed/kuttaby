@@ -108,7 +108,11 @@ class StudentProfileHeaderCard extends StatelessWidget {
                   child: FilledButton.icon(
                     style: pillStyle,
                     onPressed: onTransfer,
-                    icon: Icon(Icons.swap_horiz_rounded, size: 18, color: scheme.primary),
+                    icon: Icon(
+                      Icons.swap_horiz_rounded,
+                      size: 18,
+                      color: scheme.primary,
+                    ),
                     label: const Text('نقل موعد'),
                   ),
                 ),
@@ -118,7 +122,9 @@ class StudentProfileHeaderCard extends StatelessWidget {
                     style: pillStyle,
                     onPressed: onToggleArchive,
                     icon: Icon(
-                      student.isActive ? Icons.archive_outlined : Icons.unarchive_outlined,
+                      student.isActive
+                          ? Icons.archive_outlined
+                          : Icons.unarchive_outlined,
                       size: 18,
                       color: scheme.primary,
                     ),

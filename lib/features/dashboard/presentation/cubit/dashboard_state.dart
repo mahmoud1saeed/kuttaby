@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../attendance/domain/entities/absence_alert.dart';
 import '../../../payments/domain/entities/month_finance_overview.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 import '../../../student_notes/domain/entities/student_note.dart';
@@ -16,7 +15,6 @@ class DashboardState extends Equatable {
     this.activeSchedules = const [],
     this.latestNotes = const [],
     this.studentNames = const {},
-    this.absenceAlerts = const [],
     this.financeOverview,
     this.errorMessage,
   });
@@ -28,7 +26,6 @@ class DashboardState extends Equatable {
   final List<Schedule> activeSchedules;
   final List<StudentNote> latestNotes;
   final Map<int, String> studentNames;
-  final List<AbsenceAlert> absenceAlerts;
   final MonthFinanceOverview? financeOverview;
   final String? errorMessage;
 
@@ -40,7 +37,6 @@ class DashboardState extends Equatable {
     List<Schedule>? activeSchedules,
     List<StudentNote>? latestNotes,
     Map<int, String>? studentNames,
-    List<AbsenceAlert>? absenceAlerts,
     MonthFinanceOverview? financeOverview,
     String? errorMessage,
     bool clearError = false,
@@ -53,7 +49,6 @@ class DashboardState extends Equatable {
       activeSchedules: activeSchedules ?? this.activeSchedules,
       latestNotes: latestNotes ?? this.latestNotes,
       studentNames: studentNames ?? this.studentNames,
-      absenceAlerts: absenceAlerts ?? this.absenceAlerts,
       financeOverview: financeOverview ?? this.financeOverview,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -68,7 +63,6 @@ class DashboardState extends Equatable {
     activeSchedules,
     latestNotes,
     studentNames,
-    absenceAlerts,
     financeOverview,
     errorMessage,
   ];

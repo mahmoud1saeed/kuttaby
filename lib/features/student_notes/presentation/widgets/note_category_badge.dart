@@ -37,10 +37,8 @@ class NoteCategoryBadge extends StatelessWidget {
         const Color(0xFFE5EDF9),
         const Color(0xFF1E4E8C),
       ),
-      NoteCategory.admin || NoteCategory.general => (
-        AppColors.surfaceMuted,
-        AppColors.textSecondary,
-      ),
+      NoteCategory.admin ||
+      NoteCategory.general => (AppColors.surfaceMuted, AppColors.textSecondary),
     };
   }
 
@@ -55,7 +53,11 @@ class NoteCategoryBadge extends StatelessWidget {
       ),
       child: Text(
         category.labelAr,
-        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg),
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: fg,
+        ),
       ),
     );
   }

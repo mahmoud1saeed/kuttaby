@@ -3,14 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../schedules/domain/entities/schedule.dart';
 
 class DashboardTodaySchedules extends StatelessWidget {
-  const DashboardTodaySchedules({
-    required this.schedules,
-    required this.onTakeAttendance,
-    super.key,
-  });
+  const DashboardTodaySchedules({required this.schedules, super.key});
 
   final List<Schedule> schedules;
-  final ValueChanged<Schedule> onTakeAttendance;
 
   @override
   Widget build(BuildContext context) {
@@ -43,43 +38,28 @@ class DashboardTodaySchedules extends StatelessWidget {
             (s) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => onTakeAttendance(s),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.name,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${s.startTime} - ${s.endTime} • ${s.days.join('، ')}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.name,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.chevron_left_rounded,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${s.startTime} - ${s.endTime} • ${s.days.join('، ')}',
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

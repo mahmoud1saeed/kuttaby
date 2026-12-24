@@ -6,7 +6,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../achievements/presentation/cubit/student_achievements_cubit.dart';
 import '../../../achievements/presentation/cubit/student_achievements_state.dart';
 import '../../../achievements/presentation/widgets/student_achievements_section.dart';
-import '../../../attendance/presentation/widgets/student_attendance_section.dart';
 import '../../../payments/presentation/widgets/student_payments_section.dart';
 import '../../../student_notes/presentation/widgets/student_notes_section.dart';
 import '../../../student_progress/presentation/widgets/student_progress_section.dart';
@@ -38,7 +37,7 @@ class StudentProfileBody extends StatefulWidget {
 }
 
 class _StudentProfileBodyState extends State<StudentProfileBody> {
-  static const _tabs = ['التعليم والحضور', 'المدفوعات', 'العائلات والملاحظات'];
+  static const _tabs = ['التعليم', 'المدفوعات', 'العائلات والملاحظات'];
   int _selectedTab = 0;
 
   @override
@@ -91,11 +90,6 @@ class _StudentProfileBodyState extends State<StudentProfileBody> {
                 StudentAchievementsSection(studentId: student.id),
                 const Divider(height: 1),
                 StudentProgressSection(studentId: student.id),
-                const Divider(height: 1),
-                StudentAttendanceSection(
-                  key: ValueKey('student_attendance_${student.id}'),
-                  studentId: student.id,
-                ),
               ],
             ),
             1 => StudentPaymentsSection(

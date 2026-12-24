@@ -50,7 +50,11 @@ class PaymentStatusBadge extends StatelessWidget {
       ),
       child: Text(
         status.labelAr,
-        style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: fg,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

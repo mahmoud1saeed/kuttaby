@@ -33,9 +33,7 @@ class StudentListCard extends StatelessWidget {
               : scheme.surfaceContainerHigh,
           child: Icon(
             Icons.person_rounded,
-            color: student.isActive
-                ? scheme.primary
-                : scheme.onSurfaceVariant,
+            color: student.isActive ? scheme.primary : scheme.onSurfaceVariant,
           ),
         ),
         title: Text(

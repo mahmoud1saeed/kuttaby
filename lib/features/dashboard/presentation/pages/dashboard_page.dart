@@ -6,7 +6,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/update/github_update_service.dart';
 import '../../../../core/update/update_available_dialog.dart';
-import '../../../attendance/presentation/widgets/dashboard_absence_alerts_card.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../widgets/dashboard_latest_notes.dart';
@@ -22,11 +21,27 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   static const _weekdays = [
-    'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+    'الإثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
   ];
   static const _months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
   ];
 
   @override
@@ -91,31 +106,8 @@ class _DashboardPageState extends State<DashboardPage> {
                         familiesCount: state.familiesCount,
                         schedulesCount: state.activeSchedules.length,
                       ),
-                      if (state.absenceAlerts.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        DashboardAbsenceAlertsCard(
-                          alerts: state.absenceAlerts,
-                          onStudentTap: (studentId) => context.pushNamed(
-                            AppRoutes.studentProfileName,
-                            pathParameters: {'studentId': '$studentId'},
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 22),
-                      DashboardTodaySchedules(
-                        schedules: state.activeSchedules,
-                        onTakeAttendance: (schedule) async {
-                          await context.pushNamed(
-                            AppRoutes.attendanceName,
-                            pathParameters: {'scheduleId': '${schedule.id}'},
-                          );
-                          if (context.mounted) {
-                            await context
-                                .read<DashboardCubit>()
-                                .loadDashboard();
-                          }
-                        },
-                      ),
+                      DashboardTodaySchedules(schedules: state.activeSchedules),
                       const SizedBox(height: 22),
                       DashboardLatestNotes(
                         notes: state.latestNotes,

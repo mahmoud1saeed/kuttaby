@@ -107,7 +107,8 @@ class StudentPaymentsSection extends StatelessWidget {
                 StudentPaymentTile(
                   payment: state.payments[i],
                   isPermanentExempt: isPermanentExempt,
-                  onToggleExempt: () => _toggleExempt(context, state.payments[i]),
+                  onToggleExempt: () =>
+                      _toggleExempt(context, state.payments[i]),
                   onPay: () => _pay(context, state.payments[i]),
                 ),
               ],

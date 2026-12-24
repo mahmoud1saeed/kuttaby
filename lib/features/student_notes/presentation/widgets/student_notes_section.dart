@@ -73,7 +73,9 @@ class StudentNotesSection extends StatelessWidget {
             children: [
               Text(
                 'الملاحظات',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               TextButton.icon(
@@ -104,14 +106,16 @@ class StudentNotesSection extends StatelessWidget {
               }
               return Column(
                 children: state.notes
-                    .map((note) => Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: StudentNoteCard(
-                            note: note,
-                            onEdit: () => _openForm(context, note),
-                            onDelete: () => _confirmDelete(context, note),
-                          ),
-                        ))
+                    .map(
+                      (note) => Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: StudentNoteCard(
+                          note: note,
+                          onEdit: () => _openForm(context, note),
+                          onDelete: () => _confirmDelete(context, note),
+                        ),
+                      ),
+                    )
                     .toList(),
               );
             },

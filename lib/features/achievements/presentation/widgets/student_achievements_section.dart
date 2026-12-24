@@ -89,7 +89,9 @@ class StudentAchievementsSection extends StatelessWidget {
             children: [
               Text(
                 'الختمات والإجازات',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               TextButton.icon(
@@ -120,14 +122,16 @@ class StudentAchievementsSection extends StatelessWidget {
               }
               return Column(
                 children: state.achievements
-                    .map((item) => Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: StudentAchievementCard(
-                            achievement: item,
-                            onEdit: () => _openForm(context, item),
-                            onDelete: () => _confirmDelete(context, item),
-                          ),
-                        ))
+                    .map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: StudentAchievementCard(
+                          achievement: item,
+                          onEdit: () => _openForm(context, item),
+                          onDelete: () => _confirmDelete(context, item),
+                        ),
+                      ),
+                    )
                     .toList(),
               );
             },
