@@ -7,10 +7,12 @@ class DashboardLatestNotes extends StatelessWidget {
   const DashboardLatestNotes({
     required this.notes,
     required this.onNoteTap,
+    this.studentNames = const {},
     super.key,
   });
 
   final List<StudentNote> notes;
+  final Map<int, String> studentNames;
   final ValueChanged<StudentNote> onNoteTap;
 
   @override
@@ -40,8 +42,10 @@ class DashboardLatestNotes extends StatelessWidget {
             ),
           )
         else
-          ...notes.map(
-            (note) => Padding(
+          ...notes.map((note) {
+            final studentName = studentNames[note.studentId];
+            final hasName = studentName != null && studentName.isNotEmpty;
+            return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
                 child: InkWell(
@@ -53,15 +57,35 @@ class DashboardLatestNotes extends StatelessWidget {
                       vertical: 14,
                     ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            note.content,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurface,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (hasName) ...[
+                                Text(
+                                  studentName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                              ],
+                              Text(
+                                note.content,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: hasName
+                                      ? scheme.onSurfaceVariant
+                                      : scheme.onSurface,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -71,8 +95,8 @@ class DashboardLatestNotes extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
       ],
     );
   }

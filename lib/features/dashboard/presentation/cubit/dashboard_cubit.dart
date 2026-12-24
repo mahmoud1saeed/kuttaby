@@ -34,7 +34,10 @@ class DashboardCubit extends Cubit<DashboardState> {
     emit(state.copyWith(status: DashboardStatus.loading, clearError: true));
     final settingsRes = await _getSettings();
     final threshold = settingsRes.dataOrNull?.absenceAlertThreshold ?? 3;
-    final studentsRes = await _getStudents(const StudentFilter(isActive: true));
+    final studentsRes = await _getStudents(const StudentFilter(isActive: null));
+    final allStudents = studentsRes.dataOrNull ?? const [];
+    final activeStudentsCount = allStudents.where((s) => s.isActive).length;
+    final studentNames = {for (final s in allStudents) s.id: s.name};
     final familiesRes = await _getFamilies();
     final schedulesRes = await _getSchedules(activeOnly: true);
     final notesRes = await _getLatestNotes(limit: 5);
@@ -45,10 +48,11 @@ class DashboardCubit extends Cubit<DashboardState> {
       state.copyWith(
         status: DashboardStatus.loaded,
         kuttabName: settingsRes.dataOrNull?.kuttabName ?? 'كُتّابي',
-        activeStudentsCount: studentsRes.dataOrNull?.length ?? 0,
+        activeStudentsCount: activeStudentsCount,
         familiesCount: familiesRes.dataOrNull?.length ?? 0,
         activeSchedules: schedulesRes.dataOrNull ?? const [],
         latestNotes: notesRes.dataOrNull ?? const [],
+        studentNames: studentNames,
         absenceAlerts: alertsRes.dataOrNull ?? const [],
         financeOverview: financeRes.dataOrNull,
       ),

@@ -79,60 +79,61 @@ class StudentAchievementsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(
-              'الختمات والإجازات',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: () => _openForm(context),
-              icon: const Icon(Icons.workspace_premium_outlined, size: 18),
-              label: const Text('إضافة إنجاز'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        BlocBuilder<StudentAchievementsCubit, StudentAchievementsState>(
-          builder: (context, state) {
-            if (state.status == StudentAchievementsStatus.loading) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                'الختمات والإجازات',
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () => _openForm(context),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('إضافة'),
+              ),
+            ],
+          ),
+          BlocBuilder<StudentAchievementsCubit, StudentAchievementsState>(
+            builder: (context, state) {
+              if (state.status == StudentAchievementsStatus.loading) {
+                return const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (state.status == StudentAchievementsStatus.error) {
+                return Text(state.errorMessage ?? 'تعذر تحميل الإنجازات');
+              }
+              if (state.achievements.isEmpty) {
+                return Text(
+                  'لا توجد إنجازات مسجلة',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                );
+              }
+              return Column(
+                children: state.achievements
+                    .map((item) => Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: StudentAchievementCard(
+                            achievement: item,
+                            onEdit: () => _openForm(context, item),
+                            onDelete: () => _confirmDelete(context, item),
+                          ),
+                        ))
+                    .toList(),
               );
-            }
-            if (state.status == StudentAchievementsStatus.error) {
-              return Text(state.errorMessage ?? 'تعذر تحميل الإنجازات');
-            }
-            if (state.achievements.isEmpty) {
-              return const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('لا توجد ختمات أو إجازات مسجلة لهذا الطالب.'),
-                ),
-              );
-            }
-            return Column(
-              children: state.achievements
-                  .map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: StudentAchievementCard(
-                        achievement: item,
-                        onEdit: () => _openForm(context, item),
-                        onDelete: () => _confirmDelete(context, item),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-      ],
+            },
+          ),
+        ],
+      ),
     );
   }
 }

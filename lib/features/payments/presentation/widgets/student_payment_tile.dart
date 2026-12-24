@@ -24,70 +24,81 @@ class StudentPaymentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = payment;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Row(
-          children: [
-            Text(MonthYearHelper.labelAr(p.monthYear)),
-            const SizedBox(width: 8),
-            PaymentStatusBadge(status: p.status),
-          ],
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              [
-                'المطلوب: ${CurrencyFormatter.format(p.baseAmount)}',
-                if (p.discountAmount > 0)
-                  'الخصم: ${CurrencyFormatter.format(p.discountAmount)}',
-                'المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
-              ].join(' • '),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  MonthYearHelper.labelAr(p.monthYear),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  [
+                    'المطلوب: ${CurrencyFormatter.format(p.baseAmount)}',
+                    if (p.discountAmount > 0)
+                      'الخصم: ${CurrencyFormatter.format(p.discountAmount)}',
+                    'المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
+                  ].join(' • '),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                if (p.status != PaymentStatus.exempt) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'المتبقي: ${CurrencyFormatter.format(p.remainingAmount)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: p.hasArrears
+                          ? scheme.error
+                          : scheme.onSurfaceVariant,
+                      fontWeight: p.hasArrears
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            if (p.status != PaymentStatus.exempt)
-              Text(
-                'المتبقي: ${CurrencyFormatter.format(p.remainingAmount)}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: p.hasArrears
-                      ? AppColors.error
-                      : AppColors.textSecondary,
-                  fontWeight: p.hasArrears ? FontWeight.w700 : FontWeight.w500,
+          ),
+          const SizedBox(width: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PaymentStatusBadge(status: p.status),
+              if (!isPermanentExempt && p.paidAmount <= 0)
+                IconButton(
+                  tooltip: p.status == PaymentStatus.exempt
+                      ? 'إلغاء إعفاء الشهر'
+                      : 'إعفاء هذا الشهر فقط',
+                  icon: Icon(
+                    p.status == PaymentStatus.exempt
+                        ? Icons.undo_rounded
+                        : Icons.money_off_outlined,
+                  ),
+                  onPressed: onToggleExempt,
                 ),
-              ),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!isPermanentExempt && p.paidAmount <= 0)
-              IconButton(
-                tooltip: p.status == PaymentStatus.exempt
-                    ? 'إلغاء إعفاء الشهر'
-                    : 'إعفاء هذا الشهر فقط',
-                icon: Icon(
-                  p.status == PaymentStatus.exempt
-                      ? Icons.undo_rounded
-                      : Icons.money_off_outlined,
+              if (p.hasArrears)
+                IconButton(
+                  tooltip: 'تسجيل دفعة',
+                  icon: const Icon(
+                    Icons.add_card_rounded,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: onPay,
                 ),
-                onPressed: onToggleExempt,
-              ),
-            if (p.hasArrears)
-              IconButton(
-                tooltip: 'تسجيل دفعة',
-                icon: const Icon(
-                  Icons.add_card_rounded,
-                  color: AppColors.primary,
-                ),
-                onPressed: onPay,
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }

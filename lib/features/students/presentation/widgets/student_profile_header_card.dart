@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../achievements/domain/entities/student_achievement.dart';
 import '../../../achievements/presentation/widgets/achievement_badges_wrap.dart';
 import '../../domain/entities/student_profile.dart';
@@ -25,6 +24,20 @@ class StudentProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final student = profile.student;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final subtitle = [
+      profile.scheduleName,
+      student.isActive ? student.feeLabelAr : 'مؤرشف',
+      if (student.phone?.isNotEmpty ?? false) student.phone!,
+    ].join(' • ');
+    final pillStyle = FilledButton.styleFrom(
+      backgroundColor: scheme.surfaceContainerHigh,
+      foregroundColor: scheme.onSurface,
+      elevation: 0,
+      minimumSize: const Size(0, 44),
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -36,14 +49,14 @@ class StudentProfileHeaderCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 26,
                   backgroundColor: student.isActive
-                      ? AppColors.primaryLight
-                      : AppColors.surfaceMuted,
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHigh,
                   child: Icon(
-                    Icons.person_rounded,
+                    Icons.person_outline_rounded,
                     size: 28,
                     color: student.isActive
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                        ? scheme.primary
+                        : scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -59,11 +72,11 @@ class StudentProfileHeaderCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        student.isActive
-                            ? '${profile.scheduleName} • ${student.feeLabelAr}'
-                            : '${profile.scheduleName} • مؤرشف',
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -79,44 +92,48 @@ class StudentProfileHeaderCard extends StatelessWidget {
                 maxVisible: 6,
               ),
             ],
-            if (student.phone?.isNotEmpty ?? false) ...[
-              const SizedBox(height: 12),
-              Text('الهاتف: ${student.phone}'),
-            ],
             if (student.notes?.isNotEmpty ?? false) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 student.notes!,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
             const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
+                    style: pillStyle,
                     onPressed: onTransfer,
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                    icon: Icon(Icons.swap_horiz_rounded, size: 18, color: scheme.primary),
                     label: const Text('نقل موعد'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
+                    style: pillStyle,
                     onPressed: onToggleArchive,
                     icon: Icon(
-                      student.isActive
-                          ? Icons.archive_outlined
-                          : Icons.unarchive_outlined,
+                      student.isActive ? Icons.archive_outlined : Icons.unarchive_outlined,
                       size: 18,
+                      color: scheme.primary,
                     ),
                     label: Text(student.isActive ? 'أرشفة' : 'استعادة'),
                   ),
                 ),
                 if (onWhatsApp != null) ...[
                   const SizedBox(width: 8),
-                  IconButton.outlined(
+                  IconButton.filledTonal(
                     tooltip: 'رسالة واتساب',
+                    style: IconButton.styleFrom(
+                      backgroundColor: scheme.surfaceContainerHigh,
+                      foregroundColor: scheme.primary,
+                      minimumSize: const Size(44, 44),
+                    ),
                     onPressed: onWhatsApp,
                     icon: const Icon(Icons.chat_outlined, size: 18),
                   ),

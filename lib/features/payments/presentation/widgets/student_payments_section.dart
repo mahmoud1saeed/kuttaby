@@ -69,58 +69,59 @@ class StudentPaymentsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return BlocBuilder<StudentPaymentsCubit, StudentPaymentsState>(
       builder: (context, state) {
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'سجل المدفوعات الشهرية',
-                    style: Theme.of(context).textTheme.titleMedium,
+            if (state.status == StudentPaymentsStatus.initial ||
+                state.status == StudentPaymentsStatus.loading)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (state.status == StudentPaymentsStatus.error)
+              ListTile(
+                title: Text(state.errorMessage ?? 'تعذر تحميل سجل المدفوعات'),
+                trailing: TextButton(
+                  onPressed: () => context
+                      .read<StudentPaymentsCubit>()
+                      .loadStudentPayments(studentId),
+                  child: const Text('إعادة المحاولة'),
+                ),
+              )
+            else if (state.payments.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'لا توجد فواتير مسجلة لهذا الطالب بعد.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                TextButton.icon(
+              )
+            else
+              for (var i = 0; i < state.payments.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                StudentPaymentTile(
+                  payment: state.payments[i],
+                  isPermanentExempt: isPermanentExempt,
+                  onToggleExempt: () => _toggleExempt(context, state.payments[i]),
+                  onPay: () => _pay(context, state.payments[i]),
+                ),
+              ],
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Center(
+                child: TextButton.icon(
                   onPressed: () => _addPastMonth(context),
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('إضافة شهر سابق'),
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            if (state.status == StudentPaymentsStatus.initial ||
-                state.status == StudentPaymentsStatus.loading)
-              const Center(child: CircularProgressIndicator())
-            else if (state.status == StudentPaymentsStatus.error)
-              Card(
-                child: ListTile(
-                  title: Text(state.errorMessage ?? 'تعذر تحميل سجل المدفوعات'),
-                  trailing: TextButton(
-                    onPressed: () => context
-                        .read<StudentPaymentsCubit>()
-                        .loadStudentPayments(studentId),
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ),
-              )
-            else if (state.payments.isEmpty)
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(14),
-                  child: Text('لا توجد فواتير مسجلة لهذا الطالب بعد.'),
-                ),
-              )
-            else
-              ...state.payments.map(
-                (p) => StudentPaymentTile(
-                  payment: p,
-                  isPermanentExempt: isPermanentExempt,
-                  onToggleExempt: () => _toggleExempt(context, p),
-                  onPay: () => _pay(context, p),
-                ),
               ),
+            ),
           ],
         );
       },

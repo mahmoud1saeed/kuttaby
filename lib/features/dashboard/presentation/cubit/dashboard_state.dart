@@ -15,6 +15,7 @@ class DashboardState extends Equatable {
     this.familiesCount = 0,
     this.activeSchedules = const [],
     this.latestNotes = const [],
+    this.studentNames = const {},
     this.absenceAlerts = const [],
     this.financeOverview,
     this.errorMessage,
@@ -26,6 +27,7 @@ class DashboardState extends Equatable {
   final int familiesCount;
   final List<Schedule> activeSchedules;
   final List<StudentNote> latestNotes;
+  final Map<int, String> studentNames;
   final List<AbsenceAlert> absenceAlerts;
   final MonthFinanceOverview? financeOverview;
   final String? errorMessage;
@@ -37,6 +39,7 @@ class DashboardState extends Equatable {
     int? familiesCount,
     List<Schedule>? activeSchedules,
     List<StudentNote>? latestNotes,
+    Map<int, String>? studentNames,
     List<AbsenceAlert>? absenceAlerts,
     MonthFinanceOverview? financeOverview,
     String? errorMessage,
@@ -49,6 +52,7 @@ class DashboardState extends Equatable {
       familiesCount: familiesCount ?? this.familiesCount,
       activeSchedules: activeSchedules ?? this.activeSchedules,
       latestNotes: latestNotes ?? this.latestNotes,
+      studentNames: studentNames ?? this.studentNames,
       absenceAlerts: absenceAlerts ?? this.absenceAlerts,
       financeOverview: financeOverview ?? this.financeOverview,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -63,6 +67,7 @@ class DashboardState extends Equatable {
     familiesCount,
     activeSchedules,
     latestNotes,
+    studentNames,
     absenceAlerts,
     financeOverview,
     errorMessage,

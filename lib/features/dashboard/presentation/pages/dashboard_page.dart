@@ -119,6 +119,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       const SizedBox(height: 22),
                       DashboardLatestNotes(
                         notes: state.latestNotes,
+                        studentNames: state.studentNames,
                         onNoteTap: (note) => context.pushNamed(
                           AppRoutes.studentProfileName,
                           pathParameters: {
