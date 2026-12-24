@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/whatsapp_action_helper.dart';
 import '../../../../core/utils/whatsapp_templates.dart';
 import '../../domain/entities/family_with_members.dart';
@@ -14,6 +13,7 @@ class FamilyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -25,11 +25,11 @@ class FamilyCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const CircleAvatar(
-                    backgroundColor: AppColors.primaryLight,
+                  CircleAvatar(
+                    backgroundColor: scheme.primaryContainer,
                     child: Icon(
                       Icons.family_restroom_rounded,
-                      color: AppColors.primary,
+                      color: scheme.primary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -46,7 +46,7 @@ class FamilyCard extends StatelessWidget {
                         Text(
                           item.family.parentPhone,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -54,10 +54,7 @@ class FamilyCard extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'رسالة واتساب',
-                    icon: const Icon(
-                      Icons.chat_outlined,
-                      color: AppColors.primary,
-                    ),
+                    icon: Icon(Icons.chat_outlined, color: scheme.primary),
                     onPressed: () =>
                         WhatsAppActionHelper.showTemplatePickerAndSend(
                           context: context,
@@ -76,8 +73,11 @@ class FamilyCard extends StatelessWidget {
                         ),
                   ),
                   Chip(
-                    label: Text('${item.members.length} أبناء', style: TextStyle(color: AppColors.primaryLight),),
-                    backgroundColor: AppColors.darkSecondaryContainer,
+                    label: Text(
+                      '${item.members.length} أبناء',
+                      style: TextStyle(color: scheme.primary, fontSize: 12),
+                    ),
+                    backgroundColor: scheme.primaryContainer,
                     side: BorderSide.none,
                   ),
                 ],
@@ -92,9 +92,12 @@ class FamilyCard extends StatelessWidget {
                         (m) => Chip(
                           label: Text(
                             '${m.studentName} (${m.scheduleName})',
-                            style: const TextStyle(fontSize: 12, color: AppColors.primaryLight),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.onSurface,
+                            ),
                           ),
-                          backgroundColor: AppColors.darkSecondaryContainer,
+                          backgroundColor: scheme.surfaceContainerHigh,
                           side: BorderSide.none,
                         ),
                       )

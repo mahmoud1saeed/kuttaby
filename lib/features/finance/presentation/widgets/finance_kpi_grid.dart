@@ -11,6 +11,10 @@ class FinanceKpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final successColor = isDark ? AppColors.darkSuccess : AppColors.success;
+    final errorColor = isDark ? AppColors.darkError : AppColors.error;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -21,37 +25,35 @@ class FinanceKpiGrid extends StatelessWidget {
                 child: _KpiTile(
                   label: 'إجمالي المطلوب',
                   value: CurrencyFormatter.format(overview.totalDue),
-                  color: AppColors.primary,
+                  color: scheme.primary,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _KpiTile(
                   label: 'المحصّل',
                   value: CurrencyFormatter.format(overview.totalCollected),
-                  color: AppColors.success,
+                  color: successColor,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: _KpiTile(
                   label: 'المتبقي',
                   value: CurrencyFormatter.format(overview.totalRemaining),
-                  color: AppColors.error,
+                  color: errorColor,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _KpiTile(
                   label: 'الصافي بعد المصروفات',
                   value: CurrencyFormatter.format(overview.netIncome),
-                  color: overview.netIncome >= 0
-                      ? AppColors.primary
-                      : AppColors.error,
+                  color: overview.netIncome >= 0 ? scheme.primary : errorColor,
                   subtitle:
                       'مصروفات: ${CurrencyFormatter.format(overview.totalExpenses)}',
                 ),
@@ -79,36 +81,39 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),
-            if (subtitle != null)
+            if (subtitle != null) ...[
+              const SizedBox(height: 2),
               Text(
                 subtitle!,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
               ),
+            ],
           ],
         ),
       ),

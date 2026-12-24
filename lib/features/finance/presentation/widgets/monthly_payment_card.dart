@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../payments/domain/entities/monthly_payment_summary.dart';
 import '../../../payments/domain/entities/payment_status.dart';
@@ -25,6 +24,8 @@ class MonthlyPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = summary.payment;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -42,7 +43,7 @@ class MonthlyPaymentCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             summary.studentName,
-                            style: const TextStyle(
+                            style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
                             ),
@@ -55,9 +56,9 @@ class MonthlyPaymentCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       summary.scheduleName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -68,7 +69,10 @@ class MonthlyPaymentCard extends StatelessWidget {
                           'الخصم: ${CurrencyFormatter.format(p.discountAmount)}',
                         'المدفوع: ${CurrencyFormatter.format(p.paidAmount)}',
                       ].join(' • '),
-                      style: const TextStyle(fontSize: 12),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                     if (p.status != PaymentStatus.exempt)
                       Text(
@@ -76,8 +80,8 @@ class MonthlyPaymentCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           color: p.hasArrears
-                              ? AppColors.error
-                              : AppColors.textSecondary,
+                              ? scheme.error
+                              : scheme.onSurfaceVariant,
                           fontWeight: p.hasArrears
                               ? FontWeight.w700
                               : FontWeight.w500,
@@ -95,25 +99,20 @@ class MonthlyPaymentCard extends StatelessWidget {
                     p.status == PaymentStatus.exempt
                         ? Icons.undo_rounded
                         : Icons.money_off_outlined,
+                    color: scheme.onSurfaceVariant,
                   ),
                   onPressed: onToggleExempt,
                 ),
               if (p.hasArrears && onWhatsApp != null)
                 IconButton(
                   tooltip: 'تذكير واتساب',
-                  icon: const Icon(
-                    Icons.chat_outlined,
-                    color: AppColors.primary,
-                  ),
+                  icon: Icon(Icons.chat_outlined, color: scheme.primary),
                   onPressed: onWhatsApp,
                 ),
               if (p.hasArrears)
                 IconButton(
                   tooltip: 'تسجيل دفعة',
-                  icon: const Icon(
-                    Icons.add_card_rounded,
-                    color: AppColors.primary,
-                  ),
+                  icon: Icon(Icons.add_card_rounded, color: scheme.primary),
                   onPressed: onPay,
                 ),
             ],

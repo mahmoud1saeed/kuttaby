@@ -62,14 +62,29 @@ class FinancePage extends StatelessWidget {
       length: 2,
       child: BlocBuilder<FinanceCubit, FinanceState>(
         builder: (context, state) {
+          final scheme = Theme.of(context).colorScheme;
           return Scaffold(
             appBar: AppBar(
               title: const Text('الحسابات'),
-              bottom: const TabBar(
-                tabs: [
-                  Tab(text: 'الاشتراكات والمتأخرات'),
-                  Tab(text: 'المصروفات'),
-                ],
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(54),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Container(
+                    height: 42,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: const TabBar(
+                      tabs: [
+                        Tab(text: 'الاشتراكات والمتأخرات'),
+                        Tab(text: 'المصروفات'),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
             floatingActionButton: FloatingActionButton.extended(

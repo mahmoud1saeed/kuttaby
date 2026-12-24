@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../students/domain/entities/student.dart';
 
 class UnassignedPlanStudentsBanner extends StatelessWidget {
@@ -15,40 +14,49 @@ class UnassignedPlanStudentsBanner extends StatelessWidget {
     if (students.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
       child: Card(
-        color: scheme.secondaryContainer.withValues(alpha: 0.45),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline_rounded,
                     size: 18,
-                    color: AppColors.warning,
+                    color: scheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'طلاب بدون باقة (${students.length})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: 13.5,
+                      color: scheme.onSurface,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final s in students)
                     ActionChip(
-                      label: Text(s.name),
-                      avatar: const Icon(Icons.edit_outlined, size: 15),
+                      backgroundColor: scheme.surfaceContainerHigh,
+                      side: BorderSide.none,
+                      label: Text(
+                        s.name,
+                        style: TextStyle(color: scheme.onSurface),
+                      ),
+                      avatar: Icon(
+                        Icons.edit_outlined,
+                        size: 15,
+                        color: scheme.primary,
+                      ),
                       onPressed: () => context.pushNamed(
                         AppRoutes.studentProfileName,
                         pathParameters: {'studentId': '${s.id}'},

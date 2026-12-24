@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/expense.dart';
 
@@ -19,14 +18,15 @@ class ExpenseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.errorLight,
-              child: Icon(Icons.receipt_long_rounded, color: AppColors.error),
+            CircleAvatar(
+              backgroundColor: scheme.errorContainer,
+              child: Icon(Icons.receipt_long_rounded, color: scheme.error),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -43,7 +43,7 @@ class ExpenseCard extends StatelessWidget {
                   Text(
                     '${expense.category.labelAr} • ${expense.date}',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                   if (expense.notes?.isNotEmpty ?? false) ...[
@@ -51,7 +51,7 @@ class ExpenseCard extends StatelessWidget {
                     Text(
                       expense.notes!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -64,7 +64,7 @@ class ExpenseCard extends StatelessWidget {
                 Text(
                   CurrencyFormatter.format(expense.amount),
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: AppColors.error,
+                    color: scheme.error,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -74,16 +74,20 @@ class ExpenseCard extends StatelessWidget {
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: 'تعديل',
-                      icon: const Icon(Icons.edit_outlined, size: 19),
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 19,
+                        color: scheme.onSurfaceVariant,
+                      ),
                       onPressed: onEdit,
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: 'حذف',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline_rounded,
                         size: 19,
-                        color: AppColors.error,
+                        color: scheme.error,
                       ),
                       onPressed: onDelete,
                     ),

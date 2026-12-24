@@ -10,7 +10,6 @@ import '../../../attendance/presentation/widgets/dashboard_absence_alerts_card.d
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../widgets/dashboard_latest_notes.dart';
-import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/dashboard_summary_row.dart';
 import '../widgets/dashboard_today_schedules.dart';
 
@@ -22,6 +21,14 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  static const _weekdays = [
+    'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  static const _months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -36,19 +43,48 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  String _formatTodayArabic() {
+    final now = DateTime.now();
+    return '${_weekdays[now.weekday - 1]}، ${now.day} ${_months[now.month - 1]} ${now.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return BlocBuilder<DashboardCubit, DashboardState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(title: Text(state.kuttabName)),
+          appBar: AppBar(
+            toolbarHeight: 68,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  state.kuttabName,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _formatTodayArabic(),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
           body: state.status == DashboardStatus.loading
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
                   onRefresh: () =>
                       context.read<DashboardCubit>().loadDashboard(),
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     children: [
                       DashboardSummaryRow(
                         activeStudentsCount: state.activeStudentsCount,
@@ -56,7 +92,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         schedulesCount: state.activeSchedules.length,
                       ),
                       if (state.absenceAlerts.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         DashboardAbsenceAlertsCard(
                           alerts: state.absenceAlerts,
                           onStudentTap: (studentId) => context.pushNamed(
@@ -65,28 +101,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      DashboardQuickActions(
-                        onOpenStudents: () =>
-                            context.goNamed(AppRoutes.studentsName),
-                        onOpenSchedules: () =>
-                            context.pushNamed(AppRoutes.schedulesName),
-                      ),
-                      const SizedBox(height: 12),
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.workspace_premium_rounded),
-                          title: const Text('الخاتمون والمجازون'),
-                          subtitle: const Text(
-                            'عرض وتصفية الطلاب حسب الختمة والإجازة والرواية',
-                          ),
-                          trailing: const Icon(Icons.chevron_left_rounded),
-                          onTap: () => context.pushNamed(
-                            AppRoutes.distinguishedStudentsName,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 22),
                       DashboardTodaySchedules(
                         schedules: state.activeSchedules,
                         onTakeAttendance: (schedule) async {
@@ -101,7 +116,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           }
                         },
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 22),
                       DashboardLatestNotes(
                         notes: state.latestNotes,
                         onNoteTap: (note) => context.pushNamed(

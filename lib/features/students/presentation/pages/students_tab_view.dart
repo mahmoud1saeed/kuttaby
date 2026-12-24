@@ -47,7 +47,7 @@ class StudentsTabView extends StatelessWidget {
               : RefreshIndicator(
                   onRefresh: () => context.read<StudentsCubit>().loadAll(),
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
                     itemCount: visibleStudents.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {

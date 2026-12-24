@@ -10,21 +10,47 @@ class PaymentStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (status) {
-      PaymentStatus.full => (const Color(0xFFDDF3E7), AppColors.success),
-      PaymentStatus.partial => (AppColors.secondaryLight, AppColors.warning),
-      PaymentStatus.unpaid => (AppColors.errorLight, AppColors.error),
-      PaymentStatus.exempt => (AppColors.surfaceMuted, AppColors.textSecondary),
-    };
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final (bg, fg) = isDark
+        ? switch (status) {
+            PaymentStatus.full => (
+              AppColors.darkSuccessContainer,
+              AppColors.darkSuccess,
+            ),
+            PaymentStatus.partial => (
+              AppColors.darkWarningContainer,
+              AppColors.darkWarning,
+            ),
+            PaymentStatus.unpaid => (
+              AppColors.darkUnpaidBadgeBg,
+              AppColors.darkUnpaidBadgeFg,
+            ),
+            PaymentStatus.exempt => (
+              AppColors.darkSurfaceMuted,
+              AppColors.darkTextSecondary,
+            ),
+          }
+        : switch (status) {
+            PaymentStatus.full => (const Color(0xFFDDF3E7), AppColors.success),
+            PaymentStatus.partial => (
+              AppColors.secondaryLight,
+              AppColors.warning,
+            ),
+            PaymentStatus.unpaid => (AppColors.errorLight, AppColors.error),
+            PaymentStatus.exempt => (
+              AppColors.surfaceMuted,
+              AppColors.textSecondary,
+            ),
+          };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         status.labelAr,
-        style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700),
+        style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700),
       ),
     );
   }

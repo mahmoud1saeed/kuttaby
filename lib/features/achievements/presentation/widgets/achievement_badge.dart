@@ -16,11 +16,16 @@ class AchievementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isIjazah = achievement.type == AchievementType.ijazah;
-    final background = isIjazah
-        ? AppColors.secondaryLight
-        : AppColors.primaryLight;
-    final foreground = isIjazah ? AppColors.secondary : AppColors.primary;
+    final background = isDark
+        ? (isIjazah
+              ? AppColors.darkSecondaryContainer
+              : AppColors.darkPrimaryContainer)
+        : (isIjazah ? AppColors.secondaryLight : AppColors.primaryLight);
+    final foreground = isDark
+        ? (isIjazah ? AppColors.darkSecondary : AppColors.darkPrimary)
+        : (isIjazah ? AppColors.secondary : AppColors.primary);
     final icon = isIjazah
         ? Icons.workspace_premium_rounded
         : Icons.menu_book_rounded;
@@ -33,7 +38,6 @@ class AchievementBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: foreground.withValues(alpha: 0.28)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

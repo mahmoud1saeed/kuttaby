@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../achievements/domain/entities/student_achievement.dart';
 import '../../../achievements/presentation/widgets/achievement_badges_wrap.dart';
 import '../../domain/entities/student.dart';
@@ -21,6 +20,8 @@ class StudentListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: ListTile(
         minVerticalPadding: 12,
@@ -28,18 +29,20 @@ class StudentListCard extends StatelessWidget {
         onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: student.isActive
-              ? AppColors.primaryLight
-              : AppColors.surfaceMuted,
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHigh,
           child: Icon(
             Icons.person_rounded,
             color: student.isActive
-                ? AppColors.primary
-                : AppColors.textSecondary,
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
           ),
         ),
         title: Text(
           student.name,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,6 +54,9 @@ class StudentListCard extends StatelessWidget {
                 if (student.phone?.isNotEmpty ?? false) student.phone!,
                 if (!student.isActive) 'مؤرشف',
               ].join(' • '),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             if (achievements.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -58,7 +64,10 @@ class StudentListCard extends StatelessWidget {
             ],
           ],
         ),
-        trailing: const Icon(Icons.chevron_left_rounded),
+        trailing: Icon(
+          Icons.chevron_left_rounded,
+          color: scheme.onSurfaceVariant,
+        ),
       ),
     );
   }

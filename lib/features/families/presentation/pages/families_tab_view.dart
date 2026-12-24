@@ -108,7 +108,7 @@ class FamiliesTabView extends StatelessWidget {
                       onRefresh: () =>
                           context.read<FamiliesCubit>().loadFamilies(),
                       child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
                         itemCount: state.families.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {

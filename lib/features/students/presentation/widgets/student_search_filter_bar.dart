@@ -18,8 +18,9 @@ class StudentSearchFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
             decoration: const InputDecoration(
@@ -29,10 +30,9 @@ class StudentSearchFilterBar extends StatelessWidget {
             onChanged: (text) => onChanged(filter.copyWith(query: text)),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
                 ChoiceChip(
                   label: const Text('النشطون'),
@@ -40,20 +40,6 @@ class StudentSearchFilterBar extends StatelessWidget {
                   onSelected: (_) => onChanged(filter.copyWith(isActive: true)),
                 ),
                 const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('المؤرشفون'),
-                  selected: filter.isActive == false,
-                  onSelected: (_) =>
-                      onChanged(filter.copyWith(isActive: false)),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('الكل'),
-                  selected: filter.isActive == null,
-                  onSelected: (_) =>
-                      onChanged(filter.copyWith(clearActive: true)),
-                ),
-                const SizedBox(width: 12),
                 ...schedules.map(
                   (schedule) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
@@ -67,6 +53,19 @@ class StudentSearchFilterBar extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
+                ChoiceChip(
+                  label: const Text('المؤرشفون'),
+                  selected: filter.isActive == false,
+                  onSelected: (_) =>
+                      onChanged(filter.copyWith(isActive: false)),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('الكل'),
+                  selected: filter.isActive == null,
+                  onSelected: (_) =>
+                      onChanged(filter.copyWith(clearActive: true)),
                 ),
               ],
             ),

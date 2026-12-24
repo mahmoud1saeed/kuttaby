@@ -18,8 +18,11 @@ class DashboardAbsenceAlertsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (alerts.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final successColor = isDark ? AppColors.darkSuccess : AppColors.success;
     return Card(
-      color: AppColors.errorLight,
+      color: scheme.errorContainer,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -27,12 +30,12 @@ class DashboardAbsenceAlertsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: AppColors.error),
+                Icon(Icons.warning_amber_rounded, color: scheme.error),
                 const SizedBox(width: 8),
                 Text(
                   'تنبيهات الغياب المتتالي (${alerts.length})',
                   style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(color: AppColors.error),
+                      ?.copyWith(color: scheme.error),
                 ),
               ],
             ),
@@ -47,10 +50,7 @@ class DashboardAbsenceAlertsCard extends StatelessWidget {
                 ),
                 trailing: IconButton(
                   tooltip: 'متابعة عبر واتساب',
-                  icon: const Icon(
-                    Icons.chat_outlined,
-                    color: AppColors.success,
-                  ),
+                  icon: Icon(Icons.chat_outlined, color: successColor),
                   onPressed: () => WhatsAppActionHelper.sendTemplatedMessage(
                     context: context,
                     phone: alert.phone,

@@ -2,42 +2,46 @@ import 'package:flutter/material.dart';
 
 import 'app_color_schemes.dart';
 import 'app_colors.dart';
+import 'app_component_themes.dart';
 
 abstract final class AppTheme {
   static ThemeData get light => _buildTheme(
     colorScheme: AppColorSchemes.light,
     cardColor: AppColors.surfaceCard,
     outlineColor: AppColors.outline,
+    navColor: AppColors.surfaceCard,
   );
 
   static ThemeData get dark => _buildTheme(
     colorScheme: AppColorSchemes.dark,
     cardColor: AppColors.darkSurfaceCard,
     outlineColor: AppColors.darkOutline,
+    navColor: AppColors.darkNavSurface,
   );
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
     required Color cardColor,
     required Color outlineColor,
+    required Color navColor,
   }) {
-    final outlineBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: outlineColor),
+    final borderlessInput = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
     );
     final menuShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: outlineColor),
     );
     final menuStyle = TextStyle(color: colorScheme.onSurface, fontSize: 15);
     final inputDecoration = InputDecorationTheme(
       filled: true,
       fillColor: cardColor,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: outlineBorder,
-      enabledBorder: outlineBorder,
-      focusedBorder: outlineBorder.copyWith(
-        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+      hintStyle: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      border: borderlessInput,
+      enabledBorder: borderlessInput,
+      focusedBorder: borderlessInput.copyWith(
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.2),
       ),
     );
     return ThemeData(
@@ -48,18 +52,29 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
+        titleTextStyle: TextStyle(
+          color: colorScheme.onSurface,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       cardTheme: CardThemeData(
         color: cardColor,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: outlineColor),
-        ),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      tabBarTheme: AppComponentThemes.tabBar(colorScheme),
+      chipTheme: AppComponentThemes.chip(colorScheme, cardColor),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: 2,
+        shape: const StadiumBorder(),
       ),
       dividerTheme: DividerThemeData(color: outlineColor, thickness: 1),
       bottomSheetTheme: BottomSheetThemeData(
@@ -122,19 +137,9 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: cardColor,
-        indicatorColor: colorScheme.primaryContainer,
-        height: 70,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: selected
-                ? colorScheme.onPrimaryContainer
-                : colorScheme.onSurfaceVariant,
-          );
-        }),
+      navigationBarTheme: AppComponentThemes.navigationBar(
+        colorScheme,
+        navColor,
       ),
     );
   }
