@@ -54,7 +54,7 @@ class StudentProgressSection extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             if (state.status == StudentProgressStatus.loading)
               const Padding(
                 padding: EdgeInsets.all(16),

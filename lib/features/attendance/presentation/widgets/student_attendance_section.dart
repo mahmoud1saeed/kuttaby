@@ -50,7 +50,7 @@ class StudentAttendanceSection extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             if (state.status == StudentAttendanceStatus.initial ||
                 state.status == StudentAttendanceStatus.loading)
               const Padding(

@@ -96,7 +96,7 @@ class StudentAchievementsSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         BlocBuilder<StudentAchievementsCubit, StudentAchievementsState>(
           builder: (context, state) {
             if (state.status == StudentAchievementsStatus.loading) {

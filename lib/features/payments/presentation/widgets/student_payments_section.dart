@@ -89,7 +89,7 @@ class StudentPaymentsSection extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             if (state.status == StudentPaymentsStatus.initial ||
                 state.status == StudentPaymentsStatus.loading)
               const Center(child: CircularProgressIndicator())

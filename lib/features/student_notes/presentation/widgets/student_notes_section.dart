@@ -77,7 +77,7 @@ class StudentNotesSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         BlocBuilder<StudentNotesCubit, StudentNotesState>(
           builder: (context, state) {
             if (state.status == StudentNotesStatus.loading) {
